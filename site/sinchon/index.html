@@ -32,7 +32,7 @@ main{padding:16px 16px 72px}
 #list li button{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-height:94px;padding:10px 10px 9px;text-align:left;border-right:1px solid #d4ccc9;border-bottom:1px solid #d4ccc9;border-radius:0;overflow:hidden;background:#fff;gap:8px}
 #list li b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.25;word-break:keep-all}
 /* 생존 탭은 메뉴 종이를 붙인 벽이다. 테이프를 떼면 종이가 떨어지고 점선 자리만 남는다 */
-#list.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 13px;margin:0 -16px;padding:28px 18px 26px;border:0;color:#fff;background:repeating-linear-gradient(90deg,#c9372c 0 76px,#b52d23 76px 79px)}
+#list.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 13px;margin:0 -16px;padding:28px 18px 26px;border:0;overflow-x:clip;color:#fff;background:repeating-linear-gradient(90deg,#c9372c 0 76px,#b52d23 76px 79px)}
 #list.wall li{position:relative;container-type:size;aspect-ratio:1/1.3;border:2px dashed #ffffff73}
 #list.wall .paper{position:absolute;inset:-2px;width:auto;min-height:0;padding:21px 4px 7px;border:0;overflow:visible;align-items:center;justify-content:space-between;gap:4px;background:#fffdf6;color:#26110d;box-shadow:5px 6px 0 #8f1f17;transform:rotate(var(--r))}
 #list.wall .paper b,#list.wall .paper strong{display:block;flex:1;min-height:0;max-width:100%;overflow:hidden;writing-mode:vertical-rl;text-orientation:upright;text-align:center;font:400 min((100cqh - 54px)/var(--m),84cqw/var(--c)/1.1,32px)/1.1 "Do Hyeon","Apple SD Gothic Neo",sans-serif;white-space:nowrap}#list.wall li:has(.fall){z-index:3}
@@ -71,7 +71,7 @@ main{padding:16px 16px 72px}
 #x{position:absolute;right:0;top:-6px;width:44px;height:44px;font-size:24px;color:#fff}
 .note{font-size:13px;color:#5b504e;margin:18px 0 0;line-height:1.55;word-break:keep-all}.note a{color:inherit}
 @media(min-width:620px){.row{flex-wrap:wrap;overflow:visible;padding-right:2px}.row-wrap::after{display:none}#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:359px){#list li button{padding:8px 8px 7px}#list li small{font-size:11px}.stamp{font-size:13.5px;padding:1px 4px}.fact table{font-size:12px}.fact th,.fact td{padding:7px 3px}}
+@media(max-width:359px){#list.wall li{aspect-ratio:1/1.5}#list li button{padding:8px 8px 7px}#list li small{font-size:11px}.stamp{font-size:13.5px;padding:1px 4px}.fact table{font-size:12px}.fact th,.fact td{padding:7px 3px}}
 @media(prefers-reduced-motion:reduce){.hit .stamp,.score .pop,.way{animation:none}#list.wall .fall{display:none}}
 #go .said{margin:12px 0 0;padding:10px 0;border-top:1px solid #3f3533;border-bottom:1px solid #3f3533;font-size:14.5px;line-height:1.45;word-break:keep-all}#go .said b{display:block;font-size:12.5px;color:#d9cfcd;margin-bottom:3px}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.act>*{flex:1 1 92px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border-radius:2px;background:#3a302e;color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;text-align:center;white-space:nowrap}.act .pri{background:#fff;color:var(--ink)}.act .alm{background:var(--red);color:#fff}#go a:focus-visible,#go button:focus-visible{outline:3px solid #ff8a80;outline-offset:2px}
@@ -131,8 +131,8 @@ function thud(n){ // 도장 소리
  if(!ac||performance.now()-lastHit<70)return;lastHit=performance.now();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
  o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(48,t+.1);g.gain.setValueAtTime(Math.min(.55,.25+n*.05),t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15);navigator.vibrate?.(12);
 }
-// 세로로 쓸 때 글자가 가장 커지는 줄 나눔을 고르되 낱말은 되도록 안 끊는다. [한 줄 글자 수, 줄들]
-const fit=t=>{let best=[0];for(let m=3;m<10;m++){const L=[];let cut=1;for(let w of t.split(' ')){if(L.length&&L.at(-1).length+1+w.length<=m){L[L.length-1]+=' '+w;continue}for(;w.length>m;w=w.slice(m)){L.push(w.slice(0,m));cut*=.6}L.push(w)}const k=Math.max(...L.map(x=>x.length)),z=Math.min(88/k,84/L.length,32)*cut;if(z>best[0])best=[z,k,L]}return best.slice(1)};
+// 세로로 쓸 때 글자가 가장 커지는 줄 나눔을 고르되 너무 작아지지 않으면 낱말은 안 끊는다. [한 줄 글자 수, 줄들]
+const fit=t=>{let best=[0];for(let m=3;m<10;m++){const L=[];let cut=1;for(let w of t.split(' ')){if(L.length&&L.at(-1).length+1+w.length<=m){L[L.length-1]+=' '+w;continue}for(;w.length>m;w=w.slice(m)){L.push(w.slice(0,m));cut*=.6}L.push(w)}const k=Math.max(...L.map(x=>x.length)),q=Math.min(88/k,84/L.length,32),z=q<15?q/3:q*cut;if(z>best[0])best=[z,k,L]}return best.slice(1)};
 const slip=(x,i,l,tight)=>{const[m,L]=fit(x[0]),p=`<b>${L.map(esc).join(' <br>')}</b><span class="stamp${tight?' tight':''}">${badge(l)}</span>`,c=`paper ${l>0?'late':'ok'}`,r=`style="--r:${[-2,1.5,-1,2,-1.5,1][i%6]}deg;--m:${m};--c:${L.length}"`;
  if(only?.length)return`<li><button data-i="${i}" class="${c}" ${r}>${p}</button><span class="tape" aria-hidden="true"><i></i></span></li>`;
  if(off.has(x[8]))return`<li><button class="back" data-d="${i}" aria-label="${esc(x[0])} 도로 붙이기">${esc(x[0])}</button>${torn==x[8]?`<span class="${c} fall" aria-hidden="true" ${r}>${p.replace(/b>/g,'strong>')}</span>`:''}</li>`;
@@ -184,6 +184,7 @@ $('pick').addEventListener('click',async e=>{const b=e.target.closest('button');
  if(a=='undo'){off.clear();setOff()}
  if(a=='all'){only=null;close();draw();keep()}
  if(a=='send'){const l=D[s].p.filter(p=>late(p)<=0&&!off.has(p[8]));await share(b,`${hm(T)} ${D[s].st} 약속 전에 다녀올 수 있는 ${l.length==1?l[0][0]:`${l.length}곳이야. 하나 골라 줘`}`,location.origin+`/${D[s].at}/`+`#${T}-${STAY[1]}~`+l.map(key).join('.'))}});
+$('list').addEventListener('animationend',e=>{if(e.animationName=='fall')e.target.remove()});
 const byState=()=>{const g=history.state?.go;return g&&D[s].p.find(x=>x[9]==g)};
 addEventListener('popstate',()=>{leaving=false;const p=byState();if(p)openShop(p);else{hide();dial()}});
 const leaveShop=()=>{close();dial();$('list').querySelector(`[data-i="${last}"]`)?.focus({preventScroll:true})};

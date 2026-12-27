@@ -1,5 +1,5 @@
 // 화면을 실제로 눌러 본다. python -m http.server -d site 8123 을 띄우고 node check.cjs [그림을 둘 폴더]
-const {chromium}=require('playwright'),U=process.env.URL||'http://127.0.0.1:8123',O=process.argv[2];(async()=>{const b=await chromium.launch();let bad=0;
+const {chromium,devices}=require('playwright'),U=process.env.URL||'http://127.0.0.1:8123',O=process.argv[2];(async()=>{const b=await chromium.launch();let bad=0;
 const ok=(c,m)=>{if(!c){bad++;console.log('실패',m)}};
 await Promise.all([[320,568],[360,640],[390,844],[412,915],[720,900],[1280,800]].map(async([w,h])=>{
  const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,permissions:['clipboard-read','clipboard-write']});
@@ -56,6 +56,10 @@ await Promise.all([[320,568],[360,640],[390,844],[412,915],[720,900],[1280,800]]
  ok(!er.length,`${w}px 에러: `+er.join());
  if(w==390)console.log(first,'| overlap:',overlap);
 }));
+// 진짜 폰처럼 열었을 때 떨어진 종이가 화면을 넓히지 않고, 종이 글자가 12px 아래로 작아지지 않는다
+await Promise.all(['Pixel 7','iPhone SE'].map(async n=>{const c=await b.newContext(devices[n]),p=await c.newPage(),w=devices[n].viewport.width;await p.goto(U+'/euljiro3ga/#90-15');await p.locator('#tabs button').nth(3).tap();
+ ok(await p.evaluate(()=>[...document.querySelectorAll('.wall .paper b')].every(e=>parseFloat(getComputedStyle(e).fontSize)>=12)),'종이 글자 너무 작음 '+n);
+ await p.locator('.drop').nth(2).tap();for(const t of[250,600]){await p.waitForTimeout(t);ok(await p.evaluate(()=>innerWidth)==w,'떨어진 종이가 화면을 넓힘 '+n)}await p.locator('.paper').first().tap();await p.waitForTimeout(300);ok(await p.evaluate(()=>innerWidth)==w,'가게 창이 화면 밖으로 나감 '+n);await c.close()}));
 const c=await b.newContext({javaScriptEnabled:false}),p=await c.newPage();
 for(const u of['gangnam/','seongsu/','jongno3ga/','euljiro3ga/','sinchon/','konkuk/','seomyeon/','haeundae/','cafe/','dining/','report/','q/places-cafes--seoul-gangnam/','q/places-dining--seoul-seongdong/']){
  const r=await p.goto(`${U}/${u}`);ok(r.ok()&&/출처:/.test(await p.content()),'스크립트 없이 '+u);
