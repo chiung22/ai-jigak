@@ -1,0 +1,70 @@
+// 시연 영상을 찍는다. 실제 site/를 브라우저로 열어 눌러 가며 녹화하고, 소리는 화면에서 난 시각에 맞춰 만들어 붙인다.
+// node video/film.cjs [나올 폴더]   (playwright와 ffmpeg가 있어야 한다)
+const http=require('http'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process'),{chromium}=require('playwright');
+const ROOT=path.join(__dirname,'../site'),OUT=process.argv[2]||path.join(require('os').tmpdir(),'ai-jigak-film'),F=OUT+'/f';fs.rmSync(F,{recursive:true,force:true});fs.mkdirSync(F,{recursive:true});
+const L=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/late.json'),'utf8')),W=67,stay=p=>p[1]?30:15;
+const G=L.areas.find(a=>a.st=='강남역'),A=G.p.find(p=>p[0]=='오봉집 강남역점'),B=G.p.find(p=>p[0]=='트리오드 강남역');
+if(!A||!B)throw Error('이번 주 답에 영상에 쓴 가게가 없다. 다른 가게로 바꿔야 한다.');
+const late=Math.ceil(2*A[5]/W+stay(A)-35),all=L.areas.flatMap(a=>a.p),far=all.filter(p=>p[5]>W*10).length;
+const T={html:'text/html; charset=utf-8',js:'text/javascript',png:'image/png',svg:'image/svg+xml'},wait=t=>new Promise(r=>setTimeout(r,t));
+const STAGE=`<!DOCTYPE html><meta charset=utf-8><link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&display=block" rel=stylesheet><style>
+*{box-sizing:border-box}html,body{overflow:clip!important}body{margin:0;width:1080px;height:1920px;background:#1b1413;color:#fff;font-family:"Black Han Sans";overflow:hidden;position:relative;word-break:keep-all}
+#cap{position:absolute;left:70px;right:70px;top:150px;height:230px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:92px;line-height:1.14;white-space:pre-line;z-index:3}
+#cap.in,.pop{animation:pop .28s cubic-bezier(.2,.9,.3,1)}@keyframes pop{from{transform:translateY(34px);opacity:0}}
+#ph{position:absolute;left:168px;top:410px;width:744px;height:1412px;border-radius:40px;overflow:hidden;border:2px solid #4a3d3a;background:#fff;transition:transform .45s cubic-bezier(.2,.8,.2,1)}#ph.off{transform:translateY(1600px)}
+iframe{width:390px;height:740px;border:0;transform:scale(1.9);transform-origin:0 0}
+.card{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:0 80px 160px;z-index:5;background:#1b1413}.card.on{display:flex}
+#c1 b{font-weight:400;font-size:330px;line-height:.95;letter-spacing:-8px}#c1 p,#c2 p{font-size:92px;line-height:1.18;margin:0;white-space:pre-line}
+#c2{background:#fff;color:#1b1413}#say{margin:56px 0 0;padding:46px 48px;background:#f0ebe9;border-radius:12px 48px 48px 48px;font:500 60px/1.45 "Noto Sans KR"}#say small{display:block;margin-bottom:12px;font-size:38px;font-weight:700;color:#5b504e}
+#st{position:absolute;left:50%;top:1230px;padding:22px 52px 12px;border:16px solid #d81e1e;color:#d81e1e;font-size:180px;line-height:1.1;white-space:nowrap;background:#fff;transform:translateX(-50%) rotate(-9deg);opacity:0}#st.on{opacity:1;animation:slam .16s cubic-bezier(.5,0,1,.6)}@keyframes slam{from{transform:translateX(-50%) rotate(-9deg) scale(2.6);opacity:0}}
+#c3{background:#d81e1e}#c3 p{font-size:84px;line-height:1.2;margin:0}#c3 b{font-weight:400;font-size:300px;line-height:1.02;letter-spacing:-6px}
+#c4{background:#d81e1e;text-align:center}#c4 h1{font-weight:400;font-size:190px;line-height:1.06;margin:0}#c4 p{font:700 54px/1.5 "Noto Sans KR";margin:52px 0 0}#c4 u{display:block;margin-top:60px;font-size:86px;text-decoration:none;background:#fff;color:#1b1413;padding:26px 0 18px}#c4 small{font:500 38px/1.6 "Noto Sans KR";margin-top:44px}
+#f{position:absolute;left:1000px;top:2050px;width:84px;height:84px;margin:-42px;border-radius:50%;background:#1b141355;border:6px solid #fff;box-shadow:0 0 0 3px #1b141399;z-index:4;pointer-events:none;transition:transform .12s}#f.d{transform:scale(.72)}#f.go{transition:left .42s,top .42s,transform .12s}
+</style><div id=cap></div><div id=ph class=off><iframe name=a src="/#60"></iframe></div>
+<div class="card" id=c1><p>강남역 5시 약속.</p><b>4:25</b><p>너무 일찍 왔다.</p></div>
+<div class=card id=c2><p>AI한테\n맛집을 물었다.</p><div id=say><small></small><span></span></div><div id=st></div></div>
+<div class=card id=c3><p>8개 역 AI 추천 가게</p><p id=n1></p><b id=n2></b><p>걸어서 10분 밖.</p></div>
+<div class=card id=c4><h1>AI 말대로<br>가면 지각</h1><u>ai-jigak.vercel.app</u><p>가입 없이 바로 열려요<br>8개 역, 매주 새로 계산</p><small>출처 GenRank.com</small></div><div id=f></div>`;
+const srv=http.createServer((q,s)=>{let p=decodeURI(q.url.split(/[?#]/)[0]);if(p=='/stage'){s.setHeader('content-type',T.html);return s.end(STAGE)}if(p.endsWith('/'))p+='index.html';const f=path.join(ROOT,p);if(!f.startsWith(ROOT)||!fs.existsSync(f)){s.statusCode=404;return s.end()}s.setHeader('content-type',T[f.split('.').pop()]||'text/plain');s.end(fs.readFileSync(f))}).listen(0,async()=>{
+const U='http://127.0.0.1:'+srv.address().port,b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),x=await b.newContext({viewport:{width:1080,height:1920},locale:'ko-KR',timezoneId:'Asia/Seoul'}),snd=[];
+await x.exposeBinding('__snd',(_,k,d)=>{snd.push([Date.now()/1000+d,k])});
+await x.addInitScript(()=>{const v=AudioParam.prototype.setValueAtTime;AudioParam.prototype.setValueAtTime=function(a,t){this.first??=a;return v.call(this,a,t)};const s=OscillatorNode.prototype.start;OscillatorNode.prototype.start=function(t=0){window.__snd(this.frequency.first>500?'beep':'thud',Math.max(0,t-this.context.currentTime));return s.call(this,t)}});
+const p=await x.newPage();let bad=0;p.on('pageerror',e=>{bad++;console.log('에러',e.message)});
+await p.clock.install({time:new Date('2026-12-27T16:25:00+09:00')});await p.goto(U+'/stage');await p.evaluate(()=>document.fonts.ready);const a=p.frame('a');await a.waitForSelector('#list button');await wait(900);
+await p.evaluate(([m,q,l,n,k])=>{document.querySelector('#say small').textContent=m;document.querySelector('#say span').textContent=q;st.textContent=l+'분 지각';n1.textContent=n+'곳 중';n2.textContent=k+'곳'},[A[7][0],A[7][1],late,all.length,far]);
+const cap=t=>p.evaluate(t=>{cap.textContent=t;cap.classList.remove('in');cap.offsetWidth;cap.classList.add('in')},t),card=i=>p.evaluate(i=>{for(const c of document.querySelectorAll('.card'))c.classList.toggle('on',c.id==i)},i),mark=k=>snd.push([Date.now()/1000,k]);
+const to=async(x,y)=>{await p.evaluate(([x,y])=>{f.classList.add('go');f.style.left=x+'px';f.style.top=y+'px'},[x,y]);await wait(470)};
+// 화면 속 폰은 1.9배로 키운 창이라 누를 자리를 직접 셈한다
+const box=l=>l.evaluate(e=>{const r=e.getBoundingClientRect();return{x:170+r.left*1.9,y:412+r.top*1.9,width:r.width*1.9,height:r.height*1.9}});
+const tap=async l=>{const r=await box(l),c=[r.x+r.width/2,r.y+r.height/2];await to(...c);await p.evaluate(()=>f.classList.add('d'));mark('tap');await p.mouse.click(...c);await wait(130);await p.evaluate(()=>f.classList.remove('d'))};
+const scroll=async(y,ms)=>{await a.evaluate(([y,ms])=>new Promise(r=>{const s=scrollY,n=Math.round(ms/16);let i=0;const g=()=>{const k=++i/n,e=k<.5?2*k*k:1-(2-2*k)**2/2;scrollTo(0,s+(y-s)*e);k<1?requestAnimationFrame(g):r()};g()}),[y,ms])};
+const cdp=await x.newCDPSession(p),fr=[];cdp.on('Page.screencastFrame',e=>{fr.push([e.metadata.timestamp,Buffer.from(e.data,'base64')]);cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId}).catch(()=>{})});
+const top=await a.evaluate(()=>document.querySelector('#dial').getBoundingClientRect().top+scrollY-14);await a.evaluate(y=>scrollTo(0,y),top);
+await card('c1');await wait(250);await cdp.send('Page.startScreencast',{format:'jpeg',quality:93,maxWidth:1080,maxHeight:1920});const t0=Date.now()/1000;
+await wait(2300);await card('c2');mark('tap');await wait(2900);await p.evaluate(()=>st.classList.add('on'));await wait(120);mark('slam');await wait(1700);
+// 60분에서 35분으로 돌린다
+await cap('남은 시간을\n돌리면');await card('');await p.evaluate(()=>ph.classList.remove('off'));await wait(1000);
+const d=await box(a.locator('#dial')),at=m=>{const g=m/90*2*Math.PI;return[d.x+d.width/2+Math.sin(g)*d.width*.43,d.y+d.height/2-Math.cos(g)*d.width*.43]};
+await to(...at(60));await p.evaluate(()=>{f.classList.remove('go');f.classList.add('d')});await p.mouse.move(...at(60));await p.mouse.down();
+for(let i=1;i<=75;i++){const k=i/75,q=at(60-25*k);await p.mouse.move(...q);await p.evaluate(([x,y])=>{f.style.left=x+'px';f.style.top=y+'px'},q);await wait(38)}
+await p.mouse.up();await p.evaluate(()=>f.classList.remove('d'));const T1=await a.getAttribute('#dial','aria-valuenow'),big=await a.innerText('#big');await wait(250);await cap('늦는 가게에\n지각 도장');await wait(1500);
+await scroll(top+430,900);await wait(1100);
+await cap('안 늦는 곳만\n남기고');await tap(a.locator('#tabs button').nth(3));await wait(1200);
+const it=a.locator('#list button',{hasText:B[0]});await it.scrollIntoViewIfNeeded();await cap('하나 고르면');await tap(it);await wait(250);await to(1000,1500);await cap('길과 시각이\n나온다');await wait(2300);const sheet=await a.innerText('#goin');
+await cap('일어날 때\n알람까지');await tap(a.locator('#alm'));await wait(1500);const m=+await a.getAttribute('#alm','data-m');
+await cap(m+'분 뒤');await p.clock.fastForward(m*60000);await wait(2300);const bar=await a.innerText('#alarm-txt');await a.evaluate(()=>document.querySelector('#alarm-stop').click());
+if(T1!='35'||!/지금 일어나세요/.test(bar))throw Error('찍는 중에 어긋남 '+T1+bar);
+const cut=Date.now()/1000;await card('c3');mark('slam');await wait(3100);await card('c4');mark('slam');await wait(3000);await cdp.send('Page.stopScreencast');const t1=Date.now()/1000;await b.close();srv.close();
+console.log({T1,big,late,sheet:sheet.split('\n').slice(0,8).join(' / '),bar,errors:bad,frames:fr.length,sec:+(t1-t0).toFixed(1),fps:+(fr.length/(t1-t0)).toFixed(1)});
+let list='';fr.forEach(([t,j],i)=>{const n=String(i).padStart(5,'0')+'.jpg';fs.writeFileSync(F+'/'+n,j);list+=`file '${n}'\nduration ${Math.max(.004,(fr[i+1]?.[0]??t1)-(i?t:t0)).toFixed(4)}\n`});fs.writeFileSync(F+'/list.txt',list+`file '${String(fr.length-1).padStart(5,'0')}.jpg'\n`);
+// 소리: 초침, 도장, 누르는 소리, 알람. 모두 여기서 만든다.
+const R=44100,N=Math.ceil((t1-t0)*R),w=new Float32Array(N),put=(t,len,g)=>{const s=Math.floor(t*R);for(let i=0;i<len*R&&s+i<N;i++)if(s+i>=0)w[s+i]+=g(i/R)};let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/1073741823-1;
+const bell=snd.find(s=>s[1]=='beep')?.[0]-t0||1e9;
+for(let i=0;i*.5<t1-t0;i++){const t=i*.5,v=t>bell-.1&&t<cut-t0?0:.13;put(t,.05,u=>v*Math.exp(-u*110)*(Math.sin(2*Math.PI*(i%2?1500:2100)*u)+.5*rnd()))}
+for(const[k,n]of snd){const t=k-t0;if(n=='thud')put(t,.16,u=>.34*Math.exp(-u*26)*Math.sin(2*Math.PI*(48*u+122*(1-Math.exp(-u*18))/18)));
+ if(n=='slam')put(t,.5,u=>.85*Math.exp(-u*11)*Math.sin(2*Math.PI*(42*u+120*(1-Math.exp(-u*22))/22))+.35*Math.exp(-u*60)*rnd());
+ if(n=='tap')put(t,.04,u=>.2*Math.exp(-u*120)*Math.sin(2*Math.PI*900*u));if(n=='beep'&&k<cut)put(t,.18,u=>.32*Math.min(1,u*300)*Math.exp(-u*14)*Math.sin(2*Math.PI*880*u))}
+const wav=Buffer.alloc(44+N*2);wav.write('RIFF');wav.writeUInt32LE(36+N*2,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(R,24);wav.writeUInt32LE(R*2,28);wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(N*2,40);for(let i=0;i<N;i++)wav.writeInt16LE(Math.round(Math.tanh(w[i]*1.2)*32000),44+i*2);fs.writeFileSync(F+'/a.wav',wav);
+execFileSync('ffmpeg',['-y','-loglevel','error','-f','concat','-i',F+'/list.txt','-i',F+'/a.wav','-vf','fps=30,format=yuv420p','-c:v','libx264','-crf','19','-preset','veryfast','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',OUT+'/ai-jigak.mp4']);
+execFileSync('ffmpeg',['-y','-loglevel','error','-i',OUT+'/ai-jigak.mp4','-vf','fps=2/3,scale=300:-1,tile=7x4:padding=6','-frames:v','1',OUT+'/sheet.png']);
+console.log(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_name,width,height,duration','-of','csv=p=0',OUT+'/ai-jigak.mp4']).toString())});
