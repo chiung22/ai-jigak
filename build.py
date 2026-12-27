@@ -172,6 +172,31 @@ def sub_shell(title,desc,path,og_img,crumb_html,h1,lead,src_html,body_html):
 <main><div class="in">{body_html}<p class="note">출처: <a href="{re.search(r'https://www[.]genrank[.]com/ko-kr/[^"]+',src_html)[0]}">GenRank.com</a> · {WEEK_KO} 측정. 실제 걷는 길은 OpenStreetMap·Overture Maps 기준 1분당 67m로 계산했습니다. 영업시간은 확인하지 않습니다. <a href="/">AI 말대로 가면 지각 첫 화면</a></p></div></main>
 <script src="/alarm.js"></script></body></html>'''
 
+# 첫 화면 바로 아래, GenRank에 저장된 실제 AI 답에 도장을 찍어 보인 예시. 한 AI가 "가게: 설명" 꼴로 한 말에서 지각과 제시간을 섞어 넷까지.
+# 다른 지점 이야기일 수 있는, 동네나 길 이름이 든 말은 되도록 피한다
+ELSE=re.compile(r'[가-힣]{2,}(동|구|로|길|역|읍|면)[\s,)에의·]|\d+길|\d{2,3}-\d')
+def example(o):
+    def pick(strict):
+        G={}
+        for p in o['p']:
+            m=p[4] and p[7] and p[7][1] and re.match(re.escape(p[0])+r'\s*[:：—–]\s*(.{8,})',p[7][1])
+            if m and not (strict and ELSE.search(m[1]+' ')): G.setdefault(p[7][0],[]).append((p,m[1]))
+        best=[]
+        for ai,L in G.items():
+            bad=[x for x in L if late(x[0])>0]; good=[x for x in L if late(x[0])<=0]
+            n=min(len(bad),max(2,4-len(good))); keep=bad[:n]+good[:4-n]
+            best.append((bool(bad)and bool(good),len(keep),max(late(x[0]) for x in keep),ai,[x for x in L if x in keep]))
+        return max(best,key=lambda x:x[:4]) if best else (False,0,0,'',[])
+    a,b=pick(True),pick(False); _,n,_,ai,L=a if a[0] or not b[0] and a[1]>1 else b
+    if not n: return '<section id="ex" hidden><button type="button" id="extry"></button></section>'
+    row=lambda p,q:(f'<li class="{"" if late(p)>0 else "fine"}"><a class="row" href="/{AT[o["slug"]]}/shop/{urllib.parse.quote(p[9])}/" data-go="{e(p[9])}"><span><b>{e(p[0])}</b><small>{e(q)}</small></span>'
+        f'<span class="stamp{" tight" if -3<=late(p)<=0 else ""}">{badge(late(p))}</span></a></li>')
+    return (f'<section id="ex" aria-labelledby="ex-h"><h2 id="ex-h">AI 답을 붙여 넣으면<br>지각 도장이 찍혀요</h2>'
+        f'<p>{e(ai)}의 {e(o["q"])} 맛집·카페 답에서 {n}곳. {e(o["st"])} 약속 {REF}분 전에 나설 때예요.</p>'
+        f'<ul id="exl">{"".join(row(*x) for x in L)}</ul>'
+        f'<p class="tip">가게를 누르면 가는 길이 나와요. 제시간에 갈 수 있는 곳은 일어날 시각에 알람을 맞추고 친구에게 보낼 수 있어요.</p>'
+        f'<button type="button" id="extry">내 AI 답 붙여넣기</button></section>')
+
 def page(o,home=False):
     n=sum(late(p)>0 for p in o['p']); all_=len(o['p']); path='/' if home else f'/{AT[o["slug"]]}/'
     big=f'{all_}곳 전부 지각' if n==all_ else f'{all_}곳 중 {n}곳 지각'
@@ -191,7 +216,7 @@ def page(o,home=False):
         '<!--HEAD-->':head,'<!--ST-->':e(o['st']),'<!--BIG-->':big,
         '<!--SUB-->':f"약속 {REF}분 전 · {o['q']} 왕복 (카페 15분, 밥집 30분)",
         '<!--PH-->':'역, 건물, 주소','<!--SRC-->':src_bar,
-        '<!--LIST-->':''.join(map(item,o['p'])),'<!--FACT-->':fact_block(o['slug']),
+        '<!--LIST-->':''.join(map(item,o['p'])),'<!--FACT-->':fact_block(o['slug']),'<!--EX-->':example(o),
         '/*DATA*/':js,'/*STS*/':json.dumps([[AT[x['slug']],x['slug'],x['q']] for x in ALL],ensure_ascii=False,separators=(',',':')),'/*WEEK*/':D['week'],'/*ROAD*/':str(ST['road_med']),'/*BARS*/':BARS_CSS,
     }
     assert all(SRC.count(k)==1 for k in F), [k for k in F if SRC.count(k)!=1]
