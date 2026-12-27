@@ -15,58 +15,60 @@ button:focus-visible,#dial:focus-visible{outline:3px solid #fff;outline-offset:2
 .row-wrap{position:relative}.row-wrap::after{content:"";position:absolute;top:0;right:0;bottom:0;width:24px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--red))}
 .row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 20px 2px 2px}
 .row::-webkit-scrollbar{display:none}
-.row a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:4px;background:#b01313;font-weight:700;color:#fff;text-decoration:none}.row a[aria-current]{background:#fff;color:var(--ink)}.row a:focus-visible{outline:3px solid #fff}
-#dial{display:block;width:min(100%,420px,54vh);margin:8px auto 4px;touch-action:none;cursor:grab;border-radius:50%;user-select:none;-webkit-user-select:none}
+.row a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:2px;background:#b01313;font-weight:700;color:#fff;text-decoration:none}.row a[aria-current]{background:#fff;color:var(--ink)}.row a:focus-visible{outline:3px solid #fff}
+#resume{margin:8px 0 0;font-size:13.5px;line-height:1.4}#resume[hidden]{display:none}#resume a{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;background:#1b1413;color:#fff;font-weight:700;text-decoration:none;border-radius:2px}
+#dial{display:block;width:min(100%,424px,54vh);margin:8px auto 4px;touch-action:none;cursor:grab;border-radius:50%;user-select:none;-webkit-user-select:none}
 .score{text-align:center;margin:6px 0 0;font-size:16px;word-break:keep-all}.score .pop{animation:pop .2s ease-out}@keyframes pop{0%{transform:scale(1.22) rotate(-2deg)}}.score .big{display:block;font-size:clamp(28px,8.4vw,42px);line-height:1.1}
 .src{margin:5px 0 0;text-align:center;font-size:13px;line-height:1.4;color:#ffecea}.src a{color:#fff;text-underline-offset:2px}
-#me{position:relative;display:flex;align-items:center;gap:6px;margin-top:8px}#me label{flex:none;font-weight:700;font-size:15px}#q{flex:1;height:44px;padding:0 11px;border:0;border-radius:4px;background:#fff;color:var(--ink);font:inherit}#q::placeholder{color:#6d6260;opacity:1}#q:focus-visible{outline:3px solid var(--ink)}#me>button{flex:none;height:44px;padding:0 11px;border-radius:4px;background:var(--ink);font-weight:700;font-size:15px}
-#hits{position:absolute;z-index:4;left:0;right:0;top:48px;display:block;background:#fff;color:var(--ink);border-radius:4px;box-shadow:0 0 0 2px var(--ink);overflow:hidden;margin:0;padding:0;list-style:none}#hits[hidden]{display:none}#hits button{display:flex;align-items:center;gap:8px;width:100%;height:auto;min-height:44px;padding:6px 12px;border:0;border-radius:0;border-bottom:1px solid #ded6d4;text-align:left}#hits button span{margin-left:auto;flex:none;font-size:13px;color:#5b504e}#hits button:focus-visible{outline-offset:-3px}
-#where{margin:6px 0 0;font-size:14px;line-height:1.4;word-break:keep-all}#where:empty{display:none}#where button{margin-left:8px;padding:2px 8px;border-radius:3px;background:#fff;color:var(--ink);font-weight:700;font-size:13px}
-#alarm-bar{position:sticky;top:0;z-index:6;background:var(--ink);color:#fff;padding:10px 16px;border-bottom:2px solid var(--red)}#alarm-bar[hidden]{display:none}
-#alarm-bar .in{display:flex;align-items:center;gap:10px;justify-content:space-between}#alarm-bar strong{font-size:15px;line-height:1.3;word-break:keep-all}#alarm-bar button{flex:none;min-height:36px;padding:0 10px;border-radius:4px;background:var(--red);color:#fff;font-weight:700;font-size:13px}
-main{padding:16px 16px 64px}
-.eat{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-weight:700}.eat span{flex:none;margin-right:auto}.eat button{min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:4px;font-weight:700}.eat button[aria-pressed=true]{background:var(--ink);color:#fff}
-.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;min-height:44px;border:2px solid var(--ink);border-radius:4px;font-weight:700}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
-#list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#list li button{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-height:96px;padding:10px 10px 9px;text-align:left;border:2px solid var(--ink);border-radius:4px;overflow:hidden;background:#fff;gap:8px}
+#me{position:relative;display:flex;align-items:center;gap:6px;margin-top:8px}#me label{flex:none;font-weight:700;font-size:15px}#q{flex:1;height:44px;padding:0 11px;border:0;border-radius:2px;background:#fff;color:var(--ink);font:inherit}#q::placeholder{color:#6d6260;opacity:1}#q:focus-visible{outline:3px solid var(--ink)}#me>button{flex:none;height:44px;padding:0 11px;border-radius:2px;background:var(--ink);font-weight:700;font-size:15px}
+#hits{position:absolute;z-index:4;left:0;right:0;top:48px;display:block;background:#fff;color:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--ink);overflow:hidden;margin:0;padding:0;list-style:none}#hits[hidden]{display:none}#hits button{display:flex;align-items:center;gap:8px;width:100%;height:auto;min-height:44px;padding:6px 12px;border:0;border-radius:0;border-bottom:1px solid #ded6d4;text-align:left}#hits button span{margin-left:auto;flex:none;font-size:13px;color:#5b504e}#hits button:focus-visible{outline-offset:-3px}
+#where{margin:6px 0 0;font-size:14px;line-height:1.4;word-break:keep-all}#where:empty{display:none}#where button{margin-left:8px;padding:2px 8px;border-radius:2px;background:#fff;color:var(--ink);font-weight:700;font-size:13px}
+#alarm-bar{position:fixed;top:0;left:0;right:0;z-index:7;background:var(--ink);color:#fff;padding:9px 16px;border-bottom:2px solid var(--red)}#alarm-bar[hidden]{display:none}
+#alarm-bar .in{display:flex;align-items:center;gap:10px;justify-content:space-between}#alarm-bar strong{font-size:14.5px;line-height:1.3;word-break:keep-all}#alarm-bar button{flex:none;min-height:36px;padding:0 10px;border-radius:2px;background:var(--red);color:#fff;font-weight:700;font-size:13px}
+main{padding:16px 16px 72px}
+.eat{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-weight:700}.eat span{flex:none;margin-right:auto}.eat button{min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:2px;font-weight:700}.eat button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;min-height:44px;border:2px solid var(--ink);border-radius:2px;font-weight:700}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+#list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);border-left:1px solid #d4ccc9}
+#list li button{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-height:94px;padding:10px 10px 9px;text-align:left;border-right:1px solid #d4ccc9;border-bottom:1px solid #d4ccc9;border-radius:0;overflow:hidden;background:#fff;gap:8px}
 #list li b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.25;word-break:keep-all}
 .meta{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;width:100%}
 #list li small{font-size:12px;line-height:1.2;color:#5b504e;white-space:nowrap}
-#list li .late{border-color:#cfc6c4;color:#6d6260}
+#list li .late{color:#6d6260;background:#faf8f7}
 .way{stroke-dasharray:1;animation:way .7s ease-out}@keyframes way{0%{stroke-dashoffset:1}}
-.stamp{flex:none;padding:2px 6px 1px;border:2.5px solid var(--red);border-radius:4px;color:var(--red);background:#fff;font-size:clamp(15px,4.1vw,18px);line-height:1.1;transform:rotate(-6deg);white-space:nowrap}
-#list li .ok .stamp{border:0;color:var(--ok);transform:none;font-size:clamp(15px,4vw,17px);padding:0}
-.hit .stamp{animation:hit .26s cubic-bezier(.2,1.5,.4,1)}@keyframes hit{0%{transform:rotate(-22deg) scale(2.4);opacity:0}60%{opacity:1}}
+.stamp{flex:none;padding:2px 6px 1px;border:2px solid var(--red);border-radius:3px;color:var(--red);background:#fff;font-size:clamp(14.5px,4vw,17.5px);line-height:1.1;transform:rotate(-5deg);white-space:nowrap}
+#list li .ok .stamp{border:0;background:none;color:var(--ok);transform:none;font-size:clamp(14.5px,3.9vw,16.5px);padding:0}
+#list li .ok .stamp.tight{color:#9a5400}
+.hit .stamp{animation:hit .26s cubic-bezier(.2,1.5,.4,1)}@keyframes hit{0%{transform:rotate(-20deg) scale(2.3);opacity:0}60%{opacity:1}}
 .fact{margin:28px 0 0;padding-top:20px;border-top:2px solid var(--ink)}
-.fact h2{font-size:24px;line-height:1.18;margin:0 0 8px;word-break:keep-all}
-.fact p{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:#3a302e;word-break:keep-all}
+.fact h2{font-size:23px;line-height:1.2;margin:0 0 8px;word-break:keep-all}
+.fact p{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:#3a302e;word-break:keep-all}
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.fact table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 12px}
+.fact table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 12px}
 .fact th,.fact td{padding:8px 5px;border-bottom:1px solid #dfd8d6;text-align:left;white-space:nowrap}
 .fact th:nth-child(n+2),.fact td:nth-child(n+2){text-align:right}
-.fact th{font-size:12.5px;color:#5b504e;border-bottom:2px solid var(--ink)}
+.fact th{font-size:12px;color:#5b504e;border-bottom:2px solid var(--ink)}
 .fact td a{color:var(--ink);font-weight:700;text-underline-offset:2px}
 .fact .bad{color:var(--red);font-weight:700}
 .links{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0 0;font-size:14px;font-weight:700}
 .links a{color:var(--ink);text-underline-offset:3px}
-#go{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));z-index:5}#go[hidden]{display:none}
+#go{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));z-index:6;max-height:calc(100dvh - 58px);overflow-y:auto}#go[hidden]{display:none}
 #go .in{position:relative}
 #go h2{margin:0 44px 8px 0;word-break:keep-all;font-size:23px;line-height:1.15}#go p{margin:0}#go ol{margin:0;padding:0;list-style:none}#go li{display:flex;gap:12px;padding:3px 0}#go time{font-weight:700;width:58px;flex:none}
 #x{position:absolute;right:0;top:-6px;width:44px;height:44px;font-size:24px;color:#fff}
 .note{font-size:13px;color:#5b504e;margin:18px 0 0;line-height:1.55;word-break:keep-all}.note a{color:inherit}
 @media(min-width:620px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:359px){#list li button{padding:8px 8px 7px}#list li small{font-size:11px}.stamp{font-size:14px;padding:1px 4px}.fact table{font-size:12px}.fact th,.fact td{padding:7px 3px}}
+@media(max-width:359px){#list li button{padding:8px 8px 7px}#list li small{font-size:11px}.stamp{font-size:13.5px;padding:1px 4px}.fact table{font-size:12px}.fact th,.fact td{padding:7px 3px}}
 @media(prefers-reduced-motion:reduce){.hit .stamp,.score .pop,.way{animation:none}}
-@view-transition{navigation:auto}
-#go .said{margin:12px 0 0;padding-left:12px;border-left:4px solid var(--red);font-size:14.5px;line-height:1.45;word-break:keep-all}#go .said b{display:block;font-size:13px;color:#d9cfcd}
-.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.act>*{flex:1 1 92px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border-radius:4px;background:#3a302e;color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;text-align:center;white-space:nowrap}.act .pri{background:#fff;color:var(--ink)}.act .alm{background:var(--red);color:#fff}#go a:focus-visible,#go button:focus-visible{outline:3px solid #ff8a80;outline-offset:2px}
+#go .said{margin:12px 0 0;padding:10px 0;border-top:1px solid #3f3533;border-bottom:1px solid #3f3533;font-size:14.5px;line-height:1.45;word-break:keep-all}#go .said b{display:block;font-size:12.5px;color:#d9cfcd;margin-bottom:3px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.act>*{flex:1 1 92px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border-radius:2px;background:#3a302e;color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;text-align:center;white-space:nowrap}.act .pri{background:#fff;color:var(--ink)}.act .alm{background:var(--red);color:#fff}#go a:focus-visible,#go button:focus-visible{outline:3px solid #ff8a80;outline-offset:2px}
 </style></head><body>
 <div class="top"><div class="in">
 <h1>AI 말대로 가면 지각</h1>
 <p class="lead">약속보다 일찍 왔을 때, 남은 시간을 돌리면 제시간에 돌아올 수 있는 AI 추천 가게만 남아요.</p>
 <div class="row-wrap"><nav class="row" id="st" aria-label="약속 장소"><!--ST--></nav></div>
+<p id="resume" hidden></p>
 <form id="me"><label for="q">내 위치</label><input id="q" type="text" placeholder="<!--PH-->" autocomplete="off" enterkeyhint="search" maxlength="40"><button type="button" id="gps">지금 위치</button><ul id="hits" hidden></ul></form><p id="where" role="status"></p>
-<svg id="dial" viewBox="-200 -200 400 400" role="slider" tabindex="0" aria-label="약속까지 남은 시간" aria-valuemin="10" aria-valuemax="90"><g id="under"></g><g id="road" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="scale(.10615)"></g><g id="over"></g></svg>
+<svg id="dial" viewBox="-212 -212 424 424" role="slider" tabindex="0" aria-label="약속까지 남은 시간" aria-valuemin="10" aria-valuemax="90"><g id="under"></g><g id="road" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="scale(.10154)"></g><g id="over"></g></svg>
 <p class="score" aria-live="polite"><span class="big" id="big"><!--BIG--></span><span id="sub"><!--SUB--></span></p>
 <p class="src"><!--SRC--></p>
 </div></div>
@@ -80,28 +82,30 @@ main{padding:16px 16px 64px}
 </div></main>
 <section id="go" hidden aria-live="polite"><div class="in"><div id="goin"></div><button id="x" aria-label="닫기">×</button></div></section>
 <script>{
-const D=[/*DATA*/],WEEK="/*WEEK*/";
+const D=[/*DATA*/],WEEK="/*WEEK*/",ST_MAP={gangnam:'강남역',seongsu:'성수역',jongno3ga:'종로3가역',euljiro3ga:'을지로3가역',sinchon:'신촌역',konkuk:'건대입구역',seomyeon:'서면역',haeundae:'해운대역'};
 const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const STAY=[15,30],SPARE=3,WALK=67,MAX=90,VIEW=1300,R=138,ROAD=1.33,FAR=4000;
+const STAY=[15,30],WALK=67,MAX=90,VIEW=1300,R=132,ROAD=1.33,FAR=4000;
 let me=null,spots=null,s=0,T=35,hashAt=0,tab=0,sel=null,shown=-1,prev=null,ac=null,lastHit=0,alarmTimer=null,alarmEnd=0,alarmName='';
-const savedEat=()=>{try{return localStorage.getItem('jigak_eat')}catch{return null}};
-const fromUrl=()=>{const[a,b]=location.hash.slice(1).split('-');T=Math.max(10,Math.min(MAX,parseInt(a)||35));STAY[1]=b=='15'?15:b=='30'?30:(savedEat()=='15'?15:30)},hash=()=>'#'+T+(STAY[1]==15?'-15':'');
+const saved=(k)=>{try{return localStorage.getItem(k)}catch{return null}};
+const fromUrl=()=>{const[a,b]=location.hash.slice(1).split('-');T=Math.max(10,Math.min(MAX,parseInt(a)||35));STAY[1]=b=='15'?15:b=='30'?30:(saved('jigak_eat')=='15'?15:30)},hash=()=>'#'+T+(STAY[1]==15?'-15':'');
 const keep=()=>{clearTimeout(hashAt);hashAt=setTimeout(()=>{try{history.replaceState(null,'',hash());localStorage.setItem('jigak_eat',String(STAY[1]));localStorage.setItem('jigak_st',D[s].at)}catch{}},300)};
+const rememberStation=()=>{try{const last=saved('jigak_st');if(location.pathname=='/'&&last&&last!=D[s].at&&ST_MAP[last]){$('resume').innerHTML=`<a href="/${last}/${hash()}">지난번 본 ${ST_MAP[last]} 이어서 보기 →</a>`;$('resume').hidden=false}else if(location.pathname!='/'){localStorage.setItem('jigak_st',D[s].at)}}catch{}};
 fromUrl();addEventListener('hashchange',()=>{fromUrl();prev=null;close();draw()});
-const walk=p=>p[5]/WALK, go=p=>me?Math.hypot(p[2]-me[0],p[3]-me[1])*ROAD/WALK:walk(p), late=(p,t=T)=>Math.ceil(go(p)+walk(p)+STAY[p[1]]+SPARE-t);
-const reach=k=>Math.max(0,(T-STAY[k]-SPARE)/2)*WALK/1.3/VIEW*R;
+const walk=p=>p[5]/WALK, go=p=>me?Math.hypot(p[2]-me[0],p[3]-me[1])*ROAD/WALK:walk(p), late=(p,t=T)=>Math.ceil(go(p)+walk(p)+STAY[p[1]]-t);
+const reach=k=>Math.max(0,(T-STAY[k])/2)*WALK/1.3/VIEW*R;
 // 갈 수 있는 데까지: 역에서 출발하면 원, 다른 데서 출발하면 두 곳을 잇는 타원
 const area=(k,a)=>{const r=reach(k);if(!me)return`<circle r="${Math.min(R,r)}" ${a}/>`;const x=me[0]/VIEW*R/2,y=-me[1]/VIEW*R/2,c=Math.hypot(x,y);return r>c?`<g clip-path="url(#cut)"><ellipse rx="${r}" ry="${Math.sqrt(r*r-c*c)}" transform="translate(${x} ${y}) rotate(${Math.atan2(y,x)*180/Math.PI})" ${a}/></g>`:''};
 const pt=(m,r)=>{const a=m/MAX*2*Math.PI;return[Math.sin(a)*r,-Math.cos(a)*r]};
 const xy=p=>{let x=p[2]/VIEW*R,y=-p[3]/VIEW*R,h=Math.hypot(x,y),m=R-5;return h>m?[x/h*m,y/h*m]:[x,y]};
 const way=()=>{const p=sel;if(!p||!p[6])return'';let q='';for(let i=0;i<p[6].length;i+=2)q=`${(p[6][i]/VIEW*R).toFixed(1)} ${(-p[6][i+1]/VIEW*R).toFixed(1)} `+q;const c=late(p)>0?'#d81e1e':'#0b5bd3',[x,y]=xy(p);const f=me&&xy([0,0,...me]);return(f?`<path d="M${f}L${x} ${y}" stroke="#fff" stroke-width="9"/><path d="M${f}L${x} ${y}" stroke="${c}" stroke-width="4" stroke-dasharray="7 5"/>`:"")+`<path d="M${q}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path class="way" pathLength="1" d="M${q}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="8" fill="${c}" stroke="#fff" stroke-width="3"/>`};
 function dial(){
- const [hx,hy]=pt(T,170),[ex,ey]=pt(T,196),big=T>MAX/2?1:0;let t='';
- for(let m=0;m<MAX;m+=5){const l=m%15==0,[a,b]=pt(m,194),[c,d]=pt(m,l?180:186);t+=`<path d="M${a} ${b}L${c} ${d}" stroke="#1b1413" stroke-width="${l?4:2}"/>`;if(l){const[e,f]=pt(m,162);t+=`<text x="${e}" y="${f+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#1b1413">${m||90}</text>`}}
- const P=D[s].p.map((p,i)=>{const[x,y]=xy(p),l=late(p)>0;return l?`<path d="M${x-4} ${y-4}l8 8m0-8l-8 8" stroke="#d81e1e" stroke-width="2.6" stroke-linecap="round"/>`:`<circle cx="${x}" cy="${y}" r="6.5" fill="#0b5bd3" stroke="#fff" stroke-width="1.5"/>`}).join('');
- $('under').innerHTML=`<circle r="199" fill="#fff"/><path d="M0 0L0-196A196 196 0 ${big} 1 ${ex} ${ey}Z" fill="#ffd3cd"/>${t}<circle r="${R+4}" fill="#1b1413"/><circle r="${R}" fill="#f4efee"/><clipPath id="cut"><circle r="${R}"/></clipPath>${area(0,'fill="#fff"')}`;
+ // 눈금 숫자(r=156)와 외측 손잡이(r=188, 반지름 20 → 안쪽 168)를 4px 이상 분리해 어떤 시간에서도 숫자를 가리지 않는다.
+ const [hx,hy]=pt(T,188),[ex,ey]=pt(T,170),big=T>MAX/2?1:0;let t='';
+ for(let m=0;m<MAX;m+=5){const l=m%15==0,[a,b]=pt(m,170),[c,d]=pt(m,l?163:166);t+=`<path d="M${a} ${b}L${c} ${d}" stroke="#1b1413" stroke-width="${l?3:1.8}"/>`;if(l){const[e,f]=pt(m,150);t+=`<text x="${e}" y="${f+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1413">${m||90}</text>`}}
+ const P=D[s].p.map((p,i)=>{const[x,y]=xy(p),l=late(p)>0;return l?`<path d="M${x-3.8} ${y-3.8}l7.6 7.6m0-7.6l-7.6 7.6" stroke="#d81e1e" stroke-width="2.5" stroke-linecap="round"/>`:`<circle cx="${x}" cy="${y}" r="6" fill="#0b5bd3" stroke="#fff" stroke-width="1.5"/>`}).join('');
+ $('under').innerHTML=`<circle r="210" fill="#ffffff1f"/><circle r="171" fill="#fff"/><path d="M0 0L0-170A170 170 0 ${big} 1 ${ex} ${ey}Z" fill="#ffd3cd"/>${t}<circle r="${R+3}" fill="#1b1413"/><circle r="${R}" fill="#f4efee"/><clipPath id="cut"><circle r="${R}"/></clipPath>${area(0,'fill="#fff"')}`;
  if(shown!=s){shown=s;$('road').innerHTML=`<path d="${D[s].r}" stroke="#d3c9c6" stroke-width="9"/><path d="${D[s].m}" stroke="#b9aca8" stroke-width="22"/>`}
- $('over').innerHTML=`${area(0,'fill="none" stroke="#0b5bd3" stroke-width="3"')}${reach(1)>14?area(1,'fill="none" stroke="#0b5bd3" stroke-width="2" stroke-dasharray="5 5"'):''}<g opacity="${sel?.25:1}">${P}</g>${way()}<g><rect x="-27" y="-9" width="54" height="18" rx="3" fill="#1b1413"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${D[s].st}</text></g>${me?(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#1b1413" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">나</text>`)(xy([0,0,...me])):""}<circle cx="${hx}" cy="${hy}" r="25" fill="#d81e1e" stroke="#fff" stroke-width="4"/><text x="${hx}" y="${hy+7}" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">${T}</text>`;
+ $('over').innerHTML=`${area(0,'fill="none" stroke="#0b5bd3" stroke-width="3"')}${reach(1)>14?area(1,'fill="none" stroke="#0b5bd3" stroke-width="2" stroke-dasharray="5 5"'):''}<g opacity="${sel?.25:1}">${P}</g>${way()}<g><rect x="-27" y="-9" width="54" height="18" rx="2" fill="#1b1413"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${D[s].st}</text></g>${me?(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#1b1413" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">나</text>`)(xy([0,0,...me])):""}<circle cx="${hx}" cy="${hy}" r="20" fill="#1b1413" stroke="#fff" stroke-width="3.5"/><text x="${hx}" y="${hy+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${T}</text>`;
  $('dial').setAttribute('aria-valuenow',T);$('dial').setAttribute('aria-valuetext',T+'분 남음');
 }
 function thud(n){ // 도장 소리
@@ -111,6 +115,7 @@ function thud(n){ // 도장 소리
 function ring(){ // 일어날 시각 알람음
  try{wake();const t=ac.currentTime;for(let i=0;i<3;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(880,t+i*.22);g.gain.setValueAtTime(.3,t+i*.22);g.gain.exponentialRampToValueAtTime(.001,t+i*.22+.18);o.connect(g).connect(ac.destination);o.start(t+i*.22);o.stop(t+i*.22+.19)}navigator.vibrate?.([200,100,200,100,200])}catch{}
 }
+const badge=l=>l>0?`${l}분 지각`:(l===0?'딱 맞음':(l>=-3?`${-l}분 아슬`:`${-l}분 여유`));
 function draw(){
  const p=D[s].p,L=p.map(x=>late(x)),n=L.filter(x=>x>0).length,ok=p.length-n;dial();
  $('big').textContent=ok?`${p.length}곳 중 ${n}곳 지각`:`${p.length}곳 전부 지각`;
@@ -118,16 +123,16 @@ function draw(){
  $('tabs').innerHTML=['전부','카페','밥집',`생존 ${ok}`].map((x,i)=>`<button data-i="${i}" aria-pressed="${i==tab}">${x}</button>`).join('');
  $('eat').innerHTML='<span>밥은</span>'+[[15,'마시듯 15분'],[30,'사람답게 30분']].map(([m,x])=>`<button data-m="${m}" aria-pressed="${m==STAY[1]}">${x}</button>`).join('');
  let hits=0;
- $('list').innerHTML=p.map((x,i)=>{if((tab==1&&x[1])||(tab==2&&!x[1])||(tab==3&&L[i]>0))return'';const l=L[i],h=prev&&prev[i]<=0&&l>0;
-  return`<li><button data-i="${i}" class="${l>0?'late':'ok'}${h?' hit':''}"><b>${esc(x[0])}</b><span class="meta"><small>AI ${x[4]}곳</small><span class="stamp">${l>0?l+'분 지각':l?-l+'분 여유':'딱 맞음'}</span></span></button></li>`}).join('')||'<li style="grid-column:1/-1;padding:18px 4px;font-weight:700">다녀올 수 있는 곳이 없어요. 그냥 기다려요.</li>';
+ $('list').innerHTML=p.map((x,i)=>{if((tab==1&&x[1])||(tab==2&&!x[1])||(tab==3&&L[i]>0))return'';const l=L[i],h=prev&&prev[i]<=0&&l>0,tight=l<=0&&l>=-3;
+  return`<li><button data-i="${i}" class="${l>0?'late':'ok'}${h?' hit':''}"><b>${esc(x[0])}</b><span class="meta"><small>AI ${x[4]}곳</small><span class="stamp${tight?' tight':''}">${badge(l)}</span></span></button></li>`}).join('')||'<li style="grid-column:1/-1;padding:18px 8px;font-weight:700">다녀올 수 있는 곳이 없어요. 그냥 기다려요.</li>';
  if(prev)hits=L.filter((l,i)=>l>0&&prev[i]<=0).length;if(hits){thud(hits);const g=$('big');g.classList.remove('pop');void g.offsetWidth;g.classList.add('pop')}prev=L;
- $('note').innerHTML=`카페에 15분, 밥집에 ${STAY[1]}분 머물고 3분 여유를 둬요. 걷는 시간은 실제 길을 따라 1분에 67m로 재고, 신호 기다리는 시간은 뺐어요. ${me?'내 위치에서 가게까지는 직선거리에 1.33을 곱한 어림이에요. ':''}파란 원은 어림이에요. 가게 위치: 소상공인시장진흥공단 상가정보, Overture Maps. 길: OpenStreetMap, Overture Maps. 추천 가게는 ${WEEK.replace(/(\d+)-0?(\d+)-0?(\d+)/,"$1년 $2월 $3일")} 주에 AI 6곳이 답한 <a href="https://www.genrank.com/ko-kr/q/places-cafes--${D[s].slug}">${D[s].q} 카페</a>, <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">${D[s].q} 맛집</a>이고, 위치를 찾은 곳만 셌어요(세 곳 중 두 곳쯤). 매주 일요일 새 답으로 바뀝니다. 출처: <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">GenRank.com</a>`;
+ $('note').innerHTML=`카페 15분, 밥집 ${STAY[1]}분 머무는 기준이며 실제 도로를 따라 1분에 67m로 잽니다(신호 대기 제외, 여유 3분 이내면 '아슬'로 표시). ${me?'내 위치에서 가게까지는 직선거리에 1.33을 곱한 어림이에요. ':''}파란 원은 어림이에요. 가게 위치: 소상공인시장진흥공단 상가정보, Overture Maps. 길: OpenStreetMap, Overture Maps. 추천 가게는 ${WEEK.replace(/(\d+)-0?(\d+)-0?(\d+)/,"$1년 $2월 $3일")} 주에 AI 6곳이 답한 <a href="https://www.genrank.com/ko-kr/q/places-cafes--${D[s].slug}">${D[s].q} 카페</a>, <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">${D[s].q} 맛집</a>이고, 위치를 찾은 곳만 셌어요(세 곳 중 두 곳쯤). 매주 일요일 새 답으로 바뀝니다. 출처: <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">GenRank.com</a>`;
 }
 const set=m=>{m=Math.max(10,Math.min(MAX,Math.round(m)));if(m!=T){T=m;close();draw();keep()}};
 const close=()=>{$('go').hidden=true;sel=null};
 const wake=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}};
 let drag=false;const ang=e=>{const b=$('dial').getBoundingClientRect();return((Math.atan2(e.clientX-b.left-b.width/2,-(e.clientY-b.top-b.height/2))/(2*Math.PI)+1)%1)*MAX};
-$('dial').addEventListener('pointerdown',e=>{wake();drag=true;$('dial').setPointerCapture(e.pointerId);const b=$('dial').getBoundingClientRect();if(Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)>b.width*.34)set(ang(e))});
+$('dial').addEventListener('pointerdown',e=>{wake();drag=true;$('dial').setPointerCapture(e.pointerId);const b=$('dial').getBoundingClientRect();if(Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)>b.width*.32)set(ang(e))});
 $('dial').addEventListener('pointermove',e=>{if(!drag)return;const m=ang(e);if(Math.abs(m-T)<MAX/2)set(m)});
 for(const x of['pointerup','pointercancel'])$('dial').addEventListener(x,()=>drag=false);
 $('dial').addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key];if(k){e.preventDefault();wake();set(T+k)}});
@@ -149,11 +154,11 @@ function saveIcs(name,leaveMin){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='ai-jigak-alarm.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 $('alarm-stop').addEventListener('click',stopAlarm);
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=D[s].p[b.dataset.i],g=Math.ceil(go(p)),w=Math.ceil(walk(p)),l=late(p);
- $('goin').innerHTML=l>0?`<h2>${esc(p[0])}, ${l}분 지각</h2><p>가는 데 ${g}분, ${me?'거기서 역까지':'오는 데'} ${w}분. ${STAY[p[1]]}분만 있어도 ${T}분 안에 못 와요.</p>`:`<h2>${esc(p[0])}, 다녀올 수 있어요</h2><ol><li><time>${hm(0)}</time>지금 출발, 걸어서 ${g}분</li><li><time>${hm(T-w-SPARE)}</time>자리에서 일어나기</li><li><time>${hm(T)}</time>${D[s].st} 약속</li></ol>`;$('goin').innerHTML+=more(p,l,T-w-SPARE);$('go').hidden=false;sel=p;dial();scrollTo({top:$('dial').getBoundingClientRect().top+scrollY-8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=D[s].p[b.dataset.i],g=Math.ceil(go(p)),w=Math.ceil(walk(p)),l=late(p),leave=Math.max(1,T-w);
+ $('goin').innerHTML=l>0?`<h2>${esc(p[0])}, ${l}분 지각</h2><p>가는 데 ${g}분, ${me?'거기서 역까지':'오는 데'} ${w}분. ${STAY[p[1]]}분만 있어도 ${T}분 안에 못 와요.</p>`:`<h2>${esc(p[0])}, ${l>=-3?'아슬하게 다녀와요':'다녀올 수 있어요'}</h2><ol><li><time>${hm(0)}</time>지금 출발, 걸어서 ${g}분</li><li><time>${hm(leave)}</time>자리에서 일어나기 (신호 고려 시 3분 전)</li><li><time>${hm(T)}</time>${D[s].st} 약속</li></ol>`;$('goin').innerHTML+=more(p,l,leave);$('go').hidden=false;sel=p;dial();scrollTo({top:$('dial').getBoundingClientRect().top+scrollY-8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 const more=(p,l,leave)=>{const o=D[s],la=(o.lat+p[3]/110950).toFixed(6),ln=(o.lng+p[2]/(111320*Math.cos(o.lat*Math.PI/180))).toFixed(6);
- const alm=l<=0?`<button id="alm" class="alm" data-m="${Math.max(1,leave)}">일어날 때 알람</button><button id="ics" data-m="${Math.max(1,leave)}">달력 알람</button>`:'';
- return(p[7]?`<p class="said"><b>${esc(p[7][0])}의 말</b>${esc(p[7][1])}</p>`:'')+`<div class="act">${alm}<button id="send" class="pri">보내기</button><a href="https://map.kakao.com/link/to/${encodeURIComponent(p[0].replace(/[,/]/g,' '))},${la},${ln}" target="_blank" rel="noopener">길 찾기</a><a href="/${o.at}/shop/${encodeURIComponent(p[9])}/">자세히</a><a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(p[8])}" target="_blank" rel="noopener">GenRank</a></div>`};
+ const alm=l<=0?`<button id="alm" class="alm" data-m="${leave}">일어날 때 알람</button><button id="ics" data-m="${leave}">달력 알람</button>`:'';
+ return(p[7]?`<p class="said"><b>${esc(p[7][0])}의 말</b>“${esc(p[7][1])}”</p>`:'')+`<div class="act">${alm}<button id="send" class="pri">보내기</button><a href="https://map.kakao.com/link/to/${encodeURIComponent(p[0].replace(/[,/]/g,' '))},${la},${ln}" target="_blank" rel="noopener">길 찾기</a><a href="/${o.at}/shop/${encodeURIComponent(p[9])}/">자세히</a><a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(p[8])}" target="_blank" rel="noopener">GenRank</a></div>`};
 $('go').addEventListener('click',async e=>{
  if(!sel)return;
  const alm=e.target.closest('#alm');if(alm){startAlarm(sel[0],+alm.dataset.m);alm.textContent='알람 켜짐';return}
@@ -194,6 +199,7 @@ $('gps').addEventListener('click',()=>{if(me)return put(null);if(!navigator.geol
  navigator.geolocation.getCurrentPosition(g=>put([g.coords.latitude,g.coords.longitude,'지금 있는 곳']),x=>say(x.code==1?'위치 권한이 꺼져 있어요. 이름으로 찾아 주세요.':'위치를 못 찾았어요. 이름으로 찾아 주세요.'),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})});
 addEventListener('offline',()=>say('인터넷 연결이 끊겼어요. 이미 열린 역은 그대로 돌려 볼 수 있어요.'));
 addEventListener('online',()=>say(''));
+rememberStation();
 let m0=null;try{m0=mine()}catch{}
 m0?put(m0):draw();
 }</script></body></html>

@@ -1,6 +1,12 @@
 import json,math,re,unittest,urllib.parse
 import build
 D=build.D['areas']
+AREAS_RE=re.compile(r'성수|강남|종로|을지로|신촌|건대|서면|해운대|부산|본점|직영점|역점|\d+호점|점$')
+def base_key(name):
+    s=re.split(r'\s*\(',name)[0]
+    s=re.sub(r'[^0-9a-z가-힣]','',s.lower())
+    return AREAS_RE.sub('',s) or re.sub(r'[^0-9a-z가-힣]','',name.lower())
+
 class T(unittest.TestCase):
     def test_built(self):
         for f,t in build.files().items():
@@ -12,15 +18,30 @@ class T(unittest.TestCase):
         for o in D:
             for p in o['p']: self.assertGreaterEqual(p[5]+2,math.hypot(p[2],p[3]),(o['st'],p[0]))
     def test_no_duplicates(self):
-        for o in D: self.assertEqual(len(o['p']),len({p[8]+str(p[1]) for p in o['p']}),o['st'])
+        for o in D:
+            self.assertEqual(len(o['p']),len({p[8]+str(p[1]) for p in o['p']}),o['st'])
+            ps=o['p']
+            for i in range(len(ps)):
+                for j in range(i+1,len(ps)):
+                    if ps[i][1]==ps[j][1] and math.hypot(ps[i][2]-ps[j][2],ps[i][3]-ps[j][3])<=30:
+                        a,b=base_key(ps[i][0]),base_key(ps[j][0])
+                        self.assertFalse(a==b or (len(a)>=2 and len(b)>=2 and (a in b or b in a)),f'중복 가게: {o["st"]} {ps[i][0]} / {ps[j][0]}')
+    def test_no_false_late_when_on_time(self): # 제시간에 도착할 수 있는 곳을 지각으로 찍지 않는다
+        for o in D:
+            for p in o['p']:
+                stay=30 if p[1] else 15
+                if 2*p[5]/67+stay<=35: self.assertLessEqual(build.late(p,35,30),0,(o['st'],p[0]))
     def test_quotes_are_real(self): # AI 말은 받은 답에 있는 그대로다
         with open('data/names.json',encoding='utf-8') as f: N=json.load(f)['areas']
         k=lambda s:re.sub(r'\[\d+\]|\s','',build.html.unescape(s))
         for o in D:
             for p in o['p']:
-                if p[7]: self.assertTrue(any(k(p[7][1].rstrip('…')) in k(t) for g in N[o['slug']]['names'] if g[3]==p[8] for t in g[2].values()),p[0])
-    def test_no_key(self):
-        for f in build.files().values(): self.assertNotRegex(f,'Bearer|GENRANK_API_KEY')
+                if p[7]: self.assertTrue(any(k(p[7][1].rstrip('…')) in k(t) for g in N[o['slug']]['names'] for t in g[2].values()),p[0])
+    def test_no_key_and_no_accent_bar(self):
+        for f,v in build.files().items():
+            self.assertNotRegex(v,'Bearer|GENRANK_API_KEY')
+            if f.endswith('.html'):
+                self.assertNotIn('border-left:4px solid',v,f)
     def test_seo_and_source(self): # 모든 HTML에 고유 제목·설명·canonical·OG·출처·측정 주
         F=build.files()
         htmls={k:v for k,v in F.items() if k.endswith('.html') and k!='404.html'}

@@ -1,17 +1,24 @@
 """src.html과 data/late.json으로 site/에 정적 페이지를 만든다.
-홈(/), 역 8곳, 카테고리 2곳(/cafe/, /dining/), 전국 리포트(/report/), 질문 16곳(/q/.../), 가게 417곳(/<역>/shop/.../)."""
+홈(/), 역 8곳, 카테고리 2곳(/cafe/, /dining/), 전국 리포트(/report/), 질문 16곳(/q/.../), 가게별 페이지(/<역>/shop/.../).
+모든 통계·비교 수치는 data/late.json에서 100% 동적 계산한다(하드코딩 없음)."""
 import html,json,math,os,re,urllib.parse
 URL='https://ai-jigak.vercel.app'
 AT={'seoul-gangnam':'gangnam','seoul-seongdong':'seongsu','seoul-jongno':'jongno3ga','seoul-jung':'euljiro3ga','seoul-seodaemun':'sinchon','seoul-gwangjin':'konkuk','busan-seomyeon':'seomyeon','busan-haeundae':'haeundae'}
 D=json.load(open('data/late.json',encoding='utf-8')); SRC=open('src.html',encoding='utf-8').read()
 AREAS=sorted(D['areas'],key=lambda o:list(AT).index(o['slug']))
-late=lambda p,T=35,meal=30:math.ceil(2*p[5]/67+(meal if p[1] else 15)+3-T)
+# 지각 = 왕복 걷는 시간 + 머무는 시간 - 남은 시간 (SPARE=0: 제시간에 도착 가능한 곳을 지각으로 찍지 않음)
+late=lambda p,T=35,meal=30:math.ceil(2*p[5]/67+(meal if p[1] else 15)-T)
 WALK_M=lambda p:math.ceil(p[5]/67)
 e=html.escape
 WEEK_KO=f"{int(D['week'][:4])}년 {int(D['week'][5:7])}월 {int(D['week'][8:])}일 주"
 WEEK_SHORT=f"{int(D['week'][5:7])}월 {int(D['week'][8:])}일 주"
 
-# 각 역 내부에서 유일한 가게 URL 슬러그(p[9])를 결정한다.
+def badge(l):
+    if l>0: return f'{l}분 지각'
+    if l==0: return '딱 맞음'
+    if l>=-3: return f'{-l}분 아슬'
+    return f'{-l}분 여유'
+
 def assign_shop_slugs():
     for o in AREAS:
         used=set()
@@ -28,13 +35,25 @@ assign_shop_slugs()
 
 def stats():
     rows=[]
-    tot_c=tot_d=lc35=ld35=ld15=0
+    tot_c=tot_d=lc35=ld45=tot_near=road_flips=0
+    ai1_d=[]; ai4_d=[]
     for o in AREAS:
         cs=[p for p in o['p'] if p[1]==0]; ds=[p for p in o['p'] if p[1]==1]
-        c_late=sum(late(p,35,30)>0 for p in cs); d_late=sum(late(p,35,30)>0 for p in ds); d_late15=sum(late(p,35,15)>0 for p in ds)
-        tot_c+=len(cs); tot_d+=len(ds); lc35+=c_late; ld35+=d_late; ld15+=d_late15
-        rows.append({'o':o,'at':AT[o['slug']],'c':len(cs),'c_late':c_late,'c_ok':len(cs)-c_late,'d':len(ds),'d_late':d_late,'d_late15':d_late15})
-    return {'rows':rows,'tot_c':tot_c,'tot_d':tot_d,'tot':tot_c+tot_d,'lc35':lc35,'ld35':ld35,'ld15':ld15}
+        c_late=sum(late(p,35,30)>0 for p in cs)
+        d45_late=sum(late(p,45,30)>0 for p in ds)
+        near=o.get('near',0)
+        flips=0
+        for p in o['p']:
+            stay=30 if p[1] else 15; lim=45 if p[1] else 35
+            if 2*math.hypot(p[2],p[3])/67+stay<=lim and 2*p[5]/67+stay>lim: flips+=1
+            if p[4]==1: ai1_d.append(p[5])
+            elif p[4]>=4: ai4_d.append(p[5])
+        tot_c+=len(cs); tot_d+=len(ds); lc35+=c_late; ld45+=d45_late; tot_near+=near; road_flips+=flips
+        rows.append({'o':o,'at':AT[o['slug']],'near':near,'c':len(cs),'c_late':c_late,'c_pct':round(c_late/len(cs)*100) if cs else 0,'d':len(ds),'d45_late':d45_late,'d45_pct':round(d45_late/len(ds)*100) if ds else 0,'flips':flips})
+    med=lambda a:int(sorted(a)[len(a)//2]) if a else 0
+    top_c=sorted(rows,key=lambda r:(-r['c_pct'],-r['c_late']))[:3]
+    top_d=sorted(rows,key=lambda r:(-r['d45_pct'],-r['d45_late']))[:3]
+    return {'rows':rows,'tot_c':tot_c,'tot_d':tot_d,'tot':tot_c+tot_d,'lc35':lc35,'c_pct':round(lc35/tot_c*100) if tot_c else 0,'ld45':ld45,'d45_pct':round(ld45/tot_d*100) if tot_d else 0,'tot_near':tot_near,'road_flips':road_flips,'road_med':D.get('road_med',1.33),'road_max':D.get('road_max',3.9),'ai1_med':med(ai1_d),'ai4_med':med(ai4_d),'top_c':top_c,'top_d':top_d}
 
 ST=stats()
 
@@ -46,19 +65,19 @@ def head_meta(title,desc,path,og_img):
 def fact_block(cur_slug=None):
     rows_html=''.join(
         f'<tr><td><a href="/{r["at"]}/"{(" aria-current=\"page\"" if r["o"]["slug"]==cur_slug else "")}>{e(r["o"]["st"])}</a></td>'
-        f'<td class="bad">{r["d_late"]}/{r["d"]}</td>'
-        f'<td>{r["c_late"]}/{r["c"]} ({round(r["c_late"]/r["c"]*100)}%)</td>'
-        f'<td><a href="/q/places-cafes--{r["o"]["slug"]}/">카페</a> · <a href="/q/places-dining--{r["o"]["slug"]}/">맛집</a></td></tr>'
+        f'<td>{r["near"]:,}곳</td>'
+        f'<td class="{"bad" if r["c_pct"]>=50 else ""}">{r["c_late"]}/{r["c"]} ({r["c_pct"]}%)</td>'
+        f'<td class="{"bad" if r["d45_pct"]>=50 else ""}">{r["d45_late"]}/{r["d"]} ({r["d45_pct"]}%)</td></tr>'
         for r in ST['rows']
     )
-    pct_c=round(ST['lc35']/ST['tot_c']*100)
     return (
         f'<section class="fact" id="fact" aria-labelledby="fact-h">'
-        f'<h2 id="fact-h">약속 35분 전, 8개 역 AI 추천 밥집 {ST["tot_d"]}곳 중 {ST["ld35"]}곳 지각</h2>'
-        f'<p>전국 8개 역에서 위치를 찾은 AI 추천 가게 {ST["tot"]}곳({WEEK_KO})을 실제 걷는 길로 쟀습니다. '
-        f'밥집은 30분 먹고 3분 여유를 두면 <strong>{ST["tot_d"]}곳 전부 지각</strong>(15분 만에 마시듯 먹어도 {ST["ld15"]}곳 지각), '
-        f'카페는 {ST["tot_c"]}곳 중 <strong>{ST["lc35"]}곳({pct_c}%)이 지각</strong>입니다.</p>'
-        f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th>밥집 지각</th><th>카페 지각</th><th>질문별</th></tr></thead><tbody>{rows_html}</tbody></table></div>'
+        f'<h2 id="fact-h">주변 10분 안 보통 가게 {ST["tot_near"]:,}곳, 그런데 AI 추천은 절반이 지각</h2>'
+        f'<p>8개 역 걸어서 10분 안(직선 515m)에 상가정보 기준 보통 가게가 <strong>{ST["tot_near"]:,}곳</strong> 있는데도, '
+        f'AI 추천 카페는 35분 전 <strong>{ST["tot_c"]}곳 중 {ST["lc35"]}곳({ST["c_pct"]}%)</strong>이, '
+        f'밥집은 45분 전 <strong>{ST["tot_d"]}곳 중 {ST["ld45"]}곳({ST["d45_pct"]}%)</strong>이 지각입니다. '
+        f'직선거리론 다녀올 수 있는데 실제 골목길(중앙 {ST["road_med"]}배) 따라 걸으면 지각으로 뒤집히는 곳만 <strong>{ST["road_flips"]}곳</strong>입니다. ({WEEK_KO})</p>'
+        f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th>10분상가</th><th>카페(35)</th><th>밥집(45)</th></tr></thead><tbody>{rows_html}</tbody></table></div>'
         f'<nav class="links" aria-label="모아보기">'
         f'<a href="/report/">8개 역 전체 실측 리포트</a>'
         f'<a href="/cafe/">AI 추천 카페 {ST["tot_c"]}곳</a>'
@@ -79,23 +98,24 @@ h1{font-size:clamp(26px,7.6vw,40px);line-height:1.1;margin:0 0 8px;word-break:ke
 .src{margin:0;font-size:13px;color:#ffecea}.src a{color:#fff;text-underline-offset:2px}
 main{padding:18px 16px 48px}
 h2{font-size:23px;line-height:1.2;margin:24px 0 10px;word-break:keep-all}
-.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 16px}
-th,td{padding:9px 5px;border-bottom:1px solid #dfd8d6;text-align:left}
-th{font-size:12.5px;color:#5b504e;border-bottom:2px solid var(--ink);white-space:nowrap}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 5px;border-bottom:1px solid #dfd8d6;text-align:left;word-break:keep-all}
+th{font-size:12px;color:#5b504e;border-bottom:2px solid var(--ink);white-space:nowrap}
 td:first-child{white-space:nowrap}
 td a{color:var(--ink);font-weight:700;text-underline-offset:2px}
-.num{text-align:right;white-space:nowrap}.bad{color:var(--red);font-weight:700}.good{color:var(--ok);font-weight:700}
-.quote{margin:14px 0;padding:12px 14px;border-left:4px solid var(--red);background:#f7f3f2;font-size:15px;word-break:keep-all}
-.quote b{display:block;font-size:13px;color:#5b504e;margin-bottom:4px}
+.num{text-align:right;white-space:nowrap}.bad{color:var(--red);font-weight:700}.good{color:var(--ok);font-weight:700}.tight{color:#9a5400;font-weight:700}
+.quote{margin:14px 0;padding:12px 0;border-top:1px solid #d4ccc9;border-bottom:1px solid #d4ccc9;font-size:15px;word-break:keep-all}
+.quote b{display:block;font-size:12.5px;color:#5b504e;margin-bottom:4px}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.acts a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:4px;font-weight:700;font-size:14.5px;text-decoration:none;border:2px solid var(--ink);color:var(--ink);background:#fff}
+.acts a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:2px;font-weight:700;font-size:14.5px;text-decoration:none;border:2px solid var(--ink);color:var(--ink);background:#fff}
 .acts a.pri{background:var(--red);border-color:var(--red);color:#fff}
 .acts a.dark{background:var(--ink);color:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
-.chips a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:2px solid var(--ink);border-radius:4px;color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
+.chips a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:2px solid var(--ink);border-radius:2px;color:var(--ink);font-weight:700;font-size:14px;text-decoration:none}
 .note{font-size:13px;color:#5b504e;margin:24px 0 0;padding-top:14px;border-top:1px solid #dfd8d6;word-break:keep-all}.note a{color:inherit}
 a:focus-visible{outline:3px solid var(--ok);outline-offset:2px}.top a:focus-visible{outline-color:#fff}
+@media(max-width:359px){table{font-size:11.5px}th,td{padding:6px 2px}}
 </style>'''
 
 def sub_shell(title,desc,path,og_img,crumb_html,h1,lead,src_html,body_html):
@@ -114,7 +134,9 @@ def page(o,home=False):
     desc=f"{o['st']} 약속 35분 전, AI가 추천한 {o['q']} 맛집과 카페에 걸어갔다 오면 {big}. 남은 시간을 돌리면 제시간에 돌아올 수 있는 곳만 남아요."
     head=head_meta(title,desc,path,f'/og/{AT[o["slug"]]}.png')
     st=''.join(f'<a href="/{AT[x["slug"]]}/"{(" aria-current=\"page\"" if x is o else "")}>{e(x["st"])}</a>' for x in AREAS)
-    item=lambda p:f'<li><button class="{"late" if late(p)>0 else "ok"}"><b>{e(p[0])}</b><span class="meta"><small>AI {p[4]}곳</small><span class="stamp">{f"{late(p)}분 지각" if late(p)>0 else f"{-late(p)}분 여유" if late(p) else "딱 맞음"}</span></span></button></li>'
+    def item(p):
+        l=late(p); tight=l<=0 and l>=-3
+        return f'<li><button class="{"late" if l>0 else "ok"}"><b>{e(p[0])}</b><span class="meta"><small>AI {p[4]}곳</small><span class="stamp{" tight" if tight else ""}">{badge(l)}</span></span></button></li>'
     js=json.dumps(o|{'at':AT[o['slug']]},ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     src_bar=(
         f'출처: <a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}" target="_blank" rel="noopener">GenRank.com</a>'
@@ -122,108 +144,102 @@ def page(o,home=False):
         f' · <a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} 맛집</a>)'
     )
     F={
-        '<!--HEAD-->':head,
-        '<!--ST-->':st,
-        '<!--BIG-->':big,
+        '<!--HEAD-->':head,'<!--ST-->':st,'<!--BIG-->':big,
         '<!--SUB-->':f"약속 35분 전, AI 추천 {o['q']} 가게에 갔다 오면",
-        '<!--PH-->':f"{o['st']}에 있어요",
-        '<!--SRC-->':src_bar,
-        '<!--LIST-->':''.join(map(item,o['p'])),
-        '<!--FACT-->':fact_block(o['slug']),
-        '/*DATA*/':js,
-        '/*WEEK*/':D['week'],
+        '<!--PH-->':f"{o['st']}에 있어요",'<!--SRC-->':src_bar,
+        '<!--LIST-->':''.join(map(item,o['p'])),'<!--FACT-->':fact_block(o['slug']),
+        '/*DATA*/':js,'/*WEEK*/':D['week'],
     }
     assert all(SRC.count(k)==1 for k in F), [k for k in F if SRC.count(k)!=1]
     return re.sub('|'.join(map(re.escape,F)),lambda m:F[m[0]],SRC)
 
 def category_page(kind):
-    is_d=kind==1; slug='dining' if is_d else 'cafe'; label='밥집' if is_d else '카페'; stay=30 if is_d else 15
+    is_d=kind==1; slug='dining' if is_d else 'cafe'; label='밥집' if is_d else '카페'; stay=30 if is_d else 15; ref_t=45 if is_d else 35
     items=[(o,p) for o in AREAS for p in o['p'] if p[1]==kind]
-    items.sort(key=lambda x:(late(x[1],35,stay),x[1][5],-x[1][4]))
-    l_cnt=sum(late(p,35,stay)>0 for _,p in items)
+    items.sort(key=lambda x:(late(x[1],ref_t,stay),x[1][5],-x[1][4]))
+    l_cnt=sum(late(p,ref_t,stay)>0 for _,p in items)
     title=f'AI 추천 {label} {len(items)}곳 지각 판정 — AI 말대로 가면 지각'
-    desc=f'약속 35분 전, 8개 역 AI 추천 {label} {len(items)}곳 중 {l_cnt}곳은 갔다 오면 지각입니다. ({WEEK_KO})'
+    desc=f'약속 {ref_t}분 전, 8개 역 AI 추천 {label} {len(items)}곳 중 {l_cnt}곳({round(l_cnt/len(items)*100)}%)은 갔다 오면 지각입니다. ({WEEK_KO})'
     rows=''.join(
         f'<tr><td><a href="/{AT[o["slug"]]}/shop/{urllib.parse.quote(p[9])}/">{e(p[0])}</a></td>'
         f'<td><a href="/{AT[o["slug"]]}/">{e(o["st"])}</a></td>'
         f'<td class="num">편도 {WALK_M(p)}분</td>'
-        f'<td class="num {"bad" if late(p,35,stay)>0 else "good"}">{f"{late(p,35,stay)}분 지각" if late(p,35,stay)>0 else f"{-late(p,35,stay)}분 여유" if late(p,35,stay) else "딱 맞음"}</td></tr>'
+        f'<td class="num {"bad" if late(p,ref_t,stay)>0 else ("tight" if late(p,ref_t,stay)>=-3 else "good")}">{badge(late(p,ref_t,stay))}</td></tr>'
         for o,p in items
     )
     body=(
         f'<p>전국 8개 역에서 위치를 찾은 AI 추천 {label} {len(items)}곳입니다. '
-        f'{stay}분 머물고 여유 3분을 두었을 때 35분 안에 다녀올 수 있는 곳은 <strong>{len(items)-l_cnt}곳</strong>, '
+        f'{stay}분 머무를 때 약속 {ref_t}분 전 다녀올 수 있는 곳은 <strong>{len(items)-l_cnt}곳</strong>, '
         f'지각하는 곳은 <strong class="bad">{l_cnt}곳({round(l_cnt/len(items)*100)}%)</strong>입니다.</p>'
         f'<div class="acts"><a class="pri" href="/">타이머 다이얼로 돌아가기</a><a href="/{"cafe" if is_d else "dining"}/">AI 추천 {"카페" if is_d else "밥집"} 보기</a><a href="/report/">8개 역 실측 리포트</a></div>'
-        f'<table><thead><tr><th>가게</th><th>역</th><th class="num">걷는 시간</th><th class="num">35분 전 판정</th></tr></thead><tbody>{rows}</tbody></table>'
+        f'<div class="tbl-wrap"><table><thead><tr><th>가게</th><th>역</th><th class="num">걷는 시간</th><th class="num">{ref_t}분 전 판정</th></tr></thead><tbody>{rows}</tbody></table></div>'
     )
     return sub_shell(
         title,desc,f'/{slug}/','/og/gangnam.png',
         f'<a href="/">AI 말대로 가면 지각</a> / {label} 전체',
         f'8개 역 AI 추천 {label} {len(items)}곳',
-        f'약속 35분 전({stay}분 머무름 기준), {len(items)}곳 중 {l_cnt}곳 지각',
+        f'약속 {ref_t}분 전({stay}분 머무름 기준), {len(items)}곳 중 {l_cnt}곳 지각',
         f'출처: <a href="https://www.genrank.com/ko-kr/c/places-{"dining" if is_d else "cafes"}" target="_blank" rel="noopener">GenRank.com</a> · {WEEK_KO}',
         body
     )
 
 def question_page(o,kind):
     is_d=kind==1; q_prefix='places-dining' if is_d else 'places-cafes'; q_slug=f'{q_prefix}--{o["slug"]}'
-    q_title=f'{o["q"]} {"맛집" if is_d else "카페"} 추천해 줘'; stay=30 if is_d else 15
+    q_title=f'{o["q"]} {"맛집" if is_d else "카페"} 추천해 줘'; stay=30 if is_d else 15; ref_t=45 if is_d else 35
     items=[p for p in o['p'] if p[1]==kind]
-    l_cnt=sum(late(p,35,stay)>0 for p in items)
+    l_cnt=sum(late(p,ref_t,stay)>0 for p in items)
     title=f'"{q_title}" 지각 판정 ({len(items)}곳 중 {l_cnt}곳 지각) — AI 말대로 가면 지각'
-    desc=f'GenRank.com 질문 "{q_title}"의 AI 6곳 추천 가게 {len(items)}곳을 {o["st"]}에서 실제 길로 쟀습니다. 35분 전 기준 {l_cnt}곳 지각.'
+    desc=f'GenRank.com 질문 "{q_title}"의 AI 6곳 추천 가게 {len(items)}곳을 {o["st"]}에서 실제 길로 쟀습니다. {ref_t}분 전 기준 {l_cnt}곳 지각.'
     rows=''.join(
         f'<tr><td><a href="/{AT[o["slug"]]}/shop/{urllib.parse.quote(p[9])}/">{e(p[0])}</a></td>'
         f'<td class="num">AI {p[4]}곳</td><td class="num">{p[5]}m ({WALK_M(p)}분)</td>'
-        f'<td class="num {"bad" if late(p,35,stay)>0 else "good"}">{f"{late(p,35,stay)}분 지각" if late(p,35,stay)>0 else f"{-late(p,35,stay)}분 여유" if late(p,35,stay) else "딱 맞음"}</td></tr>'
+        f'<td class="num {"bad" if late(p,ref_t,stay)>0 else ("tight" if late(p,ref_t,stay)>=-3 else "good")}">{badge(late(p,ref_t,stay))}</td></tr>'
         for p in items
     )
     other_q=f'places-{"cafes" if is_d else "dining"}--{o["slug"]}'
     body=(
         f'<p>AI 6곳이 "{e(q_title)}" 질문에 답한 가게 중 {e(o["st"])} 인근 실제 위치를 찾은 {len(items)}곳입니다. '
-        f'{stay}분 머물고 3분 여유를 두면 35분 전 기준 <strong class="bad">{l_cnt}곳 지각</strong>, '
+        f'{stay}분 머무를 때 약속 {ref_t}분 전 기준 <strong class="bad">{l_cnt}곳 지각</strong>, '
         f'<strong class="good">{len(items)-l_cnt}곳 생존</strong>입니다.</p>'
-        f'<div class="acts"><a class="pri" href="/{AT[o["slug"]]}/">{e(o["st"])} 다이얼 열기</a>'
+        f'<div class="acts"><a class="pri" href="/{AT[o["slug"]]}/#{ref_t}">{e(o["st"])} 다이얼 열기</a>'
         f'<a class="dark" href="https://www.genrank.com/ko-kr/q/{q_slug}" target="_blank" rel="noopener">GenRank 원본 질문 보기</a>'
         f'<a href="/q/{other_q}/">{e(o["q"])} {"카페" if is_d else "맛집"} 질문</a></div>'
-        f'<table><thead><tr><th>가게</th><th class="num">추천 AI</th><th class="num">실제 길(편도)</th><th class="num">35분 전</th></tr></thead><tbody>{rows}</tbody></table>'
+        f'<div class="tbl-wrap"><table><thead><tr><th>가게</th><th class="num">추천 AI</th><th class="num">실제 길</th><th class="num">{ref_t}분 전</th></tr></thead><tbody>{rows}</tbody></table></div>'
     )
     return sub_shell(
         title,desc,f'/q/{q_slug}/',f'/og/{AT[o["slug"]]}.png',
         f'<a href="/">AI 말대로 가면 지각</a> / <a href="/{AT[o["slug"]]}/">{e(o["st"])}</a> / 질문',
         f'"{q_title}"',
-        f'{o["st"]} 약속 35분 전: 추천 {len(items)}곳 중 {l_cnt}곳 지각',
+        f'{o["st"]} 약속 {ref_t}분 전: 추천 {len(items)}곳 중 {l_cnt}곳 지각',
         f'출처: <a href="https://www.genrank.com/ko-kr/q/{q_slug}" target="_blank" rel="noopener">GenRank.com 원본 질문</a> · {WEEK_KO}',
         body
     )
 
 def shop_page(o,p):
-    is_d=p[1]==1; kind_ko='밥집' if is_d else '카페'; stay=30 if is_d else 15
+    is_d=p[1]==1; kind_ko='밥집' if is_d else '카페'; stay=30 if is_d else 15; ref_t=45 if is_d else 35
     q_slug=f'places-{"dining" if is_d else "cafes"}--{o["slug"]}'
     la=(o['lat']+p[3]/110950); ln=(o['lng']+p[2]/(111320*math.cos(math.radians(o['lat']))))
-    w=WALK_M(p); l35=late(p,35,stay)
-    verdict=f'{l35}분 지각' if l35>0 else (f'{-l35}분 여유' if l35 else '딱 맞음')
+    w=WALK_M(p); l_ref=late(p,ref_t,stay); verdict=badge(l_ref)
     path=f'/{AT[o["slug"]]}/shop/{urllib.parse.quote(p[9])}/'
     same=[x for x in o['p'] if x[0]==p[0] and x[1]==p[1]]
     extra=f' #{same.index(p)+1}' if len(same)>1 else ''
-    title=f'{p[0]} ({o["st"]} {kind_ko}{extra}, 35분 전 {verdict}) — AI 말대로 가면 지각'
-    desc=f'{o["st"]}에서 {p[0]}까지 실제 걷는 길 {p[5]}m(편도 {w}분). 약속 35분 전 갔다 오면 {verdict}. AI {p[4]}곳 추천 ({WEEK_KO}).'
+    title=f'{p[0]} ({o["st"]} {kind_ko}{extra}, {ref_t}분 전 {verdict}) — AI 말대로 가면 지각'
+    desc=f'{o["st"]}에서 {p[0]}까지 실제 걷는 길 {p[5]}m(편도 {w}분). 약속 {ref_t}분 전 갔다 오면 {verdict}. AI {p[4]}곳 추천 ({WEEK_KO}).'
     t_rows=''.join(
-        f'<tr><td>약속 {tm}분 전</td><td class="num">왕복 {w*2}분 + 머무름 {stay}분 + 여유 3분</td>'
-        f'<td class="num {"bad" if late(p,tm,stay)>0 else "good"}">{f"{late(p,tm,stay)}분 지각" if late(p,tm,stay)>0 else f"{-late(p,tm,stay)}분 여유" if late(p,tm,stay) else "딱 맞음"}</td></tr>'
+        f'<tr><td>{tm}분 전</td><td>왕복 {w*2}분 + {stay}분</td>'
+        f'<td class="num {"bad" if late(p,tm,stay)>0 else ("tight" if late(p,tm,stay)>=-3 else "good")}">{badge(late(p,tm,stay))}</td></tr>'
         for tm in (25,35,45,60)
     )
-    quote_html=f'<blockquote class="quote"><b>{e(p[7][0])}의 말</b>{e(p[7][1])}</blockquote>' if p[7] else ''
+    quote_html=f'<blockquote class="quote"><b>{e(p[7][0])}의 말</b>“{e(p[7][1])}”</blockquote>' if p[7] else ''
     kakao=f'https://map.kakao.com/link/to/{urllib.parse.quote(p[0].replace(","," ").replace("/"," "))},{la:.6f},{ln:.6f}'
     body=(
         f'<p><strong>{e(o["st"])}</strong>에서 <strong>{e(p[0])}</strong>까지 실제 도로 기준 <strong>{p[5]}m (편도 약 {w}분)</strong>입니다. '
         f'GenRank.com {WEEK_KO} 조사에서 AI 6곳 중 <strong>{p[4]}곳</strong>이 추천한 {e(o["q"])} {kind_ko}입니다.</p>'
         f'{quote_html}'
-        f'<h2>남은 시간별 지각 판정 ({stay}분 머무름)</h2>'
-        f'<table><thead><tr><th>남은 시간</th><th class="num">필요 시간</th><th class="num">결과</th></tr></thead><tbody>{t_rows}</tbody></table>'
+        f'<h2>남은 시간별 판정 ({stay}분 머무름)</h2>'
+        f'<div class="tbl-wrap"><table><thead><tr><th>남은 시간</th><th>소요 시간</th><th class="num">결과</th></tr></thead><tbody>{t_rows}</tbody></table></div>'
         f'<div class="acts">'
-        f'<a class="pri" href="/{AT[o["slug"]]}/#35">{e(o["st"])} 다이얼에서 보기</a>'
+        f'<a class="pri" href="/{AT[o["slug"]]}/#{ref_t}">{e(o["st"])} 다이얼에서 보기</a>'
         f'<a class="dark" href="{kakao}" target="_blank" rel="noopener">카카오맵 길 찾기</a>'
         f'<a href="https://www.genrank.com/ko-kr/e/{urllib.parse.quote(p[8])}" target="_blank" rel="noopener">GenRank 가게 페이지</a>'
         f'<a href="/q/{q_slug}/">질문 전체 보기</a>'
@@ -232,21 +248,22 @@ def shop_page(o,p):
     return sub_shell(
         title,desc,path,f'/og/{AT[o["slug"]]}.png',
         f'<a href="/">AI 말대로 가면 지각</a> / <a href="/{AT[o["slug"]]}/">{e(o["st"])}</a> / <a href="/{"dining" if is_d else "cafe"}/">{kind_ko}</a>',
-        f'{p[0]} · 35분 전 {verdict}',
+        f'{p[0]} · {ref_t}분 전 {verdict}',
         f'{o["st"]}에서 실제 걷는 길 {p[5]}m(편도 {w}분) · AI 6곳 중 {p[4]}곳 추천',
         f'출처: <a href="https://www.genrank.com/ko-kr/e/{urllib.parse.quote(p[8])}" target="_blank" rel="noopener">GenRank.com</a> · <a href="https://www.genrank.com/ko-kr/q/{q_slug}" target="_blank" rel="noopener">{e(o["q"])} {"맛집" if is_d else "카페"} 원본 질문</a> · {WEEK_KO}',
         body
     )
 
 def report_page():
-    title=f'8개 역 AI 추천 가게 {ST["tot"]}곳 지각 실측 리포트 — AI 말대로 가면 지각'
-    desc=f'약속 35분 전, 8개 역 AI 추천 밥집 {ST["tot_d"]}곳은 전부 지각(100%), 카페 {ST["tot_c"]}곳 중 {ST["lc35"]}곳 지각. 실제 도로망 계산 근거와 GenRank 원본 질문 16개.'
+    top_c_txt=', '.join(f'{r["o"]["st"]} {r["c_late"]}/{r["c"]}({r["c_pct"]}%)' for r in ST['top_c'])
+    top_d_txt=', '.join(f'{r["o"]["st"]} {r["d45_late"]}/{r["d"]}({r["d45_pct"]}%)' for r in ST['top_d'])
+    title=f'8개 역 보통 가게 {ST["tot_near"]:,}곳 vs AI 추천 {ST["tot"]}곳 지각 실측 리포트 — AI 말대로 가면 지각'
+    desc=f'8개 역 걸어서 10분 안 보통 가게 {ST["tot_near"]:,}곳인데도 AI 추천 카페 35분 전 {ST["c_pct"]}%, 밥집 45분 전 {ST["d45_pct"]}% 지각. 실제 골목길로 뒤집히는 곳 {ST["road_flips"]}곳.'
     rows=''.join(
         f'<tr><td><a href="/{r["at"]}/">{e(r["o"]["st"])}</a></td>'
-        f'<td class="num bad">{r["d_late"]}/{r["d"]} ({r["d_late15"]})</td>'
-        f'<td class="num {"bad" if r["c_late"]*2>=r["c"] else ""}">{r["c_late"]}/{r["c"]} ({round(r["c_late"]/r["c"]*100)}%)</td>'
-        f'<td class="num"><a href="https://www.genrank.com/ko-kr/q/places-cafes--{r["o"]["slug"]}" target="_blank" rel="noopener">카페</a> · '
-        f'<a href="https://www.genrank.com/ko-kr/q/places-dining--{r["o"]["slug"]}" target="_blank" rel="noopener">맛집</a></td></tr>'
+        f'<td class="num">{r["near"]:,}</td>'
+        f'<td class="num {"bad" if r["c_pct"]>=50 else ""}">{r["c_late"]}/{r["c"]} ({r["c_pct"]}%)</td>'
+        f'<td class="num {"bad" if r["d45_pct"]>=50 else ""}">{r["d45_late"]}/{r["d"]} ({r["d45_pct"]}%)</td></tr>'
         for r in ST['rows']
     )
     q_chips=''.join(
@@ -256,20 +273,26 @@ def report_page():
     )
     body=(
         f'<h2>핵심 발견 ({WEEK_KO})</h2>'
-        f'<p>1. <strong>밥집 {ST["tot_d"]}곳 중 {ST["ld35"]}곳(100%) 지각:</strong> 약속 35분 전, 30분 식사 + 여유 3분 기준으로는 8개 역 어디서든 AI 추천 밥집에 다녀오면 지각합니다. 15분 만에 마시듯 먹어도 {ST["ld15"]}곳({round(ST["ld15"]/ST["tot_d"]*100)}%)이 지각입니다.</p>'
-        f'<p>2. <strong>카페 {ST["tot_c"]}곳 중 {ST["lc35"]}곳({round(ST["lc35"]/ST["tot_c"]*100)}%) 지각:</strong> 강남역은 AI 추천 카페 17곳 중 13곳(76%), 서면역은 23곳 중 16곳(70%), 성수역은 18곳 중 12곳(67%)이 35분 안에 못 돌아옵니다.</p>'
-        f'<p>3. <strong>실제 길은 직선거리보다 평균 1.3배 깁니다:</strong> OpenStreetMap·Overture Maps 실제 도로망 최단경로(1분당 67m)로 계산했습니다.</p>'
-        f'<h2>8개 역별 35분 전 지각 표</h2>'
-        f'<p style="font-size:13px;color:#5b504e;margin:-4px 0 8px">밥집 괄호 안은 15분 만에 마시듯 먹을 때 지각 수입니다.</p>'
-        f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th class="num">밥집(15분)</th><th class="num">카페</th><th class="num">원본</th></tr></thead><tbody>{rows}</tbody></table></div>'
+        f'<p>1. <strong>주변 10분 안 보통 가게 {ST["tot_near"]:,}곳, 그래도 AI 추천은 대거 지각:</strong> '
+        f'소상공인시장진흥공단 상가정보 기준 8개 역 반경 515m(도보 10분 생존권) 안에 보통 가게가 {ST["tot_near"]:,}곳 있습니다. '
+        f'그런데 AI 추천 카페는 35분 전 <strong>{ST["tot_c"]}곳 중 {ST["lc35"]}곳({ST["c_pct"]}%)</strong>이 지각({e(top_c_txt)} 순), '
+        f'밥집은 45분 전 <strong>{ST["tot_d"]}곳 중 {ST["ld45"]}곳({ST["d45_pct"]}%)</strong>이 지각({e(top_d_txt)} 순)입니다.</p>'
+        f'<p>2. <strong>실제 골목길 따라 걸으면 지각으로 뒤집히는 곳 {ST["road_flips"]}곳:</strong> '
+        f'실제 도로망 최단경로는 직선거리보다 중앙값 <strong>{ST["road_med"]}배</strong>(최대 {ST["road_max"]}배) 깁니다. '
+        f'직선거리 기준으론 제시간에 돌아오지만 실제 길로 걸으면 지각으로 뒤집히는 AI 추천 가게가 {ST["road_flips"]}곳입니다.</p>'
+        f'<p>3. <strong>AI 1곳만 부른 집일수록 역에서 더 멀다:</strong> '
+        f'AI 4곳 이상이 함께 추천한 집은 역에서 중앙값 <strong>{ST["ai4_med"]}m</strong>인 반면, '
+        f'AI 1곳만 단독 추천한 집은 중앙값 <strong>{ST["ai1_med"]}m</strong>로 더 멀리 떨어져 있습니다.</p>'
+        f'<h2>8개 역별 보통 가게 vs AI 추천 지각 표</h2>'
+        f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th class="num">10분상가</th><th class="num">카페(35)</th><th class="num">밥집(45)</th></tr></thead><tbody>{rows}</tbody></table></div>'
         f'<h2>질문 16개별 상세 보기</h2><div class="chips">{q_chips}</div>'
         f'<div class="acts"><a class="pri" href="/">타이머 다이얼로 돌아가기</a><a href="/cafe/">카페 {ST["tot_c"]}곳</a><a href="/dining/">밥집 {ST["tot_d"]}곳</a></div>'
     )
     return sub_shell(
         title,desc,'/report/','/og/gangnam.png',
         '<a href="/">AI 말대로 가면 지각</a> / 8개 역 실측 리포트',
-        f'8개 역 AI 추천 {ST["tot"]}곳 지각 실측 리포트',
-        f'약속 35분 전, 밥집 {ST["tot_d"]}곳 전부 지각 · 카페 {ST["tot_c"]}곳 중 {ST["lc35"]}곳 지각',
+        f'8개 역 보통 가게 {ST["tot_near"]:,}곳 vs AI 추천 {ST["tot"]}곳',
+        f'카페 35분 전 {ST["c_pct"]}% 지각 · 밥집 45분 전 {ST["d45_pct"]}% 지각 · 골목길 뒤집힘 {ST["road_flips"]}곳',
         f'출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a> 질문 16개 · {WEEK_KO}',
         body
     )
@@ -302,7 +325,12 @@ def files():
     return F
 
 if __name__=='__main__':
+    # 이전 빌드의 병합 전 중복 가게 폴더를 깨끗이 지우고 새로 생성한다.
+    import shutil
+    for o in AREAS:
+        sd=f'site/{AT[o["slug"]]}/shop'
+        if os.path.isdir(sd): shutil.rmtree(sd)
     F=files()
     for f,t in F.items():
         path='site/'+f; os.makedirs(os.path.dirname(path),exist_ok=True); open(path,'w',encoding='utf-8').write(t)
-    print(D['week'],'전체 페이지',len(F)-2,'역',len(AREAS),'카페',ST['tot_c'],'밥집',ST['tot_d'],'35분 전 밥집 지각',ST['ld35'])
+    print(D['week'],'전체 페이지',len(F)-2,'역',len(AREAS),'카페',ST['tot_c'],f'지각35분:{ST["lc35"]}','밥집',ST['tot_d'],f'지각45분:{ST["ld45"]}','골목뒤집힘',ST['road_flips'],'보통가게',ST['tot_near'])
