@@ -8,12 +8,12 @@ if(!A||!B)throw Error('이번 주 답에 영상에 쓴 가게가 없다. 다른 
 const late=Math.ceil(2*A[5]/W+stay(A)-35),all=L.areas.flatMap(a=>a.p),far=all.filter(p=>p[5]>W*10).length;
 const T={html:'text/html; charset=utf-8',js:'text/javascript',png:'image/png',svg:'image/svg+xml'},wait=t=>new Promise(r=>setTimeout(r,t));
 const STAGE=`<!DOCTYPE html><meta charset=utf-8><link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700&display=block" rel=stylesheet><style>
-*{box-sizing:border-box}html,body{overflow:clip!important}body{margin:0;width:1080px;height:1920px;background:#1b1413;color:#fff;font-family:"Black Han Sans";overflow:hidden;position:relative;word-break:keep-all}
-#cap{position:absolute;left:70px;right:70px;top:150px;height:230px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:92px;line-height:1.14;white-space:pre-line;z-index:3}
+*{box-sizing:border-box}html,body{overflow:clip!important}body{margin:0;width:1080px;height:1920px;background:#fff;color:#1b1413;font-family:"Black Han Sans";overflow:hidden;position:relative;word-break:keep-all}
+#cap{position:absolute;left:70px;right:70px;top:150px;height:230px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:92px;line-height:1.14;white-space:pre-line;z-index:3}#cap mark{background:#d81e1e;color:#fff;padding:4px 20px 0;-webkit-box-decoration-break:clone}
 #cap.in,.pop{animation:pop .28s cubic-bezier(.2,.9,.3,1)}@keyframes pop{from{transform:translateY(34px);opacity:0}}
-#ph{position:absolute;left:168px;top:410px;width:744px;height:1412px;border-radius:40px;overflow:hidden;border:2px solid #4a3d3a;background:#fff;transition:transform .45s cubic-bezier(.2,.8,.2,1)}#ph.off{transform:translateY(1600px)}
+#ph{position:absolute;left:168px;top:410px;width:744px;height:1412px;border-radius:52px;overflow:hidden;outline:16px solid #1b1413;border:2px solid #1b1413;background:#fff;transform-origin:50% 0;transition:transform .45s cubic-bezier(.2,.8,.2,1)}#ph.zoom{transform:scale(1.3)}#ph.off{transform:translateY(1600px)}
 iframe{width:390px;height:740px;border:0;transform:scale(1.9);transform-origin:0 0}
-.card{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:0 80px 160px;z-index:5;background:#1b1413}.card.on{display:flex}
+.card{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:0 80px 160px;z-index:5;background:#1b1413;color:#fff}.card.on{display:flex}
 #c1 b{font-weight:400;font-size:330px;line-height:.95;letter-spacing:-8px}#c1 p,#c2 p{font-size:92px;line-height:1.18;margin:0;white-space:pre-line}
 #c2{background:#fff;color:#1b1413}#say{margin:56px 0 0;padding:46px 48px;background:#f0ebe9;border-radius:12px 48px 48px 48px;font:500 60px/1.45 "Noto Sans KR"}#say small{display:block;margin-bottom:12px;font-size:38px;font-weight:700;color:#5b504e}
 #st{position:absolute;left:50%;top:1230px;padding:22px 52px 12px;border:16px solid #d81e1e;color:#d81e1e;font-size:180px;line-height:1.1;white-space:nowrap;background:#fff;transform:translateX(-50%) rotate(-9deg);opacity:0}#st.on{opacity:1;animation:slam .16s cubic-bezier(.5,0,1,.6)}@keyframes slam{from{transform:translateX(-50%) rotate(-9deg) scale(2.6);opacity:0}}
@@ -32,27 +32,28 @@ await x.addInitScript(()=>{const v=AudioParam.prototype.setValueAtTime;AudioPara
 const p=await x.newPage();let bad=0;p.on('pageerror',e=>{bad++;console.log('에러',e.message)});
 await p.clock.install({time:new Date('2026-12-27T16:25:00+09:00')});await p.goto(U+'/stage');await p.evaluate(()=>document.fonts.ready);const a=p.frame('a');await a.waitForSelector('#list button');await wait(900);
 await p.evaluate(([m,q,l,n,k])=>{document.querySelector('#say small').textContent=m;document.querySelector('#say span').textContent=q;st.textContent=l+'분 지각';n1.textContent=n+'곳 중';n2.textContent=k+'곳'},[A[7][0],A[7][1],late,all.length,far]);
-const cap=t=>p.evaluate(t=>{cap.textContent=t;cap.classList.remove('in');cap.offsetWidth;cap.classList.add('in')},t),card=i=>p.evaluate(i=>{for(const c of document.querySelectorAll('.card'))c.classList.toggle('on',c.id==i)},i),mark=k=>snd.push([Date.now()/1000,k]);
+const cap=t=>p.evaluate(t=>{cap.innerHTML='<div>'+t.replace(/\*(.+?)\*/g,'<mark>$1</mark>')+'</div>';cap.classList.remove('in');cap.offsetWidth;cap.classList.add('in')},t),card=i=>p.evaluate(i=>{for(const c of document.querySelectorAll('.card'))c.classList.toggle('on',c.id==i)},i),mark=k=>snd.push([Date.now()/1000,k]);
 const to=async(x,y)=>{await p.evaluate(([x,y])=>{f.classList.add('go');f.style.left=x+'px';f.style.top=y+'px'},[x,y]);await wait(470)};
 // 화면 속 폰은 1.9배로 키운 창이라 누를 자리를 직접 셈한다
 const box=l=>l.evaluate(e=>{const r=e.getBoundingClientRect();return{x:170+r.left*1.9,y:412+r.top*1.9,width:r.width*1.9,height:r.height*1.9}});
 const tap=async l=>{const r=await box(l),c=[r.x+r.width/2,r.y+r.height/2];await to(...c);await p.evaluate(()=>f.classList.add('d'));mark('tap');await p.mouse.click(...c);await wait(130);await p.evaluate(()=>f.classList.remove('d'))};
 const scroll=async(y,ms)=>{await a.evaluate(([y,ms])=>new Promise(r=>{const s=scrollY,n=Math.round(ms/16);let i=0;const g=()=>{const k=++i/n,e=k<.5?2*k*k:1-(2-2*k)**2/2;scrollTo(0,s+(y-s)*e);k<1?requestAnimationFrame(g):r()};g()}),[y,ms])};
+const zoom=v=>p.evaluate(v=>ph.classList.toggle('zoom',!!v),v);
 const cdp=await x.newCDPSession(p),fr=[];cdp.on('Page.screencastFrame',e=>{fr.push([e.metadata.timestamp,Buffer.from(e.data,'base64')]);cdp.send('Page.screencastFrameAck',{sessionId:e.sessionId}).catch(()=>{})});
 const top=await a.evaluate(()=>document.querySelector('#dial').getBoundingClientRect().top+scrollY-14);await a.evaluate(y=>scrollTo(0,y),top);
 await card('c1');await wait(250);await cdp.send('Page.startScreencast',{format:'jpeg',quality:93,maxWidth:1080,maxHeight:1920});const t0=Date.now()/1000;
 await wait(2300);await card('c2');mark('tap');await wait(2900);await p.evaluate(()=>st.classList.add('on'));await wait(120);mark('slam');await wait(1700);
 // 60분에서 35분으로 돌린다
-await cap('남은 시간을\n돌리면');await card('');await p.evaluate(()=>ph.classList.remove('off'));await wait(1000);
+await cap('*남은 시간*을\n돌리면');await card('');await p.evaluate(()=>ph.classList.remove('off'));await wait(1000);
 const d=await box(a.locator('#dial')),at=m=>{const g=m/90*2*Math.PI;return[d.x+d.width/2+Math.sin(g)*d.width*.43,d.y+d.height/2-Math.cos(g)*d.width*.43]};
 await to(...at(60));await p.evaluate(()=>{f.classList.remove('go');f.classList.add('d')});await p.mouse.move(...at(60));await p.mouse.down();
 for(let i=1;i<=75;i++){const k=i/75,q=at(60-25*k);await p.mouse.move(...q);await p.evaluate(([x,y])=>{f.style.left=x+'px';f.style.top=y+'px'},q);await wait(38)}
-await p.mouse.up();await p.evaluate(()=>f.classList.remove('d'));const T1=await a.getAttribute('#dial','aria-valuenow'),big=await a.innerText('#big');await wait(250);await cap('늦는 가게에\n지각 도장');await wait(1500);
-await scroll(top+430,900);await wait(1100);
-await cap('안 늦는 곳만\n남기고');await tap(a.locator('#tabs button').nth(3));await wait(1200);
-const it=a.locator('#list button',{hasText:B[0]});await it.scrollIntoViewIfNeeded();await cap('하나 고르면');await tap(it);await wait(250);await to(1000,1500);await cap('길과 시각이\n나온다');await wait(2300);const sheet=await a.innerText('#goin');
-await cap('일어날 때\n알람까지');await tap(a.locator('#alm'));await wait(1500);const m=+await a.getAttribute('#alm','data-m');
-await cap(m+'분 뒤');await p.clock.fastForward(m*60000);await wait(2300);const bar=await a.innerText('#alarm-txt');await a.evaluate(()=>document.querySelector('#alarm-stop').click());
+await p.mouse.up();await p.evaluate(()=>f.classList.remove('d'));const T1=await a.getAttribute('#dial','aria-valuenow'),big=await a.innerText('#big');await wait(250);await cap('늦는 가게에\n*지각 도장*');await wait(1300);
+await p.evaluate(()=>f.style.opacity=0);await scroll(top+430,800);await zoom(1);await wait(1900);await zoom(0);await wait(350);await p.evaluate(()=>f.style.opacity=1);
+await cap('*안 늦는 곳*만\n남기고');await tap(a.locator('#tabs button').nth(3));await wait(1200);
+const it=a.locator('#list button',{hasText:B[0]});await it.scrollIntoViewIfNeeded();await cap('하나 고르면');await tap(it);await wait(250);await to(1000,1500);await cap('길과 *시각*이\n나온다');await wait(2300);const sheet=await a.innerText('#goin');
+await cap('일어날 때\n*알람*까지');await tap(a.locator('#alm'));await wait(1500);const m=+await a.getAttribute('#alm','data-m');
+await cap('*'+m+'분 뒤*');await p.evaluate(()=>f.style.opacity=0);await zoom(1);await p.clock.fastForward(m*60000);await wait(2300);const bar=await a.innerText('#alarm-txt');await a.evaluate(()=>document.querySelector('#alarm-stop').click());
 if(T1!='35'||!/지금 일어나세요/.test(bar))throw Error('찍는 중에 어긋남 '+T1+bar);
 const cut=Date.now()/1000;await card('c3');mark('slam');await wait(3100);await card('c4');mark('slam');await wait(3000);await cdp.send('Page.stopScreencast');const t1=Date.now()/1000;await b.close();srv.close();
 console.log({T1,big,late,sheet:sheet.split('\n').slice(0,8).join(' / '),bar,errors:bad,frames:fr.length,sec:+(t1-t0).toFixed(1),fps:+(fr.length/(t1-t0)).toFixed(1)});
