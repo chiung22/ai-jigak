@@ -15,7 +15,8 @@ function show(text,role){
  bar.hidden=false;document.body.style.paddingTop=bar.offsetHeight+'px';
 }
 function hide(){clearInterval(t);t=null;a=null;if(bar)bar.hidden=true;document.body.style.paddingTop=''}
-function stop(){hide();try{localStorage.removeItem(K)}catch{}}
+let old; // 울린 뒤에 끈 알람. 끄자마자 그 가게가 '지각'으로 바뀌지 않게 이 화면에서만 기억한다
+function stop(){old=a?.rung?a:null;hide();try{localStorage.removeItem(K)}catch{}}
 function end(){ // 끌 때까지 3초마다, 많아야 열 번 울린다
  clearInterval(t);const c=a.st.charCodeAt(a.st.length-1)-44032,j=c%28,go=`${a.st}${c>=0&&c<11172&&j&&j!=8?'으로':'로'} 출발할 시각이에요.`,now='지금 일어나세요! '+go;show(now,'alert');if(a.rung)return;
  a.rung=1;write();beep();let n=1;t=setInterval(()=>{beep();if(++n>=10)clearInterval(t)},3000);
@@ -24,7 +25,7 @@ function end(){ // 끌 때까지 3초마다, 많아야 열 번 울린다
 function tick(){const s=Math.ceil((a.end-Date.now())/1000);if(s<=0)return end();show(`${a.name} · 일어날 때까지 ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,'timer')}
 function run(){clearInterval(t);t=setInterval(tick,1000);tick()}
 function sync(){const x=read();if(!x||!(Date.now()-x.end<6e5)){if(x)stop();else hide();return}a=x;run()}
-window.jigakAlarm={start(name,st,min){wake();a={name,st,end:Date.now()+Math.max(1,min)*6e4};write();run();try{if(Notification.permission=='default')Notification.requestPermission()}catch{}},height:()=>bar&&!bar.hidden?bar.offsetHeight:0};
+window.jigakAlarm={start(name,st,min){wake();a={name,st,end:Date.now()+Math.max(1,min)*6e4};write();run();try{if(Notification.permission=='default')Notification.requestPermission()}catch{}},on:(name,st)=>{const x=a||old;return x&&x.name==name&&x.st==st?x.end:0},height:()=>bar&&!bar.hidden?bar.offsetHeight:0};
 sync();
 addEventListener('pageshow',e=>e.persisted&&sync());addEventListener('storage',e=>e.key==K&&sync());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&a&&!a.rung)tick()});

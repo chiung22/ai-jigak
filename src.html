@@ -118,7 +118,7 @@ const area=(k,a)=>{const r=reach(k);if(!me)return`<circle r="${Math.min(R,r)}" $
  return r>c?`<g clip-path="url(#cut)"><ellipse rx="${r}" ry="${Math.sqrt(r*r-c*c)}" transform="rotate(${Math.atan2(y,x)*180/Math.PI})" ${a}/></g>`:''};
 const pt=(m,r)=>{const a=m/MAX*2*Math.PI;return[Math.sin(a)*r,-Math.cos(a)*r]};
 const at=(x,y)=>[(x-D[s].c[0])/D[s].v*R,(D[s].c[1]-y)/D[s].v*R],xy=p=>{let[x,y]=at(p[2],p[3]),h=Math.hypot(x,y),m=R-5;return h>m?[x/h*m,y/h*m]:[x,y]};
-const way=()=>{const p=sel;if(!p)return'';const c=late(p)>0?'#d81e1e':'#0b5bd3',[x,y]=xy(p),draw=(q,k)=>{if(!q)return'';let t='';for(let i=q.length-2;i>=0;i-=2){const[a,b]=at(q[i],q[i+1]);t+=`${a.toFixed(1)} ${b.toFixed(1)} `}return`<path d="M${t}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path class="way" pathLength="1" d="M${t}" fill="none" stroke="${k}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`};
+const way=()=>{const p=sel;if(!p)return'';const c=!there(p)&&late(p)>0?'#d81e1e':'#0b5bd3',[x,y]=xy(p),draw=(q,k)=>{if(!q)return'';let t='';for(let i=q.length-2;i>=0;i-=2){const[a,b]=at(q[i],q[i+1]);t+=`${a.toFixed(1)} ${b.toFixed(1)} `}return`<path d="M${t}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path class="way" pathLength="1" d="M${t}" fill="none" stroke="${k}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`};
  return`<g clip-path="url(#cut)">${me&&p.mine?draw(p.mine(),'#1b1413'):''}${draw(p[6],c)}</g><circle cx="${x}" cy="${y}" r="8" fill="${c}" stroke="#fff" stroke-width="3"/>`};
 function dial(){
  // 지도를 크게 보이려고 손잡이가 숫자 테두리 위를 돈다. 겹치는 숫자는 잠깐 뺀다.
@@ -189,7 +189,10 @@ function saveIcs(name,leaveMin){
 }
 // 신호에 걸릴 것까지 쳐서 3분 일찍 일어난다. 그만큼 남지 않으면 남은 만큼만 일찍 일어난다.
 const leaveIn=p=>Math.max(1,T-Math.ceil(walk(p))-Math.min(3,Math.max(0,-late(p))));
-const times=p=>{const g=Math.ceil(go(p)),w=Math.ceil(walk(p)),l=late(p);return l>0?`<h2>${esc(p[0])}, ${l}분 지각</h2><p>가는 데 ${g}분, ${me?'거기서 약속 장소까지':'오는 데'} ${w}분. ${STAY[p[1]]}분만 있어도 ${T}분 안에 못 와요.</p>`:`<h2>${esc(p[0])}, ${l>=-3?'아슬하게 다녀와요':'다녀올 수 있어요'}</h2><ol><li><time>${hm(0)}</time>지금 출발, 걸어서 ${g}분</li><li><time>${hm(leaveIn(p))}</time>자리에서 일어나기 (${-l>=3?'신호 대기 3분 포함':'신호에 걸리면 늦어요'})</li><li><time>${hm(T)}</time>${esc(D[s].st)} 약속</li></ol>`};
+// 알람을 켠 가게는 이미 가 있는 곳이다. 지금 새로 떠난다고 셈하면 울릴 때 '지각'으로 보인다
+// 약속을 바꿨으면 그 알람은 예전 약속 것이라 쓰지 않는다. 일어나서 걷는 시간에 여유 3분까지가 맞는 알람이다
+const there=p=>{const e=window.jigakAlarm?.on(p[0],D[s].st)||0,d=e?now()+T-Math.floor(e/6e4)-Math.ceil(walk(p)):-1;return d>=0&&d<=4?e:0};
+const times=p=>{const e=there(p);if(e){const m=Math.floor(e/6e4)-now();return`<h2>${esc(p[0])}, ${m<=0?'이제 일어나세요':`일어날 때까지 ${m}분`}</h2><ol><li><time>${hm(m)}</time>자리에서 일어나기, 걸어서 ${Math.ceil(walk(p))}분</li><li><time>${hm(T)}</time>${esc(D[s].st)} 약속</li></ol>`}const g=Math.ceil(go(p)),w=Math.ceil(walk(p)),l=late(p);return l>0?`<h2>${esc(p[0])}, ${l}분 지각</h2><p>가는 데 ${g}분, ${me?'거기서 약속 장소까지':'오는 데'} ${w}분. ${STAY[p[1]]}분만 있어도 ${T}분 안에 못 와요.</p>`:`<h2>${esc(p[0])}, ${l>=-3?'아슬하게 다녀와요':'다녀올 수 있어요'}</h2><ol><li><time>${hm(0)}</time>지금 출발, 걸어서 ${g}분</li><li><time>${hm(leaveIn(p))}</time>자리에서 일어나기 (${-l>=3?'신호 대기 3분 포함':'신호에 걸리면 늦어요'})</li><li><time>${hm(T)}</time>${esc(D[s].st)} 약속</li></ol>`};
 function openShop(p,push){
  $('goin').innerHTML=`<div id="plan">${times(p)}</div>`+more(p,late(p));
  // 뒤로 가기로 창이 닫히고, 자세히 보고 돌아오면 다시 열리게 방문 기록에 한 칸 남긴다
@@ -212,9 +215,9 @@ const more=(p,l)=>{const o=D[s],la=(o.lat+p[3]/110950).toFixed(6),ln=(o.lng+p[2]
 async function share(b,text,url){try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+' '+url);b.textContent='복사했어요'}}catch(x){if(x.name!='AbortError')b.textContent='못 보냈어요'}}
 $('go').addEventListener('click',async e=>{
  if(!sel)return;
- const alm=e.target.closest('#alm');if(alm){window.jigakAlarm?.start(sel[0],D[s].st,leaveIn(sel));alm.textContent='알람 켜짐';return}
+ const alm=e.target.closest('#alm');if(alm){window.jigakAlarm?.start(sel[0],D[s].st,leaveIn(sel));alm.textContent='알람 켜짐';$('plan').innerHTML=times(sel);dial();return}
  const ics=e.target.closest('#ics');if(ics){saveIcs(sel[0],leaveIn(sel));ics.textContent='달력 저장됨';return}
- const b=e.target.closest('#send');if(!b)return;const l=late(sel),url=page();
+ const b=e.target.closest('#send');if(!b)return;const l=there(sel)?0:late(sel),url=page();
  const text=l>0?`${sel[0]} 갔다 오면 ${l}분 지각이래. 그냥 ${D[s].st}에서 기다릴게`:`${sel[0]} 들렀다가 ${hm(T)}까지 ${ro(D[s].st)} 갈게`;
  await share(b,text,url)});
 $('x').addEventListener('click',leaveShop);
