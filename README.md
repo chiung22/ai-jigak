@@ -2,7 +2,7 @@
 
 **https://ai-jigak.vercel.app**
 
-[시연 영상 48초](video/ai-jigak.mp4) (소리 있음)
+[시연 영상 48초 (YouTube)](https://youtube.com/shorts/ScAr1Nx2c-U) · [원본 파일](video/ai-jigak.mp4)
 
 약속보다 일찍 도착했을 때 씁니다. 내 위치, 약속 장소, 약속 시간을 넣고 `추천 받기`를 누르면, AI가 추천한 가게 중 걸어갔다 제시간에 돌아올 수 있는 밥집과 카페만 나옵니다.
 
