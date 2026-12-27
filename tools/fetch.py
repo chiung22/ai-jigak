@@ -29,7 +29,9 @@ if __name__=='__main__':
     for k,v in old['areas'].items():
         d,rest=get(f'{API}&region_id={k}&slugs=places-cafes--{k},places-dining--{k}'); N={}; M={m['model_id']:m['name'] for r in d['results'] for m in r['models']}
         for r in d['results']:
-            kind={'places-cafes--'+k:0,'places-dining--'+k:1}[r['question']['slug']]; new['week']=max(new['week'] or '',r['week_start'])
+            kind={'places-cafes--'+k:0,'places-dining--'+k:1}[r['question']['slug']]; new['week']=new['week'] or r['week_start']
+            if r['week_start']!=new['week']: sys.exit(f"{v['st']} 답의 주가 다릅니다: {r['week_start']}, {new['week']}")
+            if len({a['model_id'] for a in r['responses'] if a['response_text']})!=6: sys.exit(f"{v['st']} 답한 AI가 6곳이 아닙니다.")
             for a in r['responses']:
                 for e in {e['id']:e for e in a['entities'] if e.get('role','answer')=='answer'}.values():
                     N.setdefault((kind,e['slug']),[e['name'],kind,{},e['slug']])[2][M.get(a['model_id'],a['model_id'])]=said(a['response_text'],e['name'])
