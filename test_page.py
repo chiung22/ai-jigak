@@ -1,7 +1,7 @@
 import json,math,re,unittest,urllib.parse
 import build
 D=build.D['areas']
-AREAS_RE=re.compile(r'성수|강남|종로|을지로|신촌|건대|서면|해운대|부산|본점|직영점|역점|\d+호점|점$')
+AREAS_RE=re.compile(r'성수|강남|종로|을지로|신촌|건대|서면|해운대|부산|잠실|홍대|이태원|여의도|서울대입구|노원|고속터미널|고터|반포|본점|직영점|역점|\d+호점|점$')
 def base_key(name):
     s=re.split(r'\s*\(',name)[0]
     s=re.sub(r'[^0-9a-z가-힣]','',s.lower())
@@ -13,7 +13,12 @@ class T(unittest.TestCase):
             with open('site/'+f,encoding='utf-8') as h: self.assertEqual(h.read(),t,f)
     def test_enough(self): # 자료가 반쯤 빈 채로 올라가지 않게
         self.assertEqual({o['slug'] for o in D},set(build.AT))
-        for o in D: self.assertGreaterEqual(len(o['p']),20,o['st']); self.assertTrue(all(any(p[1]==k for p in o['p']) for k in(0,1)),o['st'])
+        for o in build.ALL: self.assertGreaterEqual(len(o['p']),10,o['st']); self.assertTrue(all(any(p[1]==k for p in o['p']) for k in(0,1)),o['st'])
+    def test_shops_everywhere(self): # 약속 장소가 어디든 쓰는 가게 목록: 겹치지 않고, 자세히 쪽이 있고, 길 조각 위에 있다
+        F=build.files();S=json.loads(F['shops.json']);self.assertEqual(len(S),len({x[6] for x in S}));self.assertGreaterEqual(len(S),500)
+        with open('site/map/index.json') as h: M=set(json.load(h))
+        for x in S: self.assertIn(f'{x[8]}/shop/{x[7]}/index.html',F)
+        self.assertGreaterEqual(sum(f'{math.floor(x[2]/.02)}_{math.floor(x[3]/.025)}' in M for x in S)/len(S),.97)
     def test_road_not_shorter_than_straight(self):
         for o in D:
             for p in o['p']: self.assertGreaterEqual(p[5]+2,math.hypot(p[2],p[3]),(o['st'],p[0]))

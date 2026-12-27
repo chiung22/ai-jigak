@@ -17,9 +17,9 @@ function show(text,role){
 function hide(){clearInterval(t);t=null;a=null;if(bar)bar.hidden=true;document.body.style.paddingTop=''}
 function stop(){hide();try{localStorage.removeItem(K)}catch{}}
 function end(){ // 끌 때까지 3초마다, 많아야 열 번 울린다
- clearInterval(t);const now=`지금 일어나세요! ${a.st}으로 출발할 시각이에요.`;show(now,'alert');if(a.rung)return;
+ clearInterval(t);const c=a.st.charCodeAt(a.st.length-1)-44032,j=c%28,go=`${a.st}${c>=0&&c<11172&&j&&j!=8?'으로':'로'} 출발할 시각이에요.`,now='지금 일어나세요! '+go;show(now,'alert');if(a.rung)return;
  a.rung=1;write();beep();let n=1;t=setInterval(()=>{beep();if(++n>=10)clearInterval(t)},3000);
- try{if(Notification.permission=='granted')new Notification('지금 일어나세요!',{body:`${a.name}에서 ${a.st}으로 출발할 시각이에요.`})}catch{}
+ try{if(Notification.permission=='granted')new Notification('지금 일어나세요!',{body:`${a.name}에서 ${go}`})}catch{}
 }
 function tick(){const s=Math.ceil((a.end-Date.now())/1000);if(s<=0)return end();show(`${a.name} · 일어날 때까지 ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`,'timer')}
 function run(){clearInterval(t);t=setInterval(tick,1000);tick()}

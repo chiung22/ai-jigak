@@ -7,7 +7,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra,connected_components
 from scipy.spatial import cKDTree
 
-AREAS_RE=re.compile(r'성수|강남|종로|을지로|신촌|건대|서면|해운대|부산|본점|직영점|역점|\d+호점|점$')
+AREAS_RE=re.compile(r'성수|강남|종로|을지로|신촌|건대|서면|해운대|부산|잠실|홍대|이태원|여의도|서울대입구|노원|고속터미널|고터|반포|본점|직영점|역점|\d+호점|점$')
 T=pq.read_table('data/roads.parquet').to_pylist()
 G=[(r['class'],shapely.from_wkb(r['geometry'])) for r in T if r['subtype']=='road' and r['class'] not in('motorway','trunk_link','motorway_link')]
 box=np.array([g.bounds for _,g in G])
@@ -82,7 +82,7 @@ for k,v in A.items():
 
     # AI가 카페로도 밥집으로도 부른 같은 가게는 한 번만 센다. 더 많은 AI가 부른 쪽에 두고, 같으면 카페로 둔다.
     for q in [m for m in merged if m['ki']==1]:
-        c=next((m for m in merged if m['ki']==0 and (m['slug']==q['slug'] or m['bk']==q['bk'] and math.hypot(m['x']-q['x'],m['y']-q['y'])<=30)),None)
+        c=next((m for m in merged if m['ki']==0 and (m['slug']==q['slug'] or (m['bk']==q['bk'] or min(len(m['bk']),len(q['bk']))>=4 and (m['bk'] in q['bk'] or q['bk'] in m['bk'])) and math.hypot(m['x']-q['x'],m['y']-q['y'])<=30)),None)
         if not c: continue
         keep,drop=(q,c) if len(q['said'])>len(c['said']) else (c,q)
         print('  카페와 밥집에 함께 나옴:',keep['name']); keep['said']={**drop['said'],**keep['said']}; merged.remove(drop)

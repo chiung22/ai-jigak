@@ -3,7 +3,7 @@
 둘이 150m 안에서 같으면 믿고, 하나에만 있으면 역에서 1.6km 안일 때만 쓴다. 가까이에 같은 이름이 둘이면 버린다."""
 import json,math,re
 import pyarrow.parquet as pq
-AREAS='성수|강남|종로|을지로|신촌|건대|서면|해운대|부산'
+AREAS='성수|강남|종로|을지로|신촌|건대|서면|해운대|부산|잠실|홍대|이태원|여의도|서울대입구|노원|고속터미널|고터|반포'
 GENERIC={'카페','커피','식당','베이커리','국밥','갈비','스시','초밥',*AREAS.split('|')}
 km=lambda a,b,c,d:math.hypot((b-d)*88.8,(a-c)*111)
 key=lambda s:re.sub(r'[^0-9a-z가-힣]','',re.sub(r'\([^)]*\)','',(s or '').lower()))

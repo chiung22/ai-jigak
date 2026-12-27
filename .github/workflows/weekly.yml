@@ -1,6 +1,6 @@
 name: 이번 주 답으로 바꾸기
 # GenRank의 한 주는 한국 시간 일요일에 시작한다. 월요일 새벽에 받고, 실패하면 수요일에 한 번 더 받는다.
-# 조회는 한 번에 여덟 번이다. 하나라도 못 받거나 검사에 걸리면 화면은 지난주 그대로 남는다.
+# 조회는 동네마다 한 번이고 하루 한도(50)에서 두 번씩 깎인다. 하나라도 못 받거나 검사에 걸리면 화면은 지난주 그대로 남는다.
 on:
   schedule: [{ cron: '41 19 * * 0,2' }]
   workflow_dispatch: { inputs: { new: { type: boolean, description: 새로 넣은 역만 받아 두기 } } }
@@ -18,7 +18,7 @@ jobs:
       - run: python tools/fetch.py ${{ inputs.new && '--new' || '' }}
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK || secrets.GENRANK_API_KEY }}' }
       - if: ${{ !inputs.new }}
-        run: python tools/locate.py && python tools/walk.py && python build.py && python -m unittest
+        run: python tools/locate.py && python tools/walk.py && python tools/tiles.py && python build.py && python -m unittest
       - run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com

@@ -1,7 +1,7 @@
 """역 둘레의 길(OpenStreetMap, Overture Maps)을 받아 data/roads.parquet에 둔다."""
 import os,json,concurrent.futures as C
 import pyarrow as pa, pyarrow.parquet as pq, pyarrow.fs as fs, pyarrow.compute as pc
-REL='2026-12-16.0'; D=.031
+REL='2026-12-16.0'; D=.046
 S=fs.S3FileSystem(anonymous=True,region='us-west-2',proxy_options=os.environ.get('HTTPS_PROXY'))
 A=json.load(open('data/names.json'))['areas']; B=[(v['lng']-D,v['lat']-D*.82,v['lng']+D,v['lat']+D*.82) for v in A.values()]
 F=[f.path for f in S.get_file_info(fs.FileSelector(f'overturemaps-us-west-2/release/{REL}/theme=transportation/type=segment/'))]
