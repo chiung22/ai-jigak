@@ -107,6 +107,10 @@ def station_table(cur_slug=None):
             f'<td>{r["all"]}곳 중 {r["all_out"]}곳</td></tr>')
     return f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th>{REF}분 전 지각 밥집</th><th>걸어서 10분 밖</th></tr></thead><tbody>{"".join(map(row,ST["rows"]))}</tbody></table></div>'
 
+# 숫자가 나온 GenRank 질문으로 바로 가는 링크
+def asked(kinds=(('dining','맛집'),)):
+    return ' · '.join(f'<a href="https://www.genrank.com/ko-kr/q/places-{k}--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} {t}</a>' for o in AREAS for k,t in kinds)
+
 def fact_block(cur_slug=None):
     return (
         f'<section class="fact" id="fact" aria-labelledby="fact-h">'
@@ -115,6 +119,7 @@ def fact_block(cur_slug=None):
         f'{late_bars()}'
         f'<p>가까운 데 가게가 없어서가 아니에요. 걸어서 10분 안에 보통 가게가 <strong>{ST["tot_near"]:,}곳</strong> 있는데도 AI가 추천한 카페와 밥집은 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖이에요. 역이 아니라 동네 이름으로 물은 답이라 먼 가게도 섞여 있어요. ({WEEK_KO})</p>'
         f'{station_table(cur_slug)}'
+        f'<p class="asked">이 숫자가 나온 GenRank.com 질문: {asked()}</p>'
         f'<nav class="links" aria-label="모아보기">'
         f'<a href="/report/">어떻게 쟀는지 자세히</a>'
         f'<a href="/cafe/">AI 추천 카페 {ST["tot_c"]}곳</a>'
@@ -122,7 +127,7 @@ def fact_block(cur_slug=None):
         f'</nav></section>'
     )
 
-BARS_CSS='.bars{table-layout:fixed}.bars caption{text-align:left;font-size:13px;color:#5b504e;margin:0 0 6px;word-break:keep-all}.bars th,.bars td{border:0!important;padding:4px 0!important;font-size:14px!important;color:var(--ink);text-align:left!important;white-space:nowrap}.bars th{width:58px}.bars td:last-child{width:112px;text-align:right!important}.bars i{display:block;height:20px;background:#e9a5a2;border-radius:2px}.bars .on i{background:var(--red)}.bars .on th,.bars .on td{font-weight:700}'
+BARS_CSS='.asked{font-size:13.5px!important;line-height:2.1!important}.asked a{color:inherit;white-space:nowrap;text-underline-offset:3px}.bars{table-layout:fixed}.bars caption{text-align:left;font-size:13px;color:#5b504e;margin:0 0 6px;word-break:keep-all}.bars th,.bars td{border:0!important;padding:4px 0!important;font-size:14px!important;color:var(--ink);text-align:left!important;white-space:nowrap}.bars th{width:58px}.bars td:last-child{width:112px;text-align:right!important}.bars i{display:block;height:20px;background:#e9a5a2;border-radius:2px}.bars .on i{background:var(--red)}.bars .on th,.bars .on td{font-weight:700}'
 
 SUB_CSS='''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
@@ -164,7 +169,7 @@ def sub_shell(title,desc,path,og_img,crumb_html,h1,lead,src_html,body_html):
 {head_meta(title,desc,path,og_img)}
 {SUB_CSS}</head><body>
 <header class="top"><div class="in"><p class="crumb">{crumb_html}</p><h1>{e(h1)}</h1><p class="lead">{e(lead)}</p><p class="src">{src_html}</p></div></header>
-<main><div class="in">{body_html}<p class="note">출처: <a href="https://www.genrank.com">GenRank.com</a> · {WEEK_KO} 측정. 실제 걷는 길은 OpenStreetMap·Overture Maps 기준 1분당 67m로 계산했습니다. 영업시간은 확인하지 않습니다. <a href="/">AI 말대로 가면 지각 첫 화면</a></p></div></main>
+<main><div class="in">{body_html}<p class="note">출처: <a href="{re.search(r'https://www[.]genrank[.]com/ko-kr/[^"]+',src_html)[0]}">GenRank.com</a> · {WEEK_KO} 측정. 실제 걷는 길은 OpenStreetMap·Overture Maps 기준 1분당 67m로 계산했습니다. 영업시간은 확인하지 않습니다. <a href="/">AI 말대로 가면 지각 첫 화면</a></p></div></main>
 <script src="/alarm.js"></script></body></html>'''
 
 def page(o,home=False):
@@ -212,6 +217,7 @@ def category_page(kind):
         f'지각하는 곳은 <strong class="bad">{l_cnt}곳({round(l_cnt/len(items)*100)}%)</strong>입니다.</p>'
         f'<div class="acts"><a class="pri" href="/">타이머 다이얼로 돌아가기</a><a href="/{"cafe" if is_d else "dining"}/">AI 추천 {"카페" if is_d else "밥집"} 보기</a><a href="/report/">{len(AREAS)}개 역 실측 리포트</a></div>'
         f'<div class="tbl-wrap"><table><thead><tr><th>가게</th><th>역</th><th class="num">걷는 시간</th><th class="num">{ref_t}분 전 판정</th></tr></thead><tbody>{rows}</tbody></table></div>'
+        f'<p class="asked">이 가게들이 나온 GenRank.com 질문: {asked((("dining" if is_d else "cafes",label if not is_d else "맛집"),))}</p>'
     )
     return sub_shell(
         title,desc,f'/{slug}/','/og/gangnam.png',
@@ -324,6 +330,7 @@ def report_page():
         f'AI 1곳만 단독 추천한 집({ST["ai1_n"]}곳)은 중앙값 <strong>{ST["ai1_med"]}m</strong>입니다.</p>'
         f'<h2>{len(AREAS)}개 역별, 걸어서 10분 밖</h2><p>보통 가게는 걸어서 10분 안에 있는 수, 카페와 밥집은 AI 추천 중 10분 밖인 수예요.</p>'
         f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th class="num">보통 가게</th><th class="num">카페</th><th class="num">밥집</th></tr></thead><tbody>{rows}</tbody></table></div>'
+        f'<p class="asked">이 숫자가 나온 GenRank.com 질문 {len(AREAS)*2}개: {asked((("cafes","카페"),("dining","맛집")))}</p>'
         f'<h2>질문 16개별 상세 보기</h2><div class="chips">{q_chips}</div>'
         f'<div class="acts"><a class="pri" href="/">타이머 다이얼로 돌아가기</a><a href="/cafe/">카페 {ST["tot_c"]}곳</a><a href="/dining/">밥집 {ST["tot_d"]}곳</a></div>'
     )
@@ -332,7 +339,7 @@ def report_page():
         f'<a href="/">AI 말대로 가면 지각</a> / {len(AREAS)}개 역 실측 리포트',
         LATE,
         f'보통 가게 {ST["tot_near"]:,}곳은 10분 안 · AI 추천 {ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)은 10분 밖 · 골목길 밀림 {ST["flips10"]}곳',
-        f'출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a> 질문 16개 · {WEEK_KO}',
+        f'출처: <a href="https://www.genrank.com/ko-kr/c/places-dining" target="_blank" rel="noopener">GenRank.com</a> 질문 16개 · {WEEK_KO}',
         body
     )
 
@@ -381,6 +388,7 @@ def files():
     F['shops.json']=json.dumps({'s':list(S.values()),'r':R},ensure_ascii=False,separators=(',',':'))
     F['map.js']=open('map.js',encoding='utf-8').read()
     F['alarm.js']=open('alarm.js',encoding='utf-8').read()
+    F['paste.js']=open('paste.js',encoding='utf-8').read()
     F['robots.txt']=f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n'
     F['404.html']='<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>없는 역이에요 — AI 말대로 가면 지각</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#d81e1e;color:#fff;font:700 20px/1.6 sans-serif;padding:24px"><p>여기는 없는 역이에요.</p><p>'+' '.join(f'<a style="color:#fff;display:inline-block;padding:8px" href="/{AT[o["slug"]]}/">{e(o["st"])}</a>' for o in ALL)+'</p><p style="font-size:14px"><a style="color:#fff" href="/">첫 화면으로</a> · 출처: GenRank.com</p></body></html>\n'
     return F
