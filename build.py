@@ -74,11 +74,13 @@ def agree(polite=False):
 
 # README 첫 문단의 숫자도 화면과 같은 값으로 매번 다시 쓴다.
 def readme(t):
-    line=(f'**{len(AREAS)}개 역 걸어서 10분 안(도로 670m · 직선 약 {D["near_r"]}m)에 상가정보 기준 보통 가게가 {ST["tot_near"]:,}곳 있는데도, {OUT} 걸어서 10분 밖입니다'
-        f'({ST["tot"]}곳 중 {ST["out_all"]}곳, {ST["out_pct"]}% — 카페 {ST["c10"]}/{ST["tot_c"]}곳 · 밥집 {ST["d10"]}/{ST["tot_d"]}곳).** '
+    m=[(T,*meals(T)) for T in (60,REF,35)]
+    line=(f'**약속 {LATE}합니다({m[1][2]}곳 중 {m[1][1]}곳, {m[1][3]}%). {m[0][0]}분 전이면 {m[0][3]}%, {m[2][0]}분 전이면 {m[2][3]}%입니다.** 밥 먹는 시간 30분을 두고 실제 길로 왕복한 시간입니다. '
+        f'{len(AREAS)}개 역 걸어서 10분 안(도로 670m · 직선 약 {D["near_r"]}m)에 상가정보 기준 보통 가게가 {ST["tot_near"]:,}곳 있는데도, {OUT} 걸어서 10분 밖입니다'
+        f'({ST["tot"]}곳 중 {ST["out_all"]}곳, {ST["out_pct"]}% — 카페 {ST["c10"]}/{ST["tot_c"]}곳 · 밥집 {ST["d10"]}/{ST["tot_d"]}곳). '
         f'직선거리로는 10분 안인데 실제 길(중앙 {ST["road_med"]}배)로 걸으면 10분 밖으로 밀리는 곳이 {ST["flips10"]}곳이고, '
         f'{agree(True)}(1곳만 {ST["ai1_n"]}곳 중앙 {ST["ai1_med"]}m, 2곳 이상 {ST["ai2p_n"]}곳 중앙 {ST["ai2p_med"]}m). ({WEEK_KO} 기준, 매주 새 AI 답으로 자동 갱신)')
-    t,n=re.subn(r'(?m)^\*\*\d+개 역 걸어서 10분 안.*$',lambda _:line,t); assert n==1
+    t,n=re.subn(r'(?m)^\*\*(?:\d+개 역 걸어서|약속 \d+분 전에 나서면).*$',lambda _:line,t); assert n==1
     return t
 
 def head_meta(title,desc,path,og_img):
@@ -86,28 +88,41 @@ def head_meta(title,desc,path,og_img):
 <meta name="description" content="{e(desc)}"><link rel="canonical" href="{URL}{path}"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="theme-color" content="#d81e1e">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{URL}{path}"><meta property="og:image" content="{URL}{og_img}"><meta name="twitter:card" content="summary_large_image">'''
 
+# 몇 분 전에 나서면 AI 추천 밥집 몇 곳이 지각인지. 앱과 같은 식(late)으로 센다
+def meals(T,areas=None):
+    ds=[p for o in (areas or AREAS) for p in o['p'] if p[1]]
+    n=sum(late(p,T)>0 for p in ds)
+    return n,len(ds),round(n/len(ds)*100) if ds else 0
+LATE=f'{REF}분 전에 나서면 AI 추천 밥집 {share(*meals(REF)[:2])} 지각'
+
+def late_bars():
+    rows=''.join(f'<tr{" class=on" if T==REF else ""}><th scope="row">{T}분 전</th><td><i style="width:{pc}%"></i></td><td>{n}곳 지각 <b>{pc}%</b></td></tr>' for T in (60,50,45,40,35) for n,_,pc in (meals(T),))
+    return f'<table class="bars"><caption>약속 몇 분 전에 나서느냐에 따라 지각하는 AI 추천 밥집 ({meals(REF)[1]}곳 중)</caption><tbody>{rows}</tbody></table>'
+
+def station_table(cur_slug=None):
+    def row(r):
+        n,k,pc=meals(REF,[r['o']])
+        cur=' aria-current="page"' if r['o']['slug']==cur_slug else ''
+        return (f'<tr><td><a href="/{r["at"]}/"{cur}>{e(r["o"]["st"])}</a></td><td class="{"bad" if pc>=50 else ""}">{k}곳 중 {n}곳</td>'
+            f'<td>{r["all"]}곳 중 {r["all_out"]}곳</td></tr>')
+    return f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th>{REF}분 전 지각 밥집</th><th>걸어서 10분 밖</th></tr></thead><tbody>{"".join(map(row,ST["rows"]))}</tbody></table></div>'
+
 def fact_block(cur_slug=None):
-    rows_html=''.join(
-        f'<tr><td><a href="/{r["at"]}/"{(" aria-current=\"page\"" if r["o"]["slug"]==cur_slug else "")}>{e(r["o"]["st"])}</a></td>'
-        f'<td>{r["near"]:,}곳</td>'
-        f'<td class="{"bad" if r["c_pct"]>=45 else ""}">{r["c_out"]}/{r["c"]} ({r["c_pct"]}%)</td>'
-        f'<td class="{"bad" if r["d_pct"]>=45 else ""}">{r["d_out"]}/{r["d"]} ({r["d_pct"]}%)</td></tr>'
-        for r in ST['rows']
-    )
     return (
         f'<section class="fact" id="fact" aria-labelledby="fact-h">'
-        f'<h2 id="fact-h">{OUT} 걸어서 10분 밖</h2>'
-        f'<p>{len(AREAS)}개 역 걸어서 10분 안(도로 670m · 직선 약 {D["near_r"]}m)에 상가정보 기준 보통 가게가 <strong>{ST["tot_near"]:,}곳</strong> 있는데도, '
-        f'같은 10분 기준으로 쟀을 때 AI 추천 가게 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖입니다'
-        f'(카페 {ST["c10"]}/{ST["tot_c"]}곳 {ST["c_pct"]}% · 밥집 {ST["d10"]}/{ST["tot_d"]}곳 {ST["d_pct"]}%). '
-        f'직선거리론 10분 안인데 실제 골목길(중앙 {ST["road_med"]}배) 따라 걸으면 10분 밖으로 밀리는 곳만 <strong>{ST["flips10"]}곳</strong>입니다. AI에게는 구나 동네 단위로 물은 답이라 역에서 먼 가게도 섞여 있습니다. ({WEEK_KO})</p>'
-        f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th>10분상가</th><th>카페밖</th><th>밥집밖</th></tr></thead><tbody>{rows_html}</tbody></table></div>'
+        f'<h2 id="fact-h">{LATE}</h2>'
+        f'<p>{len(AREAS)}개 역에서 AI가 추천한 밥집까지 실제 길로 걸어갔다 오는 시간을 쟀어요. 밥 먹는 시간은 30분으로 쳤어요.</p>'
+        f'{late_bars()}'
+        f'<p>가까운 데 가게가 없어서가 아니에요. 걸어서 10분 안에 보통 가게가 <strong>{ST["tot_near"]:,}곳</strong> 있는데도 AI가 추천한 카페와 밥집은 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖이에요. 역이 아니라 동네 이름으로 물은 답이라 먼 가게도 섞여 있어요. ({WEEK_KO})</p>'
+        f'{station_table(cur_slug)}'
         f'<nav class="links" aria-label="모아보기">'
-        f'<a href="/report/">{len(AREAS)}개 역 전체 실측 리포트</a>'
+        f'<a href="/report/">어떻게 쟀는지 자세히</a>'
         f'<a href="/cafe/">AI 추천 카페 {ST["tot_c"]}곳</a>'
         f'<a href="/dining/">AI 추천 밥집 {ST["tot_d"]}곳</a>'
         f'</nav></section>'
     )
+
+BARS_CSS='.bars{table-layout:fixed}.bars caption{text-align:left;font-size:13px;color:#5b504e;margin:0 0 6px;word-break:keep-all}.bars th,.bars td{border:0!important;padding:4px 0!important;font-size:14px!important;color:var(--ink);text-align:left!important;white-space:nowrap}.bars th{width:58px}.bars td:last-child{width:112px;text-align:right!important}.bars i{display:block;height:20px;background:#e9a5a2;border-radius:2px}.bars .on i{background:var(--red)}.bars .on th,.bars .on td{font-weight:700}'
 
 SUB_CSS='''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
@@ -127,6 +142,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:8px 5px;border-bottom:1px solid #dfd8d6;text-align:left;word-break:keep-all}
 th{font-size:12px;color:#5b504e;border-bottom:2px solid var(--ink);white-space:nowrap}
 td a{color:var(--ink);font-weight:700;text-underline-offset:2px}
+'''+BARS_CSS+'''
 td:first-child{overflow-wrap:anywhere;min-width:5.5em}
 .num{text-align:right;white-space:nowrap}.bad{color:var(--red);font-weight:700}.good{color:var(--ok);font-weight:700}.tight{color:#9a5400;font-weight:700}
 .quote{margin:14px 0;padding:12px 0;border-top:1px solid #d4ccc9;border-bottom:1px solid #d4ccc9;font-size:15px;word-break:keep-all}
@@ -171,7 +187,7 @@ def page(o,home=False):
         '<!--SUB-->':f"약속 {REF}분 전 · {o['q']} 왕복 (카페 15분, 밥집 30분)",
         '<!--PH-->':'역, 건물, 주소','<!--SRC-->':src_bar,
         '<!--LIST-->':''.join(map(item,o['p'])),'<!--FACT-->':fact_block(o['slug']),
-        '/*DATA*/':js,'/*STS*/':json.dumps([[AT[x['slug']],x['slug'],x['q']] for x in ALL],ensure_ascii=False,separators=(',',':')),'/*WEEK*/':D['week'],'/*ROAD*/':str(ST['road_med']),
+        '/*DATA*/':js,'/*STS*/':json.dumps([[AT[x['slug']],x['slug'],x['q']] for x in ALL],ensure_ascii=False,separators=(',',':')),'/*WEEK*/':D['week'],'/*ROAD*/':str(ST['road_med']),'/*BARS*/':BARS_CSS,
     }
     assert all(SRC.count(k)==1 for k in F), [k for k in F if SRC.count(k)!=1]
     return re.sub('|'.join(map(re.escape,F)),lambda m:F[m[0]],SRC)
@@ -295,25 +311,26 @@ def report_page():
     )
     body=(
         f'<h2>핵심 발견 ({WEEK_KO})</h2>'
-        f'<p>1. <strong>같은 10분(도로 670m) 기준, {OUT} 10분 밖:</strong> '
+        f'<p>1. <strong>{LATE}:</strong> 밥 먹는 시간 30분을 두고 {len(AREAS)}개 역 AI 추천 밥집 {meals(REF)[1]}곳을 실제 길로 왕복하면, 약속 {REF}분 전에는 {meals(REF)[0]}곳, 35분 전에는 {meals(35)[0]}곳이 약속에 늦습니다.</p>{late_bars()}'
+        f'<p>2. <strong>같은 10분(도로 670m) 기준, {OUT} 10분 밖:</strong> '
         f'소상공인시장진흥공단 상가정보 기준 {len(AREAS)}개 역 걸어서 10분 안(직선 약 {D["near_r"]}m)에 보통 가게가 {ST["tot_near"]:,}곳 있습니다. '
         f'그런데 똑같은 10분(도로 670m) 기준으로 쟀을 때 AI 추천 가게 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖입니다'
         f'(카페 {ST["c10"]}/{ST["tot_c"]}곳 {ST["c_pct"]}% · 밥집 {ST["d10"]}/{ST["tot_d"]}곳 {ST["d_pct"]}%, 상위: {e(top_txt)}).</p>'
-        f'<p>2. <strong>직선 10분 안인데 실제 골목길로 걸으면 10분 밖으로 밀리는 곳 {ST["flips10"]}곳:</strong> '
+        f'<p>3. <strong>직선 10분 안인데 실제 골목길로 걸으면 10분 밖으로 밀리는 곳 {ST["flips10"]}곳:</strong> '
         f'실제 도로망 최단경로는 직선거리보다 중앙값 <strong>{ST["road_med"]}배</strong>(최대 {ST["road_max"]}배) 깁니다. '
         f'직선거리 670m 안인데 실제 길로 걸으면 670m(10분)을 넘는 AI 추천 가게가 {ST["tot"]}곳 중 {ST["flips10"]}곳입니다.</p>'
-        f'<p>3. <strong>{agree()}:</strong> '
+        f'<p>4. <strong>{agree()}:</strong> '
         f'AI 2곳 이상이 함께 추천한 집({ST["ai2p_n"]}곳)은 역에서 중앙값 <strong>{ST["ai2p_med"]}m</strong>, '
         f'AI 1곳만 단독 추천한 집({ST["ai1_n"]}곳)은 중앙값 <strong>{ST["ai1_med"]}m</strong>입니다.</p>'
-        f'<h2>{len(AREAS)}개 역별 동일 10분 기준 비교 표</h2>'
-        f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th class="num">10분상가</th><th class="num">카페밖</th><th class="num">밥집밖</th></tr></thead><tbody>{rows}</tbody></table></div>'
+        f'<h2>{len(AREAS)}개 역별, 걸어서 10분 밖</h2><p>보통 가게는 걸어서 10분 안에 있는 수, 카페와 밥집은 AI 추천 중 10분 밖인 수예요.</p>'
+        f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th class="num">보통 가게</th><th class="num">카페</th><th class="num">밥집</th></tr></thead><tbody>{rows}</tbody></table></div>'
         f'<h2>질문 16개별 상세 보기</h2><div class="chips">{q_chips}</div>'
         f'<div class="acts"><a class="pri" href="/">타이머 다이얼로 돌아가기</a><a href="/cafe/">카페 {ST["tot_c"]}곳</a><a href="/dining/">밥집 {ST["tot_d"]}곳</a></div>'
     )
     return sub_shell(
         title,desc,'/report/','/og/gangnam.png',
         f'<a href="/">AI 말대로 가면 지각</a> / {len(AREAS)}개 역 실측 리포트',
-        f'{OUT} 걸어서 10분 밖',
+        LATE,
         f'보통 가게 {ST["tot_near"]:,}곳은 10분 안 · AI 추천 {ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)은 10분 밖 · 골목길 밀림 {ST["flips10"]}곳',
         f'출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a> 질문 16개 · {WEEK_KO}',
         body

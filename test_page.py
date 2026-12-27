@@ -80,6 +80,11 @@ class T(unittest.TestCase):
     def test_share_never_overstates(self): # 주가 바뀌어 비율이 달라져도 문장이 맞는다
         for k,n,w in ((151,412,'세 곳 중 한 곳 넘게'),(1,3,'세 곳 중 한 곳은'),(200,400,'두 곳 중 한 곳은'),(260,400,'다섯 곳 중 세 곳 넘게'),(3,400,'400곳 중 3곳은'),(0,400,'400곳 중 0곳은'),(400,400,'400곳 중 400곳은')):
             self.assertEqual(build.share(k,n),w)
+    def test_late_counts_match_data(self): # 첫 화면의 'n분 전이면 몇 곳 지각'을 원본에서 따로 세어 맞춘다
+        with open('data/late.json',encoding='utf-8') as f: A=json.load(f)['areas'][:8]
+        ds=[p for a in A for p in a['p'] if p[1]]
+        for T in (60,45,35): self.assertEqual(build.meals(T)[:2],(sum(p[5]*2/67+30>T for p in ds),len(ds)))
+        self.assertIn(build.LATE,build.files()['index.html'])
     def test_readme_matches_page(self):
         with open('README.md',encoding='utf-8') as f: t=f.read()
         self.assertEqual(t,build.readme(t))
