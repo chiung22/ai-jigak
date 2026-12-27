@@ -15,8 +15,8 @@ def page(o,home=False):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{URL}{path}"><meta property="og:image" content="{URL}/og/{AT[o['slug']]}.png"><meta name="twitter:card" content="summary_large_image">'''
     st=''.join(f'<a href="/{AT[x["slug"]]}"{' aria-current="page"' if x is o else ""}>{x["st"]}</a>' for x in AREAS)
     item=lambda p:f'<li><button class="{"late" if late(p)>0 else "ok"}"><b>{e(p[0])}</b><small>걸어서 {math.ceil(p[5]/67)}분</small><span class="stamp">{f"{late(p)}분 지각" if late(p)>0 else f"{-late(p)}분 여유" if late(p) else "딱 맞음"}</span></button></li>'
-    js=json.dumps(o,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
-    F={'<!--HEAD-->':head,'<!--ST-->':st,'<!--BIG-->':big,'<!--SUB-->':f"약속 35분 전, AI 추천 {o['q']} 가게에 갔다 오면",'<!--SRC-->':f'<a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}">GenRank.com</a> {int(D["week"][5:7])}월 {int(D["week"][8:])}일 주에 AI 6곳이 답한 가게','<!--LIST-->':''.join(map(item,o['p'])),'/*DATA*/':js,'/*WEEK*/':D['week']}
+    js=json.dumps(o|{'at':AT[o['slug']]},ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    F={'<!--HEAD-->':head,'<!--ST-->':st,'<!--BIG-->':big,'<!--SUB-->':f"약속 35분 전, AI 추천 {o['q']} 가게에 갔다 오면",'<!--PH-->':f"{o['st']}에 있어요",'<!--SRC-->':f'<a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}">GenRank.com</a> {int(D["week"][5:7])}월 {int(D["week"][8:])}일 주에 AI 6곳이 답한 가게','<!--LIST-->':''.join(map(item,o['p'])),'/*DATA*/':js,'/*WEEK*/':D['week']}
     assert all(SRC.count(k)==1 for k in F)
     return re.sub('|'.join(map(re.escape,F)),lambda m:F[m[0]],SRC)
 def files():
