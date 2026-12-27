@@ -71,4 +71,10 @@ class T(unittest.TestCase):
                 u=urllib.parse.unquote(href).lstrip('/')
                 target='index.html' if u=='' else (u+'index.html' if u.endswith('/') else u+'/index.html')
                 self.assertIn(target,paths,f'깨진 내부 링크 {k} -> {href}')
+    def test_share_never_overstates(self): # 주가 바뀌어 비율이 달라져도 문장이 맞는다
+        for k,n,w in ((151,412,'세 곳 중 한 곳 넘게'),(1,3,'세 곳 중 한 곳은'),(200,400,'두 곳 중 한 곳은'),(260,400,'다섯 곳 중 세 곳 넘게'),(3,400,'400곳 중 3곳은'),(0,400,'400곳 중 0곳은'),(400,400,'400곳 중 400곳은')):
+            self.assertEqual(build.share(k,n),w)
+    def test_readme_matches_page(self):
+        with open('README.md',encoding='utf-8') as f: t=f.read()
+        self.assertEqual(t,build.readme(t))
 if __name__=='__main__': unittest.main()

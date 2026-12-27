@@ -21,5 +21,5 @@ jobs:
       - run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add data site
+          git add data site README.md
           git diff --cached --quiet || (git commit -m "이번 주 답으로 바꿈" && git push)

@@ -1,7 +1,7 @@
 """src.html과 data/late.json으로 site/에 정적 페이지를 만든다.
 홈(/), 역 8곳, 카테고리 2곳(/cafe/, /dining/), 전국 리포트(/report/), 질문 16곳(/q/.../), 가게별 페이지(/<역>/shop/.../).
 모든 통계·비교 수치는 data/late.json에서 100% 동적 계산한다(하드코딩 없음)."""
-import html,json,math,os,re,urllib.parse
+import html,json,math,os,re,statistics,urllib.parse
 URL='https://ai-jigak.vercel.app'
 AT={'seoul-gangnam':'gangnam','seoul-seongdong':'seongsu','seoul-jongno':'jongno3ga','seoul-jung':'euljiro3ga','seoul-seodaemun':'sinchon','seoul-gwangjin':'konkuk','busan-seomyeon':'seomyeon','busan-haeundae':'haeundae'}
 D=json.load(open('data/late.json',encoding='utf-8')); SRC=open('src.html',encoding='utf-8').read()
@@ -51,12 +51,33 @@ def stats():
         tot_c+=len(cs); tot_d+=len(ds); c10+=c_out; d10+=d_out; tot_near+=near; flips10+=flips
         all_n=len(cs)+len(ds); all_out=c_out+d_out
         rows.append({'o':o,'at':AT[o['slug']],'near':near,'all':all_n,'all_out':all_out,'all_pct':round(all_out/all_n*100) if all_n else 0,'c':len(cs),'c_out':c_out,'c_pct':round(c_out/len(cs)*100) if cs else 0,'d':len(ds),'d_out':d_out,'d_pct':round(d_out/len(ds)*100) if ds else 0,'flips':flips})
-    med=lambda a:int(sorted(a)[len(a)//2]) if a else 0
+    med=lambda a:round(statistics.median(a)) if a else 0
     top_all=sorted(rows,key=lambda r:(-r['all_pct'],-r['all_out']))[:3]
     tot=tot_c+tot_d; out_all=c10+d10
     return {'rows':rows,'tot_c':tot_c,'tot_d':tot_d,'tot':tot,'out_all':out_all,'out_pct':round(out_all/tot*100) if tot else 0,'c10':c10,'c_pct':round(c10/tot_c*100) if tot_c else 0,'d10':d10,'d_pct':round(d10/tot_d*100) if tot_d else 0,'tot_near':tot_near,'flips10':flips10,'road_med':D.get('road_med',1.33),'road_max':D.get('road_max',3.9),'ai1_n':len(ai1_d),'ai1_med':med(ai1_d),'ai2p_n':len(ai2p_d),'ai2p_med':med(ai2p_d),'top_all':top_all}
 
 ST=stats()
+
+# 비율을 넘치지 않게 말로 옮긴다. 37%면 '세 곳 중 한 곳 넘게'. 주마다 값이 바뀌므로 문장에 직접 쓰지 않는다.
+def share(k,n):
+    N=('한','두','세','네','다섯')
+    a,b=max(((a,b) for a,b in ((1,5),(1,4),(1,3),(2,5),(1,2),(3,5),(2,3),(3,4),(4,5)) if a*n<=k*b),key=lambda f:f[0]/f[1],default=(0,1))
+    if not a or k==n: return f'{n}곳 중 {k}곳은'
+    return f'{N[b-1]} 곳 중 {N[a-1]} 곳'+('은' if a*n==k*b else ' 넘게')
+OUT=f'AI 추천 {share(ST["out_all"],ST["tot"])}'
+
+def agree(polite=False):
+    a,b=ST['ai1_med'],ST['ai2p_med']
+    return 'AI 1곳만 추천한 집이 2곳 이상 함께 추천한 집보다 '+(('멉니다' if polite else '멀다') if a>b else ('가깝습니다' if polite else '가깝다') if a<b else ('멀지 않습니다' if polite else '멀지 않다'))
+
+# README 첫 문단의 숫자도 화면과 같은 값으로 매번 다시 쓴다.
+def readme(t):
+    line=(f'**8개 역 걸어서 10분 안(도로 670m · 직선 약 515m)에 상가정보 기준 보통 가게가 {ST["tot_near"]:,}곳 있는데도, {OUT} 걸어서 10분 밖입니다'
+        f'({ST["tot"]}곳 중 {ST["out_all"]}곳, {ST["out_pct"]}% — 카페 {ST["c10"]}/{ST["tot_c"]}곳 · 밥집 {ST["d10"]}/{ST["tot_d"]}곳).** '
+        f'직선거리로는 10분 안인데 실제 길(중앙 {ST["road_med"]}배)로 걸으면 10분 밖으로 밀리는 곳이 {ST["flips10"]}곳이고, '
+        f'{agree(True)}(1곳만 {ST["ai1_n"]}곳 중앙 {ST["ai1_med"]}m, 2곳 이상 {ST["ai2p_n"]}곳 중앙 {ST["ai2p_med"]}m). ({WEEK_KO} 기준, 매주 새 AI 답으로 자동 갱신)')
+    t,n=re.subn(r'(?m)^\*\*8개 역 걸어서 10분 안.*$',lambda _:line,t); assert n==1
+    return t
 
 def head_meta(title,desc,path,og_img):
     return f'''<title>{e(title)}</title>
@@ -73,7 +94,7 @@ def fact_block(cur_slug=None):
     )
     return (
         f'<section class="fact" id="fact" aria-labelledby="fact-h">'
-        f'<h2 id="fact-h">AI 추천 세 곳 중 한 곳은 걸어서 10분 밖</h2>'
+        f'<h2 id="fact-h">{OUT} 걸어서 10분 밖</h2>'
         f'<p>8개 역 걸어서 10분 안(도로 670m · 직선 약 515m)에 상가정보 기준 보통 가게가 <strong>{ST["tot_near"]:,}곳</strong> 있는데도, '
         f'같은 10분 기준으로 쟀을 때 AI 추천 가게 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖입니다'
         f'(카페 {ST["c10"]}/{ST["tot_c"]}곳 {ST["c_pct"]}% · 밥집 {ST["d10"]}/{ST["tot_d"]}곳 {ST["d_pct"]}%). '
@@ -94,7 +115,7 @@ body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "Noto Sans KR","Ap
 h1,h2,.stamp,.big{font-family:"Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:400}
 .top{background:var(--red);color:#fff;padding:16px 16px 20px}.in{max-width:640px;margin:auto}
 .crumb{margin:0 0 8px;font-size:13.5px}.crumb a{color:#fff;text-underline-offset:2px}
-h1{font-size:clamp(26px,7.6vw,40px);line-height:1.1;margin:0 0 8px;word-break:keep-all}
+h1{font-size:clamp(26px,7.6vw,40px);line-height:1.1;margin:0 0 8px;word-break:keep-all;text-wrap:balance}
 .lead{margin:0 0 8px;font-size:15px;color:#fff4f2;word-break:keep-all}
 .src{margin:0;font-size:13px;color:#ffecea}.src a{color:#fff;text-underline-offset:2px}
 main{padding:18px 16px 48px}
@@ -257,7 +278,7 @@ def shop_page(o,p):
 
 def report_page():
     top_txt=', '.join(f'{r["o"]["st"]} {r["all_out"]}/{r["all"]}({r["all_pct"]}%)' for r in ST['top_all'])
-    title=f'AI 추천 세 곳 중 한 곳은 걸어서 10분 밖 — 8개 역 실측 리포트'
+    title=f'{OUT} 걸어서 10분 밖 — 8개 역 실측 리포트'
     desc=f'8개 역 걸어서 10분 안 보통 가게 {ST["tot_near"]:,}곳, 같은 10분(670m) 기준 AI 추천 {ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)이 10분 밖. 실제 골목길로 밀리는 곳 {ST["flips10"]}곳.'
     rows=''.join(
         f'<tr><td><a href="/{r["at"]}/">{e(r["o"]["st"])}</a></td>'
@@ -273,15 +294,15 @@ def report_page():
     )
     body=(
         f'<h2>핵심 발견 ({WEEK_KO})</h2>'
-        f'<p>1. <strong>같은 10분(도로 670m) 기준, AI 추천 세 곳 중 한 곳은 10분 밖:</strong> '
+        f'<p>1. <strong>같은 10분(도로 670m) 기준, {OUT} 10분 밖:</strong> '
         f'소상공인시장진흥공단 상가정보 기준 8개 역 걸어서 10분 안(직선 약 515m)에 보통 가게가 {ST["tot_near"]:,}곳 있습니다. '
         f'그런데 똑같은 10분(도로 670m) 기준으로 쟀을 때 AI 추천 가게 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖입니다'
         f'(카페 {ST["c10"]}/{ST["tot_c"]}곳 {ST["c_pct"]}% · 밥집 {ST["d10"]}/{ST["tot_d"]}곳 {ST["d_pct"]}%, 상위: {e(top_txt)}).</p>'
         f'<p>2. <strong>직선 10분 안인데 실제 골목길로 걸으면 10분 밖으로 밀리는 곳 {ST["flips10"]}곳:</strong> '
         f'실제 도로망 최단경로는 직선거리보다 중앙값 <strong>{ST["road_med"]}배</strong>(최대 {ST["road_max"]}배) 깁니다. '
         f'직선거리 670m 안인데 실제 길로 걸으면 670m(10분)을 넘는 AI 추천 가게가 {ST["tot"]}곳 중 {ST["flips10"]}곳입니다.</p>'
-        f'<p>3. <strong>AI 1곳만 단독 추천한 집이 2곳 이상 합의된 집보다 멀다:</strong> '
-        f'AI 2곳 이상이 함께 추천한 집({ST["ai2p_n"]}곳)은 역에서 중앙값 <strong>{ST["ai2p_med"]}m</strong>인 반면, '
+        f'<p>3. <strong>{agree()}:</strong> '
+        f'AI 2곳 이상이 함께 추천한 집({ST["ai2p_n"]}곳)은 역에서 중앙값 <strong>{ST["ai2p_med"]}m</strong>, '
         f'AI 1곳만 단독 추천한 집({ST["ai1_n"]}곳)은 중앙값 <strong>{ST["ai1_med"]}m</strong>입니다.</p>'
         f'<h2>8개 역별 동일 10분 기준 비교 표</h2>'
         f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th class="num">10분상가</th><th class="num">카페밖</th><th class="num">밥집밖</th></tr></thead><tbody>{rows}</tbody></table></div>'
@@ -291,7 +312,7 @@ def report_page():
     return sub_shell(
         title,desc,'/report/','/og/gangnam.png',
         '<a href="/">AI 말대로 가면 지각</a> / 8개 역 실측 리포트',
-        f'AI 추천 세 곳 중 한 곳은 걸어서 10분 밖',
+        f'{OUT} 걸어서 10분 밖',
         f'보통 가게 {ST["tot_near"]:,}곳은 10분 안 · AI 추천 {ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)은 10분 밖 · 골목길 밀림 {ST["flips10"]}곳',
         f'출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a> 질문 16개 · {WEEK_KO}',
         body
@@ -333,4 +354,5 @@ if __name__=='__main__':
     F=files()
     for f,t in F.items():
         path='site/'+f; os.makedirs(os.path.dirname(path),exist_ok=True); open(path,'w',encoding='utf-8').write(t)
+    t=readme(open('README.md',encoding='utf-8').read()); open('README.md','w',encoding='utf-8').write(t)
     print(D['week'],'전체 페이지',len(F)-2,'역',len(AREAS),'카페',ST['tot_c'],f'10분밖:{ST["c10"]}','밥집',ST['tot_d'],f'10분밖:{ST["d10"]}','전체10분밖',f'{ST["out_all"]}/{ST["tot"]}({ST["out_pct"]}%)','골목밀림',ST['flips10'],'보통가게',ST['tot_near'])

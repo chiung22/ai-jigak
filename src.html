@@ -40,7 +40,7 @@ main{padding:16px 16px 72px}
 #list li .ok .stamp.tight{color:#9a5400}
 .hit .stamp{animation:hit .26s cubic-bezier(.2,1.5,.4,1)}@keyframes hit{0%{transform:rotate(-20deg) scale(2.3);opacity:0}60%{opacity:1}}
 .fact{margin:28px 0 0;padding-top:20px;border-top:2px solid var(--ink)}
-.fact h2{font-size:23px;line-height:1.2;margin:0 0 8px;word-break:keep-all}
+.fact h2{font-size:23px;line-height:1.2;margin:0 0 8px;word-break:keep-all;text-wrap:balance}
 .fact p{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:#3a302e;word-break:keep-all}
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .fact table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 12px}
@@ -56,7 +56,7 @@ main{padding:16px 16px 72px}
 #go h2{margin:0 44px 8px 0;word-break:keep-all;font-size:23px;line-height:1.15}#go p{margin:0}#go ol{margin:0;padding:0;list-style:none}#go li{display:flex;gap:12px;padding:3px 0}#go time{font-weight:700;width:58px;flex:none}
 #x{position:absolute;right:0;top:-6px;width:44px;height:44px;font-size:24px;color:#fff}
 .note{font-size:13px;color:#5b504e;margin:18px 0 0;line-height:1.55;word-break:keep-all}.note a{color:inherit}
-@media(min-width:620px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:620px){.row{flex-wrap:wrap;overflow:visible;padding-right:2px}.row-wrap::after{display:none}#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:359px){#list li button{padding:8px 8px 7px}#list li small{font-size:11px}.stamp{font-size:13.5px;padding:1px 4px}.fact table{font-size:12px}.fact th,.fact td{padding:7px 3px}}
 @media(prefers-reduced-motion:reduce){.hit .stamp,.score .pop,.way{animation:none}}
 #go .said{margin:12px 0 0;padding:10px 0;border-top:1px solid #3f3533;border-bottom:1px solid #3f3533;font-size:14.5px;line-height:1.45;word-break:keep-all}#go .said b{display:block;font-size:12.5px;color:#d9cfcd;margin-bottom:3px}
