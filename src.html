@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <!--HEAD-->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light;--red:#d81e1e;--ink:#1b1413;--ok:#0b5bd3}
 *{box-sizing:border-box;min-width:0}
@@ -25,12 +25,23 @@ button:focus-visible,#dial:focus-visible{outline:3px solid #fff;outline-offset:2
 #where{margin:6px 0 0;font-size:14px;line-height:1.4;word-break:keep-all}#where:empty{display:none}#where button{margin-left:8px;padding:2px 8px;border-radius:2px;background:#fff;color:var(--ink);font-weight:700;font-size:13px}
 main{padding:16px 16px 72px}
 .eat{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-weight:700}.eat span{flex:none;margin-right:auto}.eat button{min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:2px;font-weight:700}.eat button[aria-pressed=true]{background:var(--ink);color:#fff}
-.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1;min-height:44px;border:2px solid var(--ink);border-radius:2px;font-weight:700}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1 0 auto;padding:0 4px;white-space:nowrap;min-height:44px;border:2px solid var(--ink);border-radius:2px;font-weight:700}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
 #list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);border-left:1px solid #d4ccc9}
 #list li button{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-height:94px;padding:10px 10px 9px;text-align:left;border-right:1px solid #d4ccc9;border-bottom:1px solid #d4ccc9;border-radius:0;overflow:hidden;background:#fff;gap:8px}
 #list li b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.25;word-break:keep-all}
-#list li{position:relative}#list .drop{position:absolute;right:0;top:0;width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border:0;background:none;font-size:22px;color:#5b504e}#list li:has(.drop) b{padding-right:32px}
-#pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;font-size:14.5px;line-height:1.4;word-break:keep-all}#pick[hidden]{display:none}#pick p{flex:1 1 84px;margin:0}#pick button{min-height:44px;padding:0 13px;border:2px solid var(--ink);border-radius:2px;font-weight:700}#pick .pri{background:var(--red);border-color:var(--red);color:#fff}
+/* 생존 탭은 메뉴 종이를 붙인 벽이다. 테이프를 떼면 종이가 떨어지고 점선 자리만 남는다 */
+#list.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 13px;margin:0 -16px;padding:28px 18px 26px;border:0;color:#fff;background:repeating-linear-gradient(90deg,#c9372c 0 76px,#b52d23 76px 79px)}
+#list.wall li{position:relative;container-type:size;aspect-ratio:1/1.3;border:2px dashed #ffffff73}
+#list.wall .paper{position:absolute;inset:-2px;width:auto;min-height:0;padding:21px 4px 7px;border:0;overflow:visible;align-items:center;justify-content:space-between;gap:4px;background:#fffdf6;color:#26110d;box-shadow:5px 6px 0 #8f1f17;transform:rotate(var(--r))}
+#list.wall .paper b,#list.wall .paper strong{display:block;flex:1;min-height:0;max-width:100%;overflow:hidden;writing-mode:vertical-rl;text-orientation:upright;text-align:center;font:400 min((100cqh - 54px)/var(--m),84cqw/var(--c)/1.1,32px)/1.1 "Do Hyeon","Apple SD Gothic Neo",sans-serif;white-space:nowrap}#list.wall li:has(.fall){z-index:3}
+#list.wall .stamp{font-family:"Do Hyeon",sans-serif;font-size:15px;color:#0b4db5}#list.wall .stamp.tight{color:#8a4a00}#list.wall .late .stamp{color:var(--red);padding:1px 4px}
+#list.wall .drop,#list.wall .tape{position:absolute;left:50%;top:-20px;width:76px;height:44px;min-height:0;margin-left:-38px;padding:0;border:0;overflow:visible;background:none;display:grid;place-items:center;place-content:center}
+#list.wall .drop i,#list.wall .tape i{padding:3px 13px 2px;background:#ffd23e;color:#26110d;font:400 15px/1.25 "Do Hyeon",sans-serif;transform:rotate(-3deg)}#list.wall .tape i{width:42px;height:17px}#list.wall .tape{pointer-events:none}
+#list.wall .back{position:absolute;inset:0;width:100%;min-height:0;padding:4px;border:0;background:none;color:#fff;display:grid;place-items:center;place-content:center;text-align:center;font:400 15px/1.2 "Do Hyeon",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+#list.wall button:focus-visible{outline:4px solid #ffd23e;outline-offset:3px}
+#list.wall .paper.fall{display:flex;flex-direction:column;z-index:3;pointer-events:none;animation:fall .55s cubic-bezier(.5,0,.9,.6) forwards}@keyframes fall{0%{transform:rotate(var(--r))}22%{transform:translateY(-6px) rotate(calc(var(--r) + 7deg))}100%{transform:translateY(75vh) rotate(38deg);opacity:0}}
+#pick{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#26110d;color:#fff;font-size:14.5px;line-height:1.4;word-break:keep-all}#pick[hidden]{display:none}#pick p{flex:1 1 60px;margin:0}#pick button{min-height:44px;padding:0 9px;border-radius:2px;color:#fff;font:400 17px/1 "Do Hyeon",sans-serif;text-decoration:underline;text-underline-offset:4px}#pick .pri{background:#ffd23e;color:#26110d;text-decoration:none}
+@media(min-width:620px){#list.wall{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .meta{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;width:100%}
 #list li small{font-size:12px;line-height:1.2;color:#5b504e;white-space:nowrap}
 #list li .late{color:#6d6260;background:#faf8f7}
@@ -59,7 +70,7 @@ main{padding:16px 16px 72px}
 .note{font-size:13px;color:#5b504e;margin:18px 0 0;line-height:1.55;word-break:keep-all}.note a{color:inherit}
 @media(min-width:620px){.row{flex-wrap:wrap;overflow:visible;padding-right:2px}.row-wrap::after{display:none}#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:359px){#list li button{padding:8px 8px 7px}#list li small{font-size:11px}.stamp{font-size:13.5px;padding:1px 4px}.fact table{font-size:12px}.fact th,.fact td{padding:7px 3px}}
-@media(prefers-reduced-motion:reduce){.hit .stamp,.score .pop,.way{animation:none}}
+@media(prefers-reduced-motion:reduce){.hit .stamp,.score .pop,.way{animation:none}#list.wall .fall{display:none}}
 #go .said{margin:12px 0 0;padding:10px 0;border-top:1px solid #3f3533;border-bottom:1px solid #3f3533;font-size:14.5px;line-height:1.45;word-break:keep-all}#go .said b{display:block;font-size:12.5px;color:#d9cfcd;margin-bottom:3px}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.act>*{flex:1 1 92px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border-radius:2px;background:#3a302e;color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;text-align:center;white-space:nowrap}.act .pri{background:#fff;color:var(--ink)}.act .alm{background:var(--red);color:#fff}#go a:focus-visible,#go button:focus-visible{outline:3px solid #ff8a80;outline-offset:2px}
 </style></head><body>
@@ -76,8 +87,8 @@ main{padding:16px 16px 72px}
 <main><div class="in">
 <div class="eat" id="eat" role="group" aria-label="밥 먹는 시간"></div>
 <div class="tabs" id="tabs" role="group" aria-label="보기"></div>
-<div id="pick" role="status" hidden></div>
 <ul id="list"><!--LIST--></ul>
+<div id="pick" role="status" hidden></div>
 <!--FACT-->
 <p class="note" id="note"></p>
 </div></main>
@@ -87,7 +98,7 @@ main{padding:16px 16px 72px}
 const D=[/*DATA*/],WEEK="/*WEEK*/",ST_MAP={gangnam:'강남역',seongsu:'성수역',jongno3ga:'종로3가역',euljiro3ga:'을지로3가역',sinchon:'신촌역',konkuk:'건대입구역',seomyeon:'서면역',haeundae:'해운대역'};
 const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const STAY=[15,30],WALK=67,MAX=90,VIEW=1300,R=136,ROAD=/*ROAD*/,FAR=4000;
-let me=null,spots=null,s=0,T=35,hashAt=0,tab=0,sel=null,shown=-1,prev=null,ac=null,lastHit=0,last=0,leaving=false,only=null,off=new Set;
+let me=null,spots=null,s=0,T=35,hashAt=0,tab=0,sel=null,shown=-1,prev=null,ac=null,lastHit=0,last=0,leaving=false,only=null,off=new Set,torn=null;
 const saved=(k)=>{try{return localStorage.getItem(k)}catch{return null}};
 // 상대에게 보낸 가게는 주소 끝에 ~와 네 글자 이름표로 붙는다. 순서가 아니라 이름으로 만들어 주가 바뀌어도 다른 가게가 되지 않는다
 const key=p=>{let h=0;for(const c of p[8])h=Math.imul(h,31)+c.codePointAt(0)|0;return(h>>>0).toString(36).slice(-4)};
@@ -118,6 +129,13 @@ function thud(n){ // 도장 소리
  if(!ac||performance.now()-lastHit<70)return;lastHit=performance.now();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
  o.frequency.setValueAtTime(170,t);o.frequency.exponentialRampToValueAtTime(48,t+.1);g.gain.setValueAtTime(Math.min(.55,.25+n*.05),t);g.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15);navigator.vibrate?.(12);
 }
+// 세로로 쓸 때 글자가 가장 커지는 줄 나눔을 고르되 낱말은 되도록 안 끊는다. [한 줄 글자 수, 줄들]
+const fit=t=>{let best=[0];for(let m=3;m<10;m++){const L=[];let cut=1;for(let w of t.split(' ')){if(L.length&&L.at(-1).length+1+w.length<=m){L[L.length-1]+=' '+w;continue}for(;w.length>m;w=w.slice(m)){L.push(w.slice(0,m));cut*=.6}L.push(w)}const k=Math.max(...L.map(x=>x.length)),z=Math.min(88/k,84/L.length,32)*cut;if(z>best[0])best=[z,k,L]}return best.slice(1)};
+const slip=(x,i,l,tight)=>{const[m,L]=fit(x[0]),p=`<b>${L.map(esc).join(' <br>')}</b><span class="stamp${tight?' tight':''}">${badge(l)}</span>`,c=`paper ${l>0?'late':'ok'}`,r=`style="--r:${[-2,1.5,-1,2,-1.5,1][i%6]}deg;--m:${m};--c:${L.length}"`;
+ if(only?.length)return`<li><button data-i="${i}" class="${c}" ${r}>${p}</button><span class="tape" aria-hidden="true"><i></i></span></li>`;
+ if(off.has(x[8]))return`<li><button class="back" data-d="${i}" aria-label="${esc(x[0])} 도로 붙이기">${esc(x[0])}</button>${torn==x[8]?`<span class="${c} fall" aria-hidden="true" ${r}>${p.replace(/b>/g,'strong>')}</span>`:''}</li>`;
+ return`<li><button data-i="${i}" class="${c}" ${r}>${p}</button><button class="drop" data-d="${i}" aria-label="${esc(x[0])} 떼기"><i>떼기</i></button></li>`};
+const rip=()=>{if(!ac)return;const n=ac.sampleRate*.2|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2*(.5+.5*Math.sin(i/90));const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=1400;g.gain.value=.3;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start();navigator.vibrate?.(18)};
 const badge=l=>l>0?`${l}분 지각`:(l===0?'딱 맞음':(l>=-3?`${-l}분 아슬`:`${-l}분 여유`));
 function draw(){
  const p=D[s].p,L=p.map(x=>late(x)),n=L.filter(x=>x>0).length,ok=p.length-n;dial();
@@ -126,10 +144,11 @@ function draw(){
  $('tabs').innerHTML=['전부','카페','밥집',`생존 ${ok}`].map((x,i)=>`<button data-i="${i}" aria-pressed="${i==tab}">${x}</button>`).join('');
  $('eat').innerHTML='<span>밥은</span>'+[[15,'마시듯 15분'],[30,'사람답게 30분']].map(([m,x])=>`<button data-m="${m}" aria-pressed="${m==STAY[1]}">${x}</button>`).join('');
  let hits=0;
- $('list').innerHTML=p.map((x,i)=>{if((tab==1&&x[1])||(tab==2&&!x[1])||(tab==3&&(only?.length?!only.includes(x):L[i]>0||off.has(x[8]))))return'';const l=L[i],h=prev&&prev[i]<=0&&l>0,tight=l<=0&&l>=-3;
-  return`<li><button data-i="${i}" class="${l>0?'late':'ok'}${h?' hit':''}"><b>${esc(x[0])}</b><span class="meta"><small>AI ${x[4]}곳</small><span class="stamp${tight?' tight':''}">${badge(l)}</span></span></button>${tab==3&&!only?.length?`<button class="drop" data-d="${i}" aria-label="${esc(x[0])} 빼기">×</button>`:''}</li>`}).join('')||`<li style="grid-column:1/-1;padding:18px 8px;font-weight:700">${tab==3&&ok?'다 뺐어요.':'다녀올 수 있는 곳이 없어요. 그냥 기다려요.'}</li>`;
+ $('list').innerHTML=p.map((x,i)=>{if((tab==1&&x[1])||(tab==2&&!x[1])||(tab==3&&(only?.length?!only.includes(x):L[i]>0)))return'';const l=L[i],h=prev&&prev[i]<=0&&l>0,tight=l<=0&&l>=-3;
+  if(tab==3)return slip(x,i,l,tight);
+  return`<li><button data-i="${i}" class="${l>0?'late':'ok'}${h?' hit':''}"><b>${esc(x[0])}</b><span class="meta"><small>AI ${x[4]}곳</small><span class="stamp${tight?' tight':''}">${badge(l)}</span></span></button></li>`}).join('')||`<li style="grid-column:1/-1;padding:18px 8px;font-weight:700">다녀올 수 있는 곳이 없어요. 그냥 기다려요.</li>`;$('list').className=tab==3&&(ok||only?.length)?'wall':'';torn=null;
  const left=p.filter((x,i)=>L[i]<=0&&!off.has(x[8])),gone=ok-left.length;$('pick').hidden=tab!=3||!ok&&!only;
- $('pick').innerHTML=only?.length?`<p><b>${only.length}곳만 남겨 보냈어요.</b> 하나 골라 답해 주세요.</p><button data-a="all">전체 보기</button>`:`<p>${only?'받은 가게가 이번 주 목록에 없어요. ':''}${gone?`${gone}곳 뺐어요.`:'싫은 곳은 ×로 빼세요.'}</p>${gone?'<button data-a="undo">되돌리기</button>':''}${left.length?`<button data-a="send" class="pri">남은 ${left.length}곳 보내기</button>`:''}`;
+ $('pick').innerHTML=only?.length?`<p><b>${only.length}곳만 남겨 보냈어요.</b> 하나 골라 답해 주세요.</p><button data-a="all">전체 보기</button>`:`<p>${only?'받은 가게가 이번 주 목록에 없어요. ':''}${!left.length?'다 뗐어요.':gone?`${gone}곳 뗐어요.`:'싫은 곳은 떼세요.'}</p>${gone?'<button data-a="undo">다시 붙이기</button>':''}${left.length?`<button data-a="send" class="pri">남은 ${left.length}곳 보내기</button>`:''}`;
  if(prev)hits=L.filter((l,i)=>l>0&&prev[i]<=0).length;if(hits){thud(hits);const g=$('big');g.classList.remove('pop');void g.offsetWidth;g.classList.add('pop')}prev=L;
  $('note').innerHTML=`카페 15분, 밥집 ${STAY[1]}분 머무는 기준이며 실제 도로를 따라 1분에 67m로 잽니다(신호 대기 제외, 여유 3분 이내면 '아슬'로 표시). ${me?'내 위치에서 가게까지는 직선거리에 ${ROAD}을 곱한 어림이에요. ':''}영업시간은 확인하지 않아요. 파란 원은 어림이에요. 가게 위치: 소상공인시장진흥공단 상가정보, Overture Maps. 길: OpenStreetMap, Overture Maps. 추천 가게는 ${WEEK.replace(/(\d+)-0?(\d+)-0?(\d+)/,"$1년 $2월 $3일")} 주에 AI 6곳이 답한 <a href="https://www.genrank.com/ko-kr/q/places-cafes--${D[s].slug}">${D[s].q} 카페</a>, <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">${D[s].q} 맛집</a>이고, 위치를 찾은 곳만 셌어요(세 곳 중 두 곳쯤). 매주 일요일 새 답으로 바뀝니다. 출처: <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">GenRank.com</a>`;
 }
@@ -158,7 +177,7 @@ function openShop(p,push){const g=Math.ceil(go(p)),w=Math.ceil(walk(p)),l=late(p
  if(push){save();const open=history.state?.go;history[open?'replaceState':'pushState']({go:p[9],tab},'',hash())}
  $('go').hidden=false;sel=p;dial();scrollTo({top:$('dial').getBoundingClientRect().top+scrollY-8-(window.jigakAlarm?.height()||0),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 const setOff=()=>{try{sessionStorage.setItem('off'+D[s].at,JSON.stringify([...off]))}catch{}close();draw()};
-$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){const n=[...$('list').querySelectorAll('.drop')].indexOf(b);off.add(D[s].p[b.dataset.d][8]);setOff();if(!e.detail){const r=$('list').querySelectorAll('.drop');(r[Math.min(n,r.length-1)]||$('pick').querySelector('button')).focus()}return}last=b.dataset.i;openShop(D[s].p[last],true);if(!e.detail)$('x').focus({preventScroll:true})});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){const n=[...$('list').querySelectorAll('.drop')].indexOf(b);const k=D[s].p[b.dataset.d][8];if(off.delete(k)){setOff();if(!e.detail)$('list').querySelector(`.drop[data-d="${b.dataset.d}"]`)?.focus();return}wake();rip();off.add(torn=k);setOff();if(!e.detail){const r=$('list').querySelectorAll('.drop');(r[Math.min(n,r.length-1)]||$('pick').querySelector('button')).focus()}return}last=b.dataset.i;openShop(D[s].p[last],true);if(!e.detail)$('x').focus({preventScroll:true})});
 $('pick').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
  if(a=='undo'){off.clear();setOff()}
  if(a=='all'){only=null;close();draw();keep()}
