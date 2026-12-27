@@ -17,8 +17,8 @@ button:focus-visible,#dial:focus-visible{outline:3px solid #fff;outline-offset:2
 .row::-webkit-scrollbar{display:none}
 .row a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:2px;background:#b01313;font-weight:700;color:#fff;text-decoration:none}.row a[aria-current]{background:#fff;color:var(--ink)}.row a:focus-visible{outline:3px solid #fff}
 #resume{margin:8px 0 0;font-size:13.5px;line-height:1.4}#resume[hidden]{display:none}#resume a{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;background:#1b1413;color:#fff;font-weight:700;text-decoration:none;border-radius:2px}
-#dial{display:block;width:min(100%,424px,54vh);margin:8px auto 4px;touch-action:none;cursor:grab;border-radius:50%;user-select:none;-webkit-user-select:none}
-.score{text-align:center;margin:6px 0 0;font-size:16px;word-break:keep-all}.score .pop{animation:pop .2s ease-out}@keyframes pop{0%{transform:scale(1.22) rotate(-2deg)}}.score .big{display:block;font-size:clamp(28px,8.4vw,42px);line-height:1.1}
+#dial{display:block;width:min(100%,432px,55vh);margin:8px auto 4px;touch-action:none;cursor:grab;border-radius:50%;user-select:none;-webkit-user-select:none}
+.score{text-align:center;margin:6px 0 0;font-size:15px;line-height:1.4;word-break:keep-all;text-wrap:balance}.score .pop{animation:pop .2s ease-out}@keyframes pop{0%{transform:scale(1.22) rotate(-2deg)}}.score .big{display:block;font-size:clamp(28px,8.4vw,42px);line-height:1.1}
 .src{margin:5px 0 0;text-align:center;font-size:13px;line-height:1.4;color:#ffecea}.src a{color:#fff;text-underline-offset:2px}
 #me{position:relative;display:flex;align-items:center;gap:6px;margin-top:8px}#me label{flex:none;font-weight:700;font-size:15px}#q{flex:1;height:44px;padding:0 11px;border:0;border-radius:2px;background:#fff;color:var(--ink);font:inherit}#q::placeholder{color:#6d6260;opacity:1}#q:focus-visible{outline:3px solid var(--ink)}#me>button{flex:none;height:44px;padding:0 11px;border-radius:2px;background:var(--ink);font-weight:700;font-size:15px}
 #hits{position:absolute;z-index:4;left:0;right:0;top:48px;display:block;background:#fff;color:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--ink);overflow:hidden;margin:0;padding:0;list-style:none}#hits[hidden]{display:none}#hits button{display:flex;align-items:center;gap:8px;width:100%;height:auto;min-height:44px;padding:6px 12px;border:0;border-radius:0;border-bottom:1px solid #ded6d4;text-align:left}#hits button span{margin-left:auto;flex:none;font-size:13px;color:#5b504e}#hits button:focus-visible{outline-offset:-3px}
@@ -68,7 +68,7 @@ main{padding:16px 16px 72px}
 <div class="row-wrap"><nav class="row" id="st" aria-label="약속 장소"><!--ST--></nav></div>
 <p id="resume" hidden></p>
 <form id="me"><label for="q">내 위치</label><input id="q" type="text" placeholder="<!--PH-->" autocomplete="off" enterkeyhint="search" maxlength="40"><button type="button" id="gps">지금 위치</button><ul id="hits" hidden></ul></form><p id="where" role="status"></p>
-<svg id="dial" viewBox="-212 -212 424 424" role="slider" tabindex="0" aria-label="약속까지 남은 시간" aria-valuemin="10" aria-valuemax="90"><g id="under"></g><g id="road" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="scale(.10154)"></g><g id="over"></g></svg>
+<svg id="dial" viewBox="-204 -204 408 408" role="slider" tabindex="0" aria-label="약속까지 남은 시간" aria-valuemin="10" aria-valuemax="90"><g id="under"></g><g id="road" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="scale(.10462)"></g><g id="over"></g></svg>
 <p class="score" aria-live="polite"><span class="big" id="big"><!--BIG--></span><span id="sub"><!--SUB--></span></p>
 <p class="src"><!--SRC--></p>
 </div></div>
@@ -84,7 +84,7 @@ main{padding:16px 16px 72px}
 <script>{
 const D=[/*DATA*/],WEEK="/*WEEK*/",ST_MAP={gangnam:'강남역',seongsu:'성수역',jongno3ga:'종로3가역',euljiro3ga:'을지로3가역',sinchon:'신촌역',konkuk:'건대입구역',seomyeon:'서면역',haeundae:'해운대역'};
 const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const STAY=[15,30],WALK=67,MAX=90,VIEW=1300,R=132,ROAD=1.33,FAR=4000;
+const STAY=[15,30],WALK=67,MAX=90,VIEW=1300,R=136,ROAD=1.33,FAR=4000;
 let me=null,spots=null,s=0,T=35,hashAt=0,tab=0,sel=null,shown=-1,prev=null,ac=null,lastHit=0,alarmTimer=null,alarmEnd=0,alarmName='';
 const saved=(k)=>{try{return localStorage.getItem(k)}catch{return null}};
 const fromUrl=()=>{const[a,b]=location.hash.slice(1).split('-');T=Math.max(10,Math.min(MAX,parseInt(a)||35));STAY[1]=b=='15'?15:b=='30'?30:(saved('jigak_eat')=='15'?15:30)},hash=()=>'#'+T+(STAY[1]==15?'-15':'');
@@ -99,13 +99,13 @@ const pt=(m,r)=>{const a=m/MAX*2*Math.PI;return[Math.sin(a)*r,-Math.cos(a)*r]};
 const xy=p=>{let x=p[2]/VIEW*R,y=-p[3]/VIEW*R,h=Math.hypot(x,y),m=R-5;return h>m?[x/h*m,y/h*m]:[x,y]};
 const way=()=>{const p=sel;if(!p||!p[6])return'';let q='';for(let i=0;i<p[6].length;i+=2)q=`${(p[6][i]/VIEW*R).toFixed(1)} ${(-p[6][i+1]/VIEW*R).toFixed(1)} `+q;const c=late(p)>0?'#d81e1e':'#0b5bd3',[x,y]=xy(p);const f=me&&xy([0,0,...me]);return(f?`<path d="M${f}L${x} ${y}" stroke="#fff" stroke-width="9"/><path d="M${f}L${x} ${y}" stroke="${c}" stroke-width="4" stroke-dasharray="7 5"/>`:"")+`<path d="M${q}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path class="way" pathLength="1" d="M${q}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="8" fill="${c}" stroke="#fff" stroke-width="3"/>`};
 function dial(){
- // 눈금 숫자(r=156)와 외측 손잡이(r=188, 반지름 20 → 안쪽 168)를 4px 이상 분리해 어떤 시간에서도 숫자를 가리지 않는다.
- const [hx,hy]=pt(T,188),[ex,ey]=pt(T,170),big=T>MAX/2?1:0;let t='';
- for(let m=0;m<MAX;m+=5){const l=m%15==0,[a,b]=pt(m,170),[c,d]=pt(m,l?163:166);t+=`<path d="M${a} ${b}L${c} ${d}" stroke="#1b1413" stroke-width="${l?3:1.8}"/>`;if(l){const[e,f]=pt(m,150);t+=`<text x="${e}" y="${f+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1413">${m||90}</text>`}}
+ // 눈금 숫자(r=154)와 외측 손잡이(r=184, 반지름 18 → 안쪽 166)를 분리해 어떤 시간에서도 숫자를 가리지 않는다.
+ const [hx,hy]=pt(T,184),[ex,ey]=pt(T,170),big=T>MAX/2?1:0;let t='';
+ for(let m=0;m<MAX;m+=5){const l=m%15==0,[a,b]=pt(m,170),[c,d]=pt(m,l?163:166);t+=`<path d="M${a} ${b}L${c} ${d}" stroke="#1b1413" stroke-width="${l?3:1.8}"/>`;if(l){const[e,f]=pt(m,152);t+=`<text x="${e}" y="${f+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1413">${m||90}</text>`}}
  const P=D[s].p.map((p,i)=>{const[x,y]=xy(p),l=late(p)>0;return l?`<path d="M${x-3.8} ${y-3.8}l7.6 7.6m0-7.6l-7.6 7.6" stroke="#d81e1e" stroke-width="2.5" stroke-linecap="round"/>`:`<circle cx="${x}" cy="${y}" r="6" fill="#0b5bd3" stroke="#fff" stroke-width="1.5"/>`}).join('');
- $('under').innerHTML=`<circle r="210" fill="#ffffff1f"/><circle r="171" fill="#fff"/><path d="M0 0L0-170A170 170 0 ${big} 1 ${ex} ${ey}Z" fill="#ffd3cd"/>${t}<circle r="${R+3}" fill="#1b1413"/><circle r="${R}" fill="#f4efee"/><clipPath id="cut"><circle r="${R}"/></clipPath>${area(0,'fill="#fff"')}`;
+ $('under').innerHTML=`<circle r="171" fill="#fff"/><path d="M0 0L0-170A170 170 0 ${big} 1 ${ex} ${ey}Z" fill="#ffd3cd"/>${t}<circle r="${R+3}" fill="#1b1413"/><circle r="${R}" fill="#f4efee"/><clipPath id="cut"><circle r="${R}"/></clipPath>${area(0,'fill="#fff"')}`;
  if(shown!=s){shown=s;$('road').innerHTML=`<path d="${D[s].r}" stroke="#d3c9c6" stroke-width="9"/><path d="${D[s].m}" stroke="#b9aca8" stroke-width="22"/>`}
- $('over').innerHTML=`${area(0,'fill="none" stroke="#0b5bd3" stroke-width="3"')}${reach(1)>14?area(1,'fill="none" stroke="#0b5bd3" stroke-width="2" stroke-dasharray="5 5"'):''}<g opacity="${sel?.25:1}">${P}</g>${way()}<g><rect x="-27" y="-9" width="54" height="18" rx="2" fill="#1b1413"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${D[s].st}</text></g>${me?(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#1b1413" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">나</text>`)(xy([0,0,...me])):""}<circle cx="${hx}" cy="${hy}" r="20" fill="#1b1413" stroke="#fff" stroke-width="3.5"/><text x="${hx}" y="${hy+6}" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${T}</text>`;
+ $('over').innerHTML=`${area(0,'fill="none" stroke="#0b5bd3" stroke-width="3"')}${reach(1)>14?area(1,'fill="none" stroke="#0b5bd3" stroke-width="2" stroke-dasharray="5 5"'):''}<g opacity="${sel?.25:1}">${P}</g>${way()}<g><rect x="-27" y="-9" width="54" height="18" rx="2" fill="#1b1413"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${D[s].st}</text></g>${me?(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#1b1413" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">나</text>`)(xy([0,0,...me])):""}<circle cx="${hx}" cy="${hy}" r="18" fill="#1b1413" stroke="#fff" stroke-width="3.5"/><text x="${hx}" y="${hy+6}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${T}</text>`;
  $('dial').setAttribute('aria-valuenow',T);$('dial').setAttribute('aria-valuetext',T+'분 남음');
 }
 function thud(n){ // 도장 소리
@@ -119,7 +119,7 @@ const badge=l=>l>0?`${l}분 지각`:(l===0?'딱 맞음':(l>=-3?`${-l}분 아슬`
 function draw(){
  const p=D[s].p,L=p.map(x=>late(x)),n=L.filter(x=>x>0).length,ok=p.length-n;dial();
  $('big').textContent=ok?`${p.length}곳 중 ${n}곳 지각`:`${p.length}곳 전부 지각`;
- $('sub').textContent=`약속 ${T}분 전, AI 추천 ${D[s].q} 가게에 ${me?'들렀다 역에 가면':'갔다 오면'}`;
+ $('sub').textContent=`약속 ${T}분 전 · ${D[s].q} ${me?'경유':'왕복'} (카페 15분, 밥집 ${STAY[1]}분)`;
  $('tabs').innerHTML=['전부','카페','밥집',`생존 ${ok}`].map((x,i)=>`<button data-i="${i}" aria-pressed="${i==tab}">${x}</button>`).join('');
  $('eat').innerHTML='<span>밥은</span>'+[[15,'마시듯 15분'],[30,'사람답게 30분']].map(([m,x])=>`<button data-m="${m}" aria-pressed="${m==STAY[1]}">${x}</button>`).join('');
  let hits=0;

@@ -35,25 +35,26 @@ assign_shop_slugs()
 
 def stats():
     rows=[]
-    tot_c=tot_d=lc35=ld45=tot_near=road_flips=0
-    ai1_d=[]; ai4_d=[]
+    tot_c=tot_d=c10=d10=tot_near=flips10=0
+    ai1_d=[]; ai2p_d=[]
     for o in AREAS:
         cs=[p for p in o['p'] if p[1]==0]; ds=[p for p in o['p'] if p[1]==1]
-        c_late=sum(late(p,35,30)>0 for p in cs)
-        d45_late=sum(late(p,45,30)>0 for p in ds)
+        # 보통 가게(직선 515m ≈ 도로 670m = 걸어서 10분)와 동일한 670m(10분) 기준으로 카페·밥집을 비교한다.
+        c_out=sum(p[5]>670 for p in cs)
+        d_out=sum(p[5]>670 for p in ds)
         near=o.get('near',0)
         flips=0
         for p in o['p']:
-            stay=30 if p[1] else 15; lim=45 if p[1] else 35
-            if 2*math.hypot(p[2],p[3])/67+stay<=lim and 2*p[5]/67+stay>lim: flips+=1
+            if math.hypot(p[2],p[3])<=670 and p[5]>670: flips+=1
             if p[4]==1: ai1_d.append(p[5])
-            elif p[4]>=4: ai4_d.append(p[5])
-        tot_c+=len(cs); tot_d+=len(ds); lc35+=c_late; ld45+=d45_late; tot_near+=near; road_flips+=flips
-        rows.append({'o':o,'at':AT[o['slug']],'near':near,'c':len(cs),'c_late':c_late,'c_pct':round(c_late/len(cs)*100) if cs else 0,'d':len(ds),'d45_late':d45_late,'d45_pct':round(d45_late/len(ds)*100) if ds else 0,'flips':flips})
+            else: ai2p_d.append(p[5])
+        tot_c+=len(cs); tot_d+=len(ds); c10+=c_out; d10+=d_out; tot_near+=near; flips10+=flips
+        all_n=len(cs)+len(ds); all_out=c_out+d_out
+        rows.append({'o':o,'at':AT[o['slug']],'near':near,'all':all_n,'all_out':all_out,'all_pct':round(all_out/all_n*100) if all_n else 0,'c':len(cs),'c_out':c_out,'c_pct':round(c_out/len(cs)*100) if cs else 0,'d':len(ds),'d_out':d_out,'d_pct':round(d_out/len(ds)*100) if ds else 0,'flips':flips})
     med=lambda a:int(sorted(a)[len(a)//2]) if a else 0
-    top_c=sorted(rows,key=lambda r:(-r['c_pct'],-r['c_late']))[:3]
-    top_d=sorted(rows,key=lambda r:(-r['d45_pct'],-r['d45_late']))[:3]
-    return {'rows':rows,'tot_c':tot_c,'tot_d':tot_d,'tot':tot_c+tot_d,'lc35':lc35,'c_pct':round(lc35/tot_c*100) if tot_c else 0,'ld45':ld45,'d45_pct':round(ld45/tot_d*100) if tot_d else 0,'tot_near':tot_near,'road_flips':road_flips,'road_med':D.get('road_med',1.33),'road_max':D.get('road_max',3.9),'ai1_med':med(ai1_d),'ai4_med':med(ai4_d),'top_c':top_c,'top_d':top_d}
+    top_all=sorted(rows,key=lambda r:(-r['all_pct'],-r['all_out']))[:3]
+    tot=tot_c+tot_d; out_all=c10+d10
+    return {'rows':rows,'tot_c':tot_c,'tot_d':tot_d,'tot':tot,'out_all':out_all,'out_pct':round(out_all/tot*100) if tot else 0,'c10':c10,'c_pct':round(c10/tot_c*100) if tot_c else 0,'d10':d10,'d_pct':round(d10/tot_d*100) if tot_d else 0,'tot_near':tot_near,'flips10':flips10,'road_med':D.get('road_med',1.33),'road_max':D.get('road_max',3.9),'ai1_n':len(ai1_d),'ai1_med':med(ai1_d),'ai2p_n':len(ai2p_d),'ai2p_med':med(ai2p_d),'top_all':top_all}
 
 ST=stats()
 
@@ -66,18 +67,18 @@ def fact_block(cur_slug=None):
     rows_html=''.join(
         f'<tr><td><a href="/{r["at"]}/"{(" aria-current=\"page\"" if r["o"]["slug"]==cur_slug else "")}>{e(r["o"]["st"])}</a></td>'
         f'<td>{r["near"]:,}곳</td>'
-        f'<td class="{"bad" if r["c_pct"]>=50 else ""}">{r["c_late"]}/{r["c"]} ({r["c_pct"]}%)</td>'
-        f'<td class="{"bad" if r["d45_pct"]>=50 else ""}">{r["d45_late"]}/{r["d"]} ({r["d45_pct"]}%)</td></tr>'
+        f'<td class="{"bad" if r["c_pct"]>=45 else ""}">{r["c_out"]}/{r["c"]} ({r["c_pct"]}%)</td>'
+        f'<td class="{"bad" if r["d_pct"]>=45 else ""}">{r["d_out"]}/{r["d"]} ({r["d_pct"]}%)</td></tr>'
         for r in ST['rows']
     )
     return (
         f'<section class="fact" id="fact" aria-labelledby="fact-h">'
-        f'<h2 id="fact-h">주변 10분 안 보통 가게 {ST["tot_near"]:,}곳, 그런데 AI 추천은 절반이 지각</h2>'
-        f'<p>8개 역 걸어서 10분 안(직선 515m)에 상가정보 기준 보통 가게가 <strong>{ST["tot_near"]:,}곳</strong> 있는데도, '
-        f'AI 추천 카페는 35분 전 <strong>{ST["tot_c"]}곳 중 {ST["lc35"]}곳({ST["c_pct"]}%)</strong>이, '
-        f'밥집은 45분 전 <strong>{ST["tot_d"]}곳 중 {ST["ld45"]}곳({ST["d45_pct"]}%)</strong>이 지각입니다. '
-        f'직선거리론 다녀올 수 있는데 실제 골목길(중앙 {ST["road_med"]}배) 따라 걸으면 지각으로 뒤집히는 곳만 <strong>{ST["road_flips"]}곳</strong>입니다. ({WEEK_KO})</p>'
-        f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th>10분상가</th><th>카페(35)</th><th>밥집(45)</th></tr></thead><tbody>{rows_html}</tbody></table></div>'
+        f'<h2 id="fact-h">AI 추천 세 곳 중 한 곳은 걸어서 10분 밖</h2>'
+        f'<p>8개 역 걸어서 10분 안(도로 670m · 직선 약 515m)에 상가정보 기준 보통 가게가 <strong>{ST["tot_near"]:,}곳</strong> 있는데도, '
+        f'같은 10분 기준으로 쟀을 때 AI 추천 가게 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖입니다'
+        f'(카페 {ST["c10"]}/{ST["tot_c"]}곳 {ST["c_pct"]}% · 밥집 {ST["d10"]}/{ST["tot_d"]}곳 {ST["d_pct"]}%). '
+        f'직선거리론 10분 안인데 실제 골목길(중앙 {ST["road_med"]}배) 따라 걸으면 10분 밖으로 밀리는 곳만 <strong>{ST["flips10"]}곳</strong>입니다. ({WEEK_KO})</p>'
+        f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th>10분상가</th><th>카페밖</th><th>밥집밖</th></tr></thead><tbody>{rows_html}</tbody></table></div>'
         f'<nav class="links" aria-label="모아보기">'
         f'<a href="/report/">8개 역 전체 실측 리포트</a>'
         f'<a href="/cafe/">AI 추천 카페 {ST["tot_c"]}곳</a>'
@@ -145,7 +146,7 @@ def page(o,home=False):
     )
     F={
         '<!--HEAD-->':head,'<!--ST-->':st,'<!--BIG-->':big,
-        '<!--SUB-->':f"약속 35분 전, AI 추천 {o['q']} 가게에 갔다 오면",
+        '<!--SUB-->':f"약속 35분 전 · {o['q']} 왕복 (카페 15분, 밥집 30분)",
         '<!--PH-->':f"{o['st']}에 있어요",'<!--SRC-->':src_bar,
         '<!--LIST-->':''.join(map(item,o['p'])),'<!--FACT-->':fact_block(o['slug']),
         '/*DATA*/':js,'/*WEEK*/':D['week'],
@@ -255,15 +256,14 @@ def shop_page(o,p):
     )
 
 def report_page():
-    top_c_txt=', '.join(f'{r["o"]["st"]} {r["c_late"]}/{r["c"]}({r["c_pct"]}%)' for r in ST['top_c'])
-    top_d_txt=', '.join(f'{r["o"]["st"]} {r["d45_late"]}/{r["d"]}({r["d45_pct"]}%)' for r in ST['top_d'])
-    title=f'8개 역 보통 가게 {ST["tot_near"]:,}곳 vs AI 추천 {ST["tot"]}곳 지각 실측 리포트 — AI 말대로 가면 지각'
-    desc=f'8개 역 걸어서 10분 안 보통 가게 {ST["tot_near"]:,}곳인데도 AI 추천 카페 35분 전 {ST["c_pct"]}%, 밥집 45분 전 {ST["d45_pct"]}% 지각. 실제 골목길로 뒤집히는 곳 {ST["road_flips"]}곳.'
+    top_txt=', '.join(f'{r["o"]["st"]} {r["all_out"]}/{r["all"]}({r["all_pct"]}%)' for r in ST['top_all'])
+    title=f'AI 추천 세 곳 중 한 곳은 걸어서 10분 밖 — 8개 역 실측 리포트'
+    desc=f'8개 역 걸어서 10분 안 보통 가게 {ST["tot_near"]:,}곳, 같은 10분(670m) 기준 AI 추천 {ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)이 10분 밖. 실제 골목길로 밀리는 곳 {ST["flips10"]}곳.'
     rows=''.join(
         f'<tr><td><a href="/{r["at"]}/">{e(r["o"]["st"])}</a></td>'
         f'<td class="num">{r["near"]:,}</td>'
-        f'<td class="num {"bad" if r["c_pct"]>=50 else ""}">{r["c_late"]}/{r["c"]} ({r["c_pct"]}%)</td>'
-        f'<td class="num {"bad" if r["d45_pct"]>=50 else ""}">{r["d45_late"]}/{r["d"]} ({r["d45_pct"]}%)</td></tr>'
+        f'<td class="num {"bad" if r["c_pct"]>=45 else ""}">{r["c_out"]}/{r["c"]} ({r["c_pct"]}%)</td>'
+        f'<td class="num {"bad" if r["d_pct"]>=45 else ""}">{r["d_out"]}/{r["d"]} ({r["d_pct"]}%)</td></tr>'
         for r in ST['rows']
     )
     q_chips=''.join(
@@ -273,26 +273,26 @@ def report_page():
     )
     body=(
         f'<h2>핵심 발견 ({WEEK_KO})</h2>'
-        f'<p>1. <strong>주변 10분 안 보통 가게 {ST["tot_near"]:,}곳, 그래도 AI 추천은 대거 지각:</strong> '
-        f'소상공인시장진흥공단 상가정보 기준 8개 역 반경 515m(도보 10분 생존권) 안에 보통 가게가 {ST["tot_near"]:,}곳 있습니다. '
-        f'그런데 AI 추천 카페는 35분 전 <strong>{ST["tot_c"]}곳 중 {ST["lc35"]}곳({ST["c_pct"]}%)</strong>이 지각({e(top_c_txt)} 순), '
-        f'밥집은 45분 전 <strong>{ST["tot_d"]}곳 중 {ST["ld45"]}곳({ST["d45_pct"]}%)</strong>이 지각({e(top_d_txt)} 순)입니다.</p>'
-        f'<p>2. <strong>실제 골목길 따라 걸으면 지각으로 뒤집히는 곳 {ST["road_flips"]}곳:</strong> '
+        f'<p>1. <strong>같은 10분(도로 670m) 기준, AI 추천 세 곳 중 한 곳은 10분 밖:</strong> '
+        f'소상공인시장진흥공단 상가정보 기준 8개 역 걸어서 10분 안(직선 약 515m)에 보통 가게가 {ST["tot_near"]:,}곳 있습니다. '
+        f'그런데 똑같은 10분(도로 670m) 기준으로 쟀을 때 AI 추천 가게 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖입니다'
+        f'(카페 {ST["c10"]}/{ST["tot_c"]}곳 {ST["c_pct"]}% · 밥집 {ST["d10"]}/{ST["tot_d"]}곳 {ST["d_pct"]}%, 상위: {e(top_txt)}).</p>'
+        f'<p>2. <strong>직선 10분 안인데 실제 골목길로 걸으면 10분 밖으로 밀리는 곳 {ST["flips10"]}곳:</strong> '
         f'실제 도로망 최단경로는 직선거리보다 중앙값 <strong>{ST["road_med"]}배</strong>(최대 {ST["road_max"]}배) 깁니다. '
-        f'직선거리 기준으론 제시간에 돌아오지만 실제 길로 걸으면 지각으로 뒤집히는 AI 추천 가게가 {ST["road_flips"]}곳입니다.</p>'
-        f'<p>3. <strong>AI 1곳만 부른 집일수록 역에서 더 멀다:</strong> '
-        f'AI 4곳 이상이 함께 추천한 집은 역에서 중앙값 <strong>{ST["ai4_med"]}m</strong>인 반면, '
-        f'AI 1곳만 단독 추천한 집은 중앙값 <strong>{ST["ai1_med"]}m</strong>로 더 멀리 떨어져 있습니다.</p>'
-        f'<h2>8개 역별 보통 가게 vs AI 추천 지각 표</h2>'
-        f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th class="num">10분상가</th><th class="num">카페(35)</th><th class="num">밥집(45)</th></tr></thead><tbody>{rows}</tbody></table></div>'
+        f'직선거리 670m 안인데 실제 길로 걸으면 670m(10분)을 넘는 AI 추천 가게가 {ST["tot"]}곳 중 {ST["flips10"]}곳입니다.</p>'
+        f'<p>3. <strong>AI 1곳만 단독 추천한 집이 2곳 이상 합의된 집보다 멀다:</strong> '
+        f'AI 2곳 이상이 함께 추천한 집({ST["ai2p_n"]}곳)은 역에서 중앙값 <strong>{ST["ai2p_med"]}m</strong>인 반면, '
+        f'AI 1곳만 단독 추천한 집({ST["ai1_n"]}곳)은 중앙값 <strong>{ST["ai1_med"]}m</strong>입니다.</p>'
+        f'<h2>8개 역별 동일 10분 기준 비교 표</h2>'
+        f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th class="num">10분상가</th><th class="num">카페밖</th><th class="num">밥집밖</th></tr></thead><tbody>{rows}</tbody></table></div>'
         f'<h2>질문 16개별 상세 보기</h2><div class="chips">{q_chips}</div>'
         f'<div class="acts"><a class="pri" href="/">타이머 다이얼로 돌아가기</a><a href="/cafe/">카페 {ST["tot_c"]}곳</a><a href="/dining/">밥집 {ST["tot_d"]}곳</a></div>'
     )
     return sub_shell(
         title,desc,'/report/','/og/gangnam.png',
         '<a href="/">AI 말대로 가면 지각</a> / 8개 역 실측 리포트',
-        f'8개 역 보통 가게 {ST["tot_near"]:,}곳 vs AI 추천 {ST["tot"]}곳',
-        f'카페 35분 전 {ST["c_pct"]}% 지각 · 밥집 45분 전 {ST["d45_pct"]}% 지각 · 골목길 뒤집힘 {ST["road_flips"]}곳',
+        f'AI 추천 세 곳 중 한 곳은 걸어서 10분 밖',
+        f'보통 가게 {ST["tot_near"]:,}곳은 10분 안 · AI 추천 {ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)은 10분 밖 · 골목길 밀림 {ST["flips10"]}곳',
         f'출처: <a href="https://www.genrank.com" target="_blank" rel="noopener">GenRank.com</a> 질문 16개 · {WEEK_KO}',
         body
     )
@@ -333,4 +333,4 @@ if __name__=='__main__':
     F=files()
     for f,t in F.items():
         path='site/'+f; os.makedirs(os.path.dirname(path),exist_ok=True); open(path,'w',encoding='utf-8').write(t)
-    print(D['week'],'전체 페이지',len(F)-2,'역',len(AREAS),'카페',ST['tot_c'],f'지각35분:{ST["lc35"]}','밥집',ST['tot_d'],f'지각45분:{ST["ld45"]}','골목뒤집힘',ST['road_flips'],'보통가게',ST['tot_near'])
+    print(D['week'],'전체 페이지',len(F)-2,'역',len(AREAS),'카페',ST['tot_c'],f'10분밖:{ST["c10"]}','밥집',ST['tot_d'],f'10분밖:{ST["d10"]}','전체10분밖',f'{ST["out_all"]}/{ST["tot"]}({ST["out_pct"]}%)','골목밀림',ST['flips10'],'보통가게',ST['tot_near'])
