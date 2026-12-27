@@ -1,5 +1,6 @@
 """GenRank.com에서 역마다 카페, 맛집 질문의 이번 주 AI 답을 받아 data/names.json에 둔다.
-GENRANK_API_KEY가 있어야 한다. 지역 하나에 조회 한 번. 하나라도 못 받으면 아무것도 바꾸지 않는다."""
+GENRANK_API_KEY가 있어야 한다. 지역 하나에 조회 한 번. 하나라도 못 받으면 아무것도 바꾸지 않는다.
+--new를 붙이면 새로 넣어 아직 가게가 없는 역만 받는다."""
 import json,os,re,sys,time,urllib.error,urllib.request
 API='https://www.genrank.com/api/v2/questions/results?language=ko'
 KEY=os.environ.get('GENRANK_API_KEY') or sys.exit('GENRANK_API_KEY가 없습니다.')
@@ -26,7 +27,9 @@ def said(text,name):
     return ''
 if __name__=='__main__':
     P='data/names.json'; old=json.load(open(P)); new={'week':None,'areas':{}}
+    if '--new' in sys.argv: new={'week':old['week'],'areas':{k:v for k,v in old['areas'].items() if v['names']}}
     for k,v in old['areas'].items():
+        if k in new['areas']: continue
         d,rest=get(f'{API}&region_id={k}&slugs=places-cafes--{k},places-dining--{k}'); N={}; M={m['model_id']:m['name'] for r in d['results'] for m in r['models']}
         for r in d['results']:
             kind={'places-cafes--'+k:0,'places-dining--'+k:1}[r['question']['slug']]; new['week']=new['week'] or r['week_start']

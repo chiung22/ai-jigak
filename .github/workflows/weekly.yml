@@ -3,7 +3,7 @@ name: 이번 주 답으로 바꾸기
 # 조회는 한 번에 여덟 번이다. 하나라도 못 받거나 검사에 걸리면 화면은 지난주 그대로 남는다.
 on:
   schedule: [{ cron: '41 19 * * 0,2' }]
-  workflow_dispatch:
+  workflow_dispatch: { inputs: { new: { type: boolean, description: 새로 넣은 역만 받아 두기 } } }
 permissions: { contents: write }
 concurrency: weekly
 jobs:
@@ -15,9 +15,10 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.13', cache: pip }
       - run: pip install -r requirements.txt
-      - run: python tools/fetch.py
+      - run: python tools/fetch.py ${{ inputs.new && '--new' || '' }}
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK || secrets.GENRANK_API_KEY }}' }
-      - run: python tools/locate.py && python tools/walk.py && python build.py && python -m unittest
+      - if: ${{ !inputs.new }}
+        run: python tools/locate.py && python tools/walk.py && python build.py && python -m unittest
       - run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
