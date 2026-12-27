@@ -16,7 +16,7 @@ jobs:
         with: { python-version: '3.13', cache: pip }
       - run: pip install -r requirements.txt
       - run: python tools/fetch.py
-        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK || secrets.GENRANK_API_KEY }}' }
       - run: python tools/locate.py && python tools/walk.py && python build.py && python -m unittest
       - run: |
           git config user.name github-actions

@@ -60,7 +60,7 @@
 
 ## 실행 및 주간 자동 갱신
 
-`.github/workflows/weekly.yml`이 매주 월요일·수요일 새벽에 새 답을 받아 다시 계산합니다. 저장소 Secrets에 `GENRANK_API_KEY`가 있어야 하며, 받기나 검사에 실패하면 지난주 화면이 그대로 남습니다.
+`.github/workflows/weekly.yml`이 매주 월요일·수요일 새벽에 새 답을 받아 다시 계산합니다. 저장소 Secrets에 `GENRANK`(또는 `GENRANK_API_KEY`)가 있어야 하며, 받기나 검사에 실패하면 지난주 화면이 그대로 남습니다.
 
 ```sh
 pip install -r requirements.txt
