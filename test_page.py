@@ -15,9 +15,10 @@ class T(unittest.TestCase):
         self.assertEqual({o['slug'] for o in D},set(build.AT))
         for o in build.ALL: self.assertGreaterEqual(len(o['p']),10,o['st']); self.assertTrue(all(any(p[1]==k for p in o['p']) for k in(0,1)),o['st'])
     def test_shops_everywhere(self): # 약속 장소가 어디든 쓰는 가게 목록: 겹치지 않고, 자세히 쪽이 있고, 길 조각 위에 있다
-        F=build.files();S=json.loads(F['shops.json']);self.assertEqual(len(S),len({x[6] for x in S}));self.assertGreaterEqual(len(S),500)
-        with open('site/map/index.json') as h: M=set(json.load(h))
-        for x in S: self.assertIn(f'{x[8]}/shop/{x[7]}/index.html',F)
+        F=build.files();S=json.loads(F['shops.json'])['s'];self.assertEqual(len(S),len({x[6] for x in S}));self.assertGreaterEqual(len(S),500)
+        with open('site/map/index.json') as h: M={f'{i}_{j}' for i,J in json.load(h).items() for j in J}
+        for x in S:
+            if x[7]: self.assertIn(f'{x[8]}/shop/{x[7]}/index.html',F)
         self.assertGreaterEqual(sum(f'{math.floor(x[2]/.02)}_{math.floor(x[3]/.025)}' in M for x in S)/len(S),.97)
     def test_road_not_shorter_than_straight(self):
         for o in D:

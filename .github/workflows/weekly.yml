@@ -18,7 +18,7 @@ jobs:
       - run: python tools/fetch.py ${{ inputs.new && '--new' || '' }}
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK || secrets.GENRANK_API_KEY }}' }
       - if: ${{ !inputs.new }}
-        run: python tools/locate.py && python tools/walk.py && python tools/tiles.py && python build.py && python -m unittest
+        run: python tools/locate.py && python tools/walk.py && (git clone -q --depth 1 https://github.com/chiung22/genrank_chiki /tmp/more && python tools/more.py /tmp/more || echo '다른 지역은 지난주 것을 씁니다') && python build.py && python -m unittest
       - run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com

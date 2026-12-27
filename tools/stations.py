@@ -11,14 +11,14 @@ def groups(p):
     return g
 def read(a):
     t=pq.ParquetFile(a[0],filesystem=S).read_row_group(a[1],columns=['names','subtype','class','bbox']);kind='division' if 'theme=divisions' in a[0] else 'use' if 'land_use' in a[0] else 'transit'
-    if kind=='transit': t=t.filter(pc.equal(t['subtype'],'transit'))
+    if kind=='transit': t=t.filter(pc.is_in(t['subtype'],pc.pa.array(['transit','airport'])))
     R=[]
     for r in t.to_pylist():
         n=(r['names'] or {}).get('primary');b=r['bbox']
         if not n or not(BOX[0]<b['xmin']<BOX[2] and BOX[1]<b['ymin']<BOX[3]): continue
         c=r['class'] or '';u=r['subtype'] or ''
-        if kind=='transit' and 'station' not in c: continue
-        if kind=='division' and u not in('neighborhood','macrohood','microhood'): continue
+        if kind=='transit' and 'station' not in c and 'airport' not in c: continue
+        if kind=='division' and u not in('neighborhood','macrohood','microhood','locality','localadmin','county'): continue
         if kind=='use' and u not in('park','entertainment','education','recreation','medical','pedestrian','protected','religious','landfill','managed'): continue
         R.append([n,c if kind=='transit' else kind,(b['ymin']+b['ymax'])/2,(b['xmin']+b['xmax'])/2])
     return R

@@ -1,7 +1,7 @@
 """Overture Maps 가게 위치를 받아 cache/places.parquet에 둔다."""
 import os,concurrent.futures as C
 import pyarrow as pa, pyarrow.parquet as pq, pyarrow.fs as fs, pyarrow.compute as pc
-REL='2026-12-16.0'; BOX=(126.7,35.0,129.3,37.75)
+REL='2026-12-16.0'; BOX=(125.8,33.0,131.0,38.7)
 S=fs.S3FileSystem(anonymous=True,region='us-west-2',proxy_options=os.environ.get('HTTPS_PROXY'))
 F=[f.path for f in S.get_file_info(fs.FileSelector(f'overturemaps-us-west-2/release/{REL}/theme=places/type=place/'))]
 def groups(p):

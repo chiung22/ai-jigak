@@ -169,7 +169,7 @@ def page(o,home=False):
     F={
         '<!--HEAD-->':head,'<!--ST-->':e(o['st']),'<!--BIG-->':big,
         '<!--SUB-->':f"약속 {REF}분 전 · {o['q']} 왕복 (카페 15분, 밥집 30분)",
-        '<!--PH-->':'역, 건물 이름','<!--SRC-->':src_bar,
+        '<!--PH-->':'역, 건물, 주소','<!--SRC-->':src_bar,
         '<!--LIST-->':''.join(map(item,o['p'])),'<!--FACT-->':fact_block(o['slug']),
         '/*DATA*/':js,'/*STS*/':json.dumps([[AT[x['slug']],x['slug'],x['q']] for x in ALL],ensure_ascii=False,separators=(',',':')),'/*WEEK*/':D['week'],'/*ROAD*/':str(ST['road_med']),
     }
@@ -353,7 +353,15 @@ def files():
             if c and S[c][4]>=p[4]: continue
             if c: del S[c]
             S[p[8]]=x
-    F['shops.json']=json.dumps(list(S.values()),ensure_ascii=False,separators=(',',':'))
+    # 나머지 지역은 맛집 답만 있다. 위에 이미 있는 가게는 빼고 넣는다. r은 지역마다 [GenRank 이름표, 이름, 카페 답이 있나, 주]
+    M=json.load(open('data/more.json',encoding='utf-8'));R={AT[o['slug']]:[o['slug'],o['q'],1,D['week']] for o in ALL}
+    for g,(place,week,L) in M.items():
+        R[g]=[g,place,0,week]
+        for x in L:
+            n=re.sub(r'\W','',x[0].lower())
+            if x[6] in S or any(math.hypot((y[2]-x[2])*110950,(y[3]-x[3])*9e4)<=60 and (n in (m:=re.sub(r'\W','',y[0].lower())) or m in n) for y in S.values()): continue
+            S[x[6]]=[*x,0,g]
+    F['shops.json']=json.dumps({'s':list(S.values()),'r':R},ensure_ascii=False,separators=(',',':'))
     F['map.js']=open('map.js',encoding='utf-8').read()
     F['alarm.js']=open('alarm.js',encoding='utf-8').read()
     F['robots.txt']=f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n'
