@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 말대로 가면 지각</title>
-<meta name="claude:search" content="약속까지 남은 시간을 타이머 다이얼로 돌리면 AI가 추천한 가게에 지각 도장이 찍히는 시제품. 걸어갔다 제시간에 돌아올 수 있는 곳만 남는다. 빨간 바탕에 흰 역 시계 모양 지도, 도장 찍힌 가게 목록. 성수역, 강남역, 신촌역, 서면역 등 여덟 곳.">
+<!--HEAD-->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light;--red:#d81e1e;--ink:#1b1413;--ok:#0b5bd3}
@@ -34,25 +33,34 @@ li .ok .stamp{border:0;color:var(--ok);transform:none;font-size:17px}
 .note{font-size:13px;color:#5b504e;margin:18px 0 0}.note a{color:inherit}
 @media(min-width:620px){ul{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.hit .stamp,.score .pop,.way{animation:none}}
+.row a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:4px;background:#b01313;font-weight:700;color:#fff;text-decoration:none}.row a[aria-current]{background:#fff;color:var(--ink)}.row a:focus-visible{outline:3px solid #fff}
+.src{margin:4px 0 0;text-align:center;font-size:13px}.src a{color:#fff}
+@view-transition{navigation:auto}
+#go .said{margin:12px 0 0;padding-left:12px;border-left:4px solid var(--red);font-size:15px;line-height:1.45;word-break:keep-all}#go .said b{display:block;font-size:13px;color:#d9cfcd}
+.act{display:flex;gap:8px;margin-top:14px}.act>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 8px;border-radius:4px;background:#3a302e;color:#fff;font-weight:700;font-size:15px;text-decoration:none;text-align:center}.act button{background:#fff;color:var(--ink)}#go a:focus-visible,#go button:focus-visible{outline:3px solid #ff8a80;outline-offset:2px}
 </style></head><body>
 <div class="top"><div class="in">
 <h1>AI 말대로 가면 지각</h1>
-<div class="row" id="st" role="group" aria-label="약속 장소"></div>
+<nav class="row" id="st" aria-label="약속 장소"><!--ST--></nav>
 <svg id="dial" viewBox="-200 -200 400 400" role="slider" tabindex="0" aria-label="약속까지 남은 시간" aria-valuemin="10" aria-valuemax="90"><g id="under"></g><g id="road" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="scale(.10615)"></g><g id="over"></g></svg>
-<p class="score" aria-live="polite"><span class="big" id="big"></span><span id="sub"></span></p>
+<p class="score" aria-live="polite"><span class="big" id="big"><!--BIG--></span><span id="sub"><!--SUB--></span></p>
+<p class="src"><!--SRC--></p>
 </div></div>
 <main><div class="in">
 <div class="eat" id="eat" role="group" aria-label="밥 먹는 시간"></div>
 <div class="tabs" id="tabs" role="group" aria-label="보기"></div>
-<ul id="list"></ul>
+<ul id="list"><!--LIST--></ul>
 <p class="note" id="note"></p>
 </div></main>
 <section id="go" hidden aria-live="polite"><div class="in" id="goin"></div><button id="x" aria-label="닫기">×</button></section>
 <script>{
-const D=/*DATA*/;
+const D=[/*DATA*/],WEEK="/*WEEK*/";
 const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const STAY=[15,30],SPARE=3,WALK=67,MAX=90,VIEW=1300,R=138;
-let s=0,T=35,tab=0,sel=null,shown=-1,prev=null,ac=null,lastHit=0;
+let s=0,T=35,hashAt=0,tab=0,sel=null,shown=-1,prev=null,ac=null,lastHit=0;
+const fromUrl=()=>{const[a,b]=location.hash.slice(1).split('-');T=Math.max(10,Math.min(MAX,parseInt(a)||35));STAY[1]=b=='15'?15:30},hash=()=>'#'+T+(STAY[1]==15?'-15':'');
+const keep=()=>{clearTimeout(hashAt);hashAt=setTimeout(()=>history.replaceState(null,'',hash()),300)};
+fromUrl();addEventListener('hashchange',()=>{fromUrl();prev=null;close();draw()});
 const walk=p=>p[5]/WALK, late=(p,t=T)=>Math.ceil(2*walk(p)+STAY[p[1]]+SPARE-t);
 const reach=k=>Math.max(0,(T-STAY[k]-SPARE)/2)*WALK/1.3/VIEW*R;
 const pt=(m,r)=>{const a=m/MAX*2*Math.PI;return[Math.sin(a)*r,-Math.cos(a)*r]};
@@ -76,16 +84,15 @@ function draw(){
  const p=D[s].p,L=p.map(x=>late(x)),n=L.filter(x=>x>0).length,ok=p.length-n;dial();
  $('big').textContent=ok?`${p.length}곳 중 ${n}곳 지각`:`${p.length}곳 전부 지각`;
  $('sub').textContent=`약속 ${T}분 전, AI 추천 ${D[s].q} 가게에 갔다 오면`;
- $('st').innerHTML=D.map((d,i)=>`<button data-i="${i}" aria-pressed="${i==s}">${d.st}</button>`).join('');
  $('tabs').innerHTML=['전부','카페','밥집',`생존 ${ok}`].map((x,i)=>`<button data-i="${i}" aria-pressed="${i==tab}">${x}</button>`).join('');
  $('eat').innerHTML='<span>밥은</span>'+[[15,'마시듯 15분'],[30,'사람답게 30분']].map(([m,x])=>`<button data-m="${m}" aria-pressed="${m==STAY[1]}">${x}</button>`).join('');
  let hits=0;
  $('list').innerHTML=p.map((x,i)=>{if((tab==1&&x[1])||(tab==2&&!x[1])||(tab==3&&L[i]>0))return'';const l=L[i],h=prev&&prev[i]<=0&&l>0;
   return`<li><button data-i="${i}" class="${l>0?'late':'ok'}${h?' hit':''}"><b>${esc(x[0])}</b><small>AI ${x[4]}곳 추천</small><span class="stamp">${l>0?l+'분 지각':l?-l+'분 여유':'딱 맞음'}</span></button></li>`}).join('')||'<li style="grid-column:1/-1">다녀올 수 있는 곳이 없어요. 그냥 기다려요.</li>';
  if(prev)hits=L.filter((l,i)=>l>0&&prev[i]<=0).length;if(hits){thud(hits);const g=$('big');g.classList.remove('pop');void g.offsetWidth;g.classList.add('pop')}prev=L;
- $('note').innerHTML=`시제품이에요. 카페에 15분, 밥집에 ${STAY[1]}분 머물고 3분 여유를 둬요. 걷는 시간은 실제 길을 따라 1분에 67m로 재고, 신호 기다리는 시간은 뺐어요. 파란 원은 어림이에요. 가게 위치: 소상공인시장진흥공단 상가정보, Overture Maps. 길: OpenStreetMap, Overture Maps. 추천 가게는 2026년 12월 20일 주에 AI 6곳이 답한 <a href="https://www.genrank.com/ko-kr/q/places-cafes--${D[s].slug}">${D[s].q} 카페</a>, <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">${D[s].q} 맛집</a>이고, 위치를 찾은 곳만 셌어요(세 곳 중 두 곳쯤). 출처: GenRank.com`;
+ $('note').innerHTML=`카페에 15분, 밥집에 ${STAY[1]}분 머물고 3분 여유를 둬요. 걷는 시간은 실제 길을 따라 1분에 67m로 재고, 신호 기다리는 시간은 뺐어요. 파란 원은 어림이에요. 가게 위치: 소상공인시장진흥공단 상가정보, Overture Maps. 길: OpenStreetMap, Overture Maps. 추천 가게는 ${WEEK.replace(/(\d+)-0?(\d+)-0?(\d+)/,"$1년 $2월 $3일")} 주에 AI 6곳이 답한 <a href="https://www.genrank.com/ko-kr/q/places-cafes--${D[s].slug}">${D[s].q} 카페</a>, <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">${D[s].q} 맛집</a>이고, 위치를 찾은 곳만 셌어요(세 곳 중 두 곳쯤). 출처: GenRank.com`;
 }
-const set=m=>{m=Math.max(10,Math.min(MAX,Math.round(m)));if(m!=T){T=m;close();draw()}};
+const set=m=>{m=Math.max(10,Math.min(MAX,Math.round(m)));if(m!=T){T=m;close();draw();keep()}};
 const close=()=>{$('go').hidden=true;sel=null};
 const wake=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}};
 let drag=false;const ang=e=>{const b=$('dial').getBoundingClientRect();return((Math.atan2(e.clientX-b.left-b.width/2,-(e.clientY-b.top-b.height/2))/(2*Math.PI)+1)%1)*MAX};
@@ -93,12 +100,17 @@ $('dial').addEventListener('pointerdown',e=>{wake();drag=true;$('dial').setPoint
 $('dial').addEventListener('pointermove',e=>{if(!drag)return;const m=ang(e);if(Math.abs(m-T)<MAX/2)set(m)});
 for(const x of['pointerup','pointercancel'])$('dial').addEventListener(x,()=>drag=false);
 $('dial').addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key];if(k){e.preventDefault();wake();set(T+k)}});
-$('st').addEventListener('click',e=>{const b=e.target.closest('button');if(b){s=+b.dataset.i;prev=null;close();draw()}});
+$('st').addEventListener('click',e=>{const a=e.target.closest('a');if(a)a.hash=hash()});$('st').querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=+b.dataset.i;draw()}});
 const hm=m=>new Date(Date.now()+m*6e4).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=D[s].p[b.dataset.i],w=Math.ceil(walk(p)),l=late(p);
- $('goin').innerHTML=l>0?`<h2>${esc(p[0])}, ${l}분 지각</h2><p>가는 데 ${w}분, 오는 데 ${w}분. ${STAY[p[1]]}분만 있어도 ${T}분 안에 못 와요.</p>`:`<h2>${esc(p[0])}, 다녀올 수 있어요</h2><ol><li><time>${hm(0)}</time>지금 출발, 걸어서 ${w}분</li><li><time>${hm(T-w-SPARE)}</time>자리에서 일어나기</li><li><time>${hm(T)}</time>${D[s].st} 약속</li></ol>`;$('go').hidden=false;sel=p;dial();scrollTo({top:$('dial').getBoundingClientRect().top+scrollY-8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+ $('goin').innerHTML=l>0?`<h2>${esc(p[0])}, ${l}분 지각</h2><p>가는 데 ${w}분, 오는 데 ${w}분. ${STAY[p[1]]}분만 있어도 ${T}분 안에 못 와요.</p>`:`<h2>${esc(p[0])}, 다녀올 수 있어요</h2><ol><li><time>${hm(0)}</time>지금 출발, 걸어서 ${w}분</li><li><time>${hm(T-w-SPARE)}</time>자리에서 일어나기</li><li><time>${hm(T)}</time>${D[s].st} 약속</li></ol>`;$('goin').innerHTML+=more(p);$('go').hidden=false;sel=p;dial();scrollTo({top:$('dial').getBoundingClientRect().top+scrollY-8,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+const more=p=>{const o=D[s],la=(o.lat+p[3]/110950).toFixed(6),ln=(o.lng+p[2]/(111320*Math.cos(o.lat*Math.PI/180))).toFixed(6);
+ return(p[7]?`<p class="said"><b>${esc(p[7][0])}의 말</b>${esc(p[7][1])}</p>`:'')+`<div class="act"><button id="send">보내기</button><a href="https://map.kakao.com/link/to/${encodeURIComponent(p[0].replace(/[,/]/g,' '))},${la},${ln}" target="_blank" rel="noopener">길 찾기</a><a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(p[8])}" target="_blank" rel="noopener">GenRank</a></div>`};
+$('go').addEventListener('click',async e=>{const b=e.target.closest('#send');if(!b||!sel)return;const l=late(sel),url=location.origin+location.pathname+hash();
+ const text=l>0?`${sel[0]} 갔다 오면 ${l}분 지각이래. 그냥 ${D[s].st}에서 기다릴게`:`${sel[0]} 들렀다가 ${hm(T)}까지 ${D[s].st}으로 갈게`;
+ try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+' '+url);b.textContent='복사했어요'}}catch(x){if(x.name!='AbortError')b.textContent='못 보냈어요'}});
 $('x').addEventListener('click',()=>{close();dial()});
-$('eat').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wake();STAY[1]=+b.dataset.m;close();draw()}});
+$('eat').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wake();STAY[1]=+b.dataset.m;close();draw();keep()}});
 draw();
 }</script></body></html>

@@ -1,4 +1,4 @@
-"""역 둘레의 길(OpenStreetMap, Overture Maps)을 받아 cache/roads.parquet에 둔다."""
+"""역 둘레의 길(OpenStreetMap, Overture Maps)을 받아 data/roads.parquet에 둔다."""
 import os,json,concurrent.futures as C
 import pyarrow as pa, pyarrow.parquet as pq, pyarrow.fs as fs, pyarrow.compute as pc
 REL='2026-12-16.0'; D=.031
@@ -19,4 +19,4 @@ def read(a):
 if __name__=='__main__':
     with C.ThreadPoolExecutor(12) as T:
         J=[g for G in T.map(groups,F) for g in G]; t=pa.concat_tables(list(T.map(read,J)),promote_options='default')
-    os.makedirs('cache',exist_ok=True); pq.write_table(t,'cache/roads.parquet'); print(t.num_rows)
+    pq.write_table(t,'data/roads.parquet',compression='zstd'); print(t.num_rows)
