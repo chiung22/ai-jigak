@@ -1,65 +1,71 @@
 // 화면을 실제로 눌러 본다. python -m http.server -d site 8123 을 띄우고 node check.cjs [그림을 둘 폴더]
 const {chromium,devices}=require('playwright'),U=process.env.URL||'http://127.0.0.1:8123',O=process.argv[2];(async()=>{const b=await chromium.launch();let bad=0;
 const ok=(c,m)=>{if(!c){bad++;console.log('실패',m)}};
-await Promise.all([[320,568],[360,640],[390,844],[412,915],[720,900],[1280,800]].map(async([w,h])=>{
- const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,permissions:['clipboard-read','clipboard-write']});
- await c.addInitScript(()=>{delete Navigator.prototype.share});
- const p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(''+e));p.on('console',m=>m.type()=='error'&&er.push(m.text()));
- const shot=n=>O&&p.screenshot({path:`${O}/${n}-${w}.png`}),big=()=>p.textContent('#big'),now=()=>p.getAttribute('#dial','aria-valuenow');
- await p.goto(U+'/');await p.waitForTimeout(500);await shot('home');const first=await big();ok(/지각/.test(first),'첫 화면 '+w);
- // 모바일 2열 카드에서 AI N곳 텍스트와 지각 도장이 겹치지 않는지 실측
- const overlap=await p.evaluate(()=>[...document.querySelectorAll('#list li button')].slice(0,12).filter(btn=>{
-  const sm=btn.querySelector('small')?.getBoundingClientRect(),st=btn.querySelector('.stamp')?.getBoundingClientRect();
-  return sm&&st&&sm.right>st.left+1&&sm.bottom>st.top&&sm.top<st.bottom;
- }).length);
- ok(overlap===0,`카드 도장 겹침 ${overlap}건 (${w}px)`);
- ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'첫 화면 가로 넘침 '+w);
- if(w===390||w===1280){
-  const q=await p.locator('#dial').boundingBox(),P=m=>{const g=m/90*2*Math.PI;return[q.x+q.width/2+Math.sin(g)*q.width*.42,q.y+q.height/2-Math.cos(g)*q.width*.42]};
-  await p.mouse.move(...P(35));await p.mouse.down();for(let m=38;m<=74;m+=3)await p.mouse.move(...P(m));await p.mouse.up();
-  ok(+await now()>70,'다이얼 '+await now());ok(await big()!=first,'숫자가 바뀜');await p.waitForTimeout(400);ok(p.url().endsWith('#'+await now()),'주소에 시간');
-  const T=await now();await p.locator('#st a').nth(1).click();await p.waitForURL(/seongsu/);ok(await now()==T,'역을 바꿔도 시간 그대로');ok(await p.getAttribute('#st a[aria-current]','href')=='/seongsu/','지금 역 표시');
-  await p.locator('#tabs button').nth(3).click();await p.locator('#list button').first().click();await p.waitForTimeout(700);await shot('ok');
-  const a=await p.$$eval('.act a',x=>x.map(y=>y.href));
-  ok(/map\.kakao\.com\/link\/to\/.+,37\.\d+,127\.\d+$/.test(a[0]),a[0]);
-  ok(/\/seongsu\/shop\//.test(a[1]),a[1]);
-  ok(/genrank\.com\/ko-kr\/e\/.+/.test(a[2]),a[2]);
-  await p.click('#alm');await p.waitForTimeout(200);ok(await p.locator('#alarm-bar').isVisible(),'일어날 때 알람 켜짐');
-  const name=await p.innerText('#goin h2');await p.locator('.act a',{hasText:'자세히'}).click();await p.waitForURL(/shop/);ok(await p.locator('#alarm-bar').isVisible(),'자세히 쪽에서도 알람 이어짐');
-  await p.goBack();await p.waitForTimeout(500);ok(await p.locator('#go').isVisible()&&await p.innerText('#goin h2')==name,'돌아오면 가게 창이 열려 있음');
-  await p.click('#alarm-stop');await p.waitForTimeout(100);ok(!(await p.locator('#alarm-bar').isVisible()),'알람 끄기');
-  await p.click('#send');await p.waitForTimeout(100);const t=await p.evaluate(()=>navigator.clipboard.readText());ok(/들렀다가 \d\d:\d\d까지 성수역으로 갈게 http.+#\d+$/.test(t),t);
-  await p.click('#x');
-  await p.locator('#dial').focus();for(let i=0;i<9;i++)await p.keyboard.press('PageDown');ok(await now()=='10','키보드');ok(/전부 지각/.test(await big()),'10분이면 전부 지각');ok(/다녀올 수 있는 곳이 없어요/.test(await p.innerText('#list')),'빈 목록 안내');await shot('none');
-  await p.locator('#tabs button').nth(0).click();await p.locator('#list button').nth(1).click();await p.waitForTimeout(500);await shot('late');
-  await p.click('#x');await p.locator('#eat button').first().click();await p.waitForTimeout(400);ok(p.url().endsWith('#10-15'),'밥 시간이 주소에 '+p.url());
-  await p.fill('#q','성수');await p.waitForTimeout(400);ok(await p.locator('#hits li').count()>0,'내 위치 검색');
-  await p.locator('#hits button').first().click();await p.waitForTimeout(200);ok(await p.textContent('#gps')=='지우기','내 위치 적용');
-  await p.click('#gps');await p.waitForTimeout(100);
-  await p.fill('#q','없는장소테스트xyz');await p.waitForTimeout(300);ok(/못 찾았어요/.test(await p.textContent('#where')),'없는 장소 안내');
- }
- if(w===360||w===412){
-  await p.goto(U+'/seongsu/#60');const u=p.url();await p.locator('#list button').first().click();await p.goBack();await p.waitForTimeout(200);ok(p.url()==u&&await p.locator('#go').isHidden(),'뒤로 가기는 창만 닫음');
-  await p.goto(U+'/');await p.locator('#dial').focus();await p.keyboard.press('ArrowRight');await p.waitForTimeout(400);await p.reload();ok(await p.locator('#resume').isVisible(),'다이얼을 돌려도 지난번 역이 남음');
- }
- if(w===360||w===390){
-  await p.goto('about:blank');await p.goto(U+'/gangnam/#35');await p.locator('#tabs button').nth(3).click();const n=await p.locator('.drop').count(),gone=await p.locator('#list b').first().innerText();ok(n>3,'생존 탭에 떼기');ok(await p.evaluate(()=>[...document.querySelectorAll('.wall .paper b')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1)),'종이 글자 잘림 '+w);
-  await p.locator('.drop').first().click();ok(await p.locator('.drop').count()==n-1&&await p.locator('#go').isHidden(),'떼면 그 종이만 떨어짐');await p.reload();await p.locator('#tabs button').nth(3).click();ok(await p.locator('.drop').count()==n-1,'새로 고쳐도 뗀 채');await shot('pick');
-  await p.locator('#pick .pri').click();await p.waitForTimeout(150);const m=await p.evaluate(()=>navigator.clipboard.readText());ok(new RegExp(`${n-1}곳이야. 하나 골라 줘 http.+#35-(15|30)~`).test(m),m);
-  const c2=await b.newContext({viewport:{width:w,height:h}}),r=await c2.newPage();r.on('pageerror',e=>er.push('받은 쪽 '+e));await r.goto(m.match(/http\S+/)[0]);const L=await r.locator('#list b').allInnerTexts();ok(L.length==n-1&&!L.includes(gone)&&!await r.locator('.drop').count(),'받은 사람은 남은 곳만 '+L.length);ok(await r.evaluate(()=>document.querySelector('#pick').getBoundingClientRect().bottom<=innerHeight+1),'받은 사람에게 목록부터 보임');if(O)await r.screenshot({path:`${O}/got-${w}.png`});
-  await r.locator('#list button').first().click();await r.waitForTimeout(200);ok(await r.locator('#go').isVisible(),'받은 곳에서 하나 고르기');await r.goBack();await r.waitForTimeout(200);ok(await r.locator('#list b').count()==n-1,'닫아도 그대로');await r.locator('#pick button').click();await r.waitForTimeout(400);ok(!r.url().includes('~')&&await r.locator('#list b').count()==n,'전체 보기');
-  await r.goto('about:blank');await r.goto(U+'/gangnam/#35~zzzz');ok(/목록에 없어요/.test(await r.innerText('#pick')),'없어진 가게 안내');await c2.close();
-  while(await p.locator('.drop').count())await p.locator('.drop').first().click();ok(/다 뗐어요/.test(await p.innerText('#pick'))&&!await p.locator('#pick .pri').count(),'다 빼면 보내기 없음');await p.locator('#pick [data-a=undo]').click();ok(await p.locator('.drop').count()==n,'되돌리기');
-  ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'생존 탭 가로 넘침 '+w);
- }
+// 시계는 오후 3시에 세워 두고 본다
+const NOW=new Date('2026-12-27T15:00:20+09:00'),open=async(o,er)=>{const c=await b.newContext({locale:'ko-KR',timezoneId:'Asia/Seoul',permissions:['clipboard-read','clipboard-write','geolocation'],hasTouch:true,...o});await c.clock.setFixedTime(NOW);
+ await c.addInitScript(()=>{delete Navigator.prototype.share});const p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>er.push(''+e));p.on('console',m=>m.type()=='error'&&er.push(m.text()));return p};
+const copied=p=>p.evaluate(()=>navigator.clipboard.readText()),left=p=>p.getAttribute('#dial','aria-valuenow'),wide=p=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),fits=p=>p.evaluate(()=>[...document.querySelectorAll('.wall .paper b')].every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1&&parseFloat(getComputedStyle(e).fontSize)>=12));
+const go=async(p,u)=>{await p.goto('about:blank');await p.goto(U+u)},find=async(p,t)=>{await p.fill('#q',t);await p.waitForFunction(()=>!document.querySelector('#hits').hidden||/못/.test(document.querySelector('#where').textContent))};
+const job=(name,f)=>async()=>{const er=[];try{await f(er)}catch(x){ok(0,name+' 멈춤: '+x.message.split('\n').slice(0,3).join(' '))}ok(!er.length,name+' 에러: '+er.join())};
+await Promise.all([
+...[[320,568],[360,640],[390,844],[412,915],[720,900],[1280,800]].map(([w,h])=>job(w+'px',async er=>{
+ const p=await open({viewport:{width:w,height:h}},er),shot=n=>O&&p.screenshot({path:`${O}/${n}-${w}.png`}),big=()=>p.textContent('#big');
+ await go(p,'/');await p.waitForTimeout(500);await shot('home');const first=await big();ok(/지각/.test(first),'첫 화면 '+w);ok(await wide(p),'첫 화면 가로 넘침 '+w);
+ ok(await p.inputValue('#at')=='15:35'&&await p.locator('#box').isHidden(),'첫 화면은 약속 35분 전, 추천은 접힘');
+ ok(!/마시듯|사람답게|생존/.test(await p.innerText('body')),'없앤 단추가 남음');
+ await p.click('#rec');await p.waitForTimeout(600);ok(await p.locator('.paper').count()>2&&await fits(p),'추천 종이 '+w);ok(await wide(p),'추천 가로 넘침 '+w);await shot('rec');
+ const [m,c]=(await p.innerText('#tabs')).match(/\d+/g);ok(await p.locator('.paper').count()==+(+m||c)&&await p.getAttribute(`#tabs button:nth-child(${+m?1:2})`,'aria-pressed')=='true','밥집 먼저, 없으면 카페');
+ await p.locator('#tabs button').nth(0).click();if(!+m)ok(/밥집이 없어요. 카페는 \d+곳 있고, 밥집은 약속 \d+분 전부터 있어요/.test(await p.innerText('#list')),await p.innerText('#list'));await shot('meal');
+ await p.locator('#tabs button').nth(1).click();ok(await p.locator('.paper').count()==+(await p.innerText('#tabs button:nth-child(2)')).match(/\d+/)[0]&&await fits(p),'카페 따로');await shot('cafe');
+ if(w==390)console.log(first);
  if(w<400)for(const u of['/cafe/','/dining/','/report/','/q/places-dining--seoul-jongno/']){await p.goto(U+u);ok(await p.evaluate(()=>[...document.querySelectorAll('.tbl-wrap')].every(x=>x.scrollWidth<=x.clientWidth)),`표가 잘림 ${u} ${w}`)}
- ok(!er.length,`${w}px 에러: `+er.join());
- if(w==390)console.log(first,'| overlap:',overlap);
-}));
+})),
+job('약속 시간',async er=>{const p=await open({viewport:{width:390,height:844}},er),big=()=>p.textContent('#big');await go(p,'/gangnam/');
+ const a=await big();await p.fill('#at','16:10');ok(await left(p)=='70'&&await big()!=a,'시간을 넣으면 70분');await p.waitForTimeout(400);ok(p.url().endsWith('#1610'),'주소에 약속 시각 '+p.url());
+ await p.reload();ok(await left(p)=='70'&&await p.inputValue('#at')=='16:10','새로 고쳐도 그대로');
+ await p.fill('#at','18:30');ok(/3시간 30분/.test(await p.innerText('#sub')),'90분 넘는 약속 '+await p.innerText('#sub'));
+ await p.fill('#at','14:20');ok(/14:20은 벌써 지났어요/.test(await p.innerText('#where')),'지난 시각 안내');await p.locator('#dial').focus();ok(await p.inputValue('#at')=='18:30','지난 시각은 안 받음');
+ for(let i=0;i<9;i++)await p.keyboard.press('PageDown');ok(await left(p)=='10'&&await p.inputValue('#at')=='15:10','다이얼을 돌리면 약속 시각도 바뀜');ok(/전부 지각/.test(await big()),'10분이면 전부 지각');
+ await p.click('#rec');ok(/밥집이 없어요. 밥집은 약속 \d+분 전부터 있어요/.test(await p.innerText('#list'))&&await p.locator('#pick').isHidden(),'갈 곳 없을 때');
+ await go(p,'/gangnam/#1430');ok(/14:30 약속은 벌써 지났어요/.test(await p.innerText('#where'))&&await left(p)=='35','지난 약속 링크');await go(p,'/gangnam/#60-15');ok(await left(p)=='60','옛 주소도 읽음');
+ // 자정을 넘기는 약속과, 시간이 흐르는 것
+ await p.context().clock.setFixedTime(new Date('2026-12-27T23:40:00+09:00'));await go(p,'/gangnam/#0020');ok(await left(p)=='40','자정 넘긴 약속 '+await left(p));await p.context().clock.setFixedTime(new Date('2026-12-27T23:55:00+09:00'));await p.waitForFunction(()=>document.querySelector('#dial').getAttribute('aria-valuenow')=='25',null,{timeout:7000}).catch(()=>ok(0,'시간이 흘러도 그대로'));ok(await p.inputValue('#at')=='00:20','약속 시각은 그대로')}),
+job('다이얼',async er=>{const p=await open({viewport:{width:1280,height:800}},er);await go(p,'/');const q=await p.locator('#dial').boundingBox(),P=m=>{const g=m/90*2*Math.PI;return[q.x+q.width/2+Math.sin(g)*q.width*.44,q.y+q.height/2-Math.cos(g)*q.width*.44]};ok(q.width>=460,'컴퓨터에서 지도 크기 '+q.width);
+ await p.mouse.move(...P(35));await p.mouse.down();for(let m=38;m<=74;m+=3)await p.mouse.move(...P(m));await p.mouse.up();ok(+await left(p)>70,'다이얼 '+await left(p));const t=await p.inputValue('#at');
+ await p.selectOption('#st','seongsu');await p.waitForURL(/seongsu/);ok(await p.inputValue('#at')==t&&await p.inputValue('#st')=='seongsu','약속 장소를 바꿔도 시간 그대로');
+ await go(p,'/');ok(await p.locator('#resume').isVisible(),'지난번 본 역 이어서 보기')}),
+job('내 위치',async er=>{const p=await open({viewport:{width:390,height:844}},er);await go(p,'/haeundae/#1600');
+ await p.click('#q');ok(await p.locator('#hits li').count()==8,'빈칸을 누르면 되는 역 8곳');
+ await find(p,'뚝섬역');if(O)await p.screenshot({path:O+'/hits.png'});await p.locator('#hits button').first().click();await p.waitForURL(/seongsu/);ok(await p.inputValue('#q')=='뚝섬역'&&await p.inputValue('#st')=='seongsu'&&await p.inputValue('#at')=='16:00','해운대에서 뚝섬역을 넣으면 성수역으로');ok(/뚝섬역에서 가게에 들렀다 성수역까지/.test(await p.innerText('#where')),'위치 안내');await p.waitForTimeout(300);if(O)await p.screenshot({path:O+'/me.png'});
+ await p.reload();ok(await p.inputValue('#q')=='뚝섬역','새로 고쳐도 내 위치 그대로');
+ await p.click('#gps');ok(await p.inputValue('#q')==''&&await p.textContent('#gps')=='지금 위치','지우기');
+ for(const[t,at]of[['역삼동',/gangnam/],['센텀시티',/haeundae/],['홍대입구',/sinchon/],['광화문역',/jongno3ga|euljiro3ga/],['서면역',/seomyeon/]]){await find(p,t);await p.keyboard.press('Enter');await p.waitForURL(at).catch(()=>ok(0,t+' → '+p.url()));ok((await p.inputValue('#q')).length>1,t+' 인식');await p.click('#gps')}
+ await find(p,'잠실역');await p.keyboard.press('Enter');await p.waitForURL(/konkuk/).catch(()=>{});console.log('잠실역:',p.url().split('/')[3],await p.innerText('#where'));
+ await go(p,'/gangnam/');await find(p,'판교역');await p.keyboard.press('Enter');await p.waitForTimeout(200);ok(/가장 가까운 강남역도 1\dkm 떨어져/.test(await p.innerText('#where')),'먼 곳 안내 '+await p.innerText('#where'));
+ await find(p,'없는장소테스트xyz');ok(/못 찾았어요/.test(await p.textContent('#where')),'없는 장소 안내');
+ await p.context().setGeolocation({latitude:37.5561,longitude:126.9400});await p.click('#gps');await p.waitForURL(/sinchon/);ok(await p.inputValue('#q')=='지금 있는 곳','지금 위치로 신촌역');
+ await p.selectOption('#st','seomyeon');await p.waitForURL(/seomyeon/);ok(/걸어서 못 가요/.test(await p.innerText('#where')),'걸어서 못 가는 약속 장소')}),
+job('가게 창',async er=>{const p=await open({viewport:{width:390,height:844}},er);await go(p,'/seongsu/#1600');await p.click('#rec');await p.waitForTimeout(500);const u=p.url();await p.locator('.paper').first().click();await p.waitForTimeout(500);if(O)await p.screenshot({path:O+'/shop.png'});
+ const a=await p.$$eval('.act a',x=>x.map(y=>y.href));ok(/map\.kakao\.com\/link\/to\/.+,37\.\d+,127\.\d+$/.test(a[0]),a[0]);ok(/\/seongsu\/shop\//.test(a[1]),a[1]);ok(/genrank\.com\/ko-kr\/e\/.+/.test(a[2]),a[2]);
+ const t=await p.locator('#plan time').allInnerTexts();ok(t[0]=='15:00'&&t[2]=='16:00','시각 '+t);
+ await p.click('#alm');ok(await p.locator('#alarm-bar').isVisible(),'일어날 때 알람 켜짐');
+ const name=await p.innerText('#goin h2');await p.locator('.act a',{hasText:'자세히'}).click();await p.waitForURL(/shop/);ok(await p.locator('#alarm-bar').isVisible(),'자세히 쪽에서도 알람 이어짐');
+ await p.goBack();await p.waitForTimeout(400);ok(await p.locator('#go').isVisible()&&await p.innerText('#goin h2')==name,'돌아오면 가게 창이 열려 있음');await p.click('#alarm-stop');ok(await p.locator('#alarm-bar').isHidden(),'알람 끄기');
+ await p.click('#send');await p.waitForTimeout(100);const m=await copied(p);ok(/들렀다가 16:00까지 성수역으로 갈게 http.+#1600$/.test(m),m);
+ await p.goBack();await p.waitForTimeout(200);ok(p.url()==u&&await p.locator('#go').isHidden()&&await p.locator('#list.wall').count(),'뒤로 가기는 창만 닫음');
+ await p.locator('.paper').nth(1).click();await p.waitForTimeout(200);await p.context().clock.setFixedTime(new Date('2026-12-27T15:06:00+09:00'));await p.waitForFunction(()=>document.querySelector('#plan time').textContent=='15:06',null,{timeout:7000}).catch(()=>ok(0,'창을 열어 두면 시각이 안 바뀜'))}),
+...[360,390].map(w=>job('떼기 '+w,async er=>{const p=await open({viewport:{width:w,height:800}},er);await go(p,'/gangnam/#1545');await p.click('#rec');const n=await p.locator('.drop').count(),gone=await p.locator('#list b').first().innerText();ok(n>3,'떼기');
+ await p.locator('.drop').first().click();ok(await p.locator('.drop').count()==n-1&&await p.locator('#go').isHidden(),'떼면 그 종이만 떨어짐');await p.reload();ok(await p.locator('.drop').count()==n-1,'새로 고쳐도 뗀 채');
+ await p.locator('#tabs button').nth(1).click();ok(!await p.locator('.back').count()&&/싫은 곳은/.test(await p.innerText('#pick')),'카페는 그대로');await p.locator('#tabs button').nth(0).click();if(O)await p.screenshot({path:`${O}/pick-${w}.png`});
+ await p.locator('#pick .pri').click();await p.waitForTimeout(150);const m=await copied(p);ok(new RegExp(`밥집 ${n-1}곳이야. 하나 골라 줘 http.+#1545~`).test(m),m);
+ const r=await open({viewport:{width:w,height:800}},er);await r.goto(m.match(/http\S+/)[0]);const L=await r.locator('#list b').allInnerTexts();ok(L.length==n-1&&!L.includes(gone)&&!await r.locator('.drop').count()&&await r.locator('#tabs').isHidden(),'받은 사람은 남은 곳만 '+L.length);ok(await r.evaluate(()=>{const b=document.querySelector('#box').getBoundingClientRect();return b.top<innerHeight/2}),'받은 사람에게 목록부터 보임');if(O)await r.screenshot({path:`${O}/got-${w}.png`});
+ await r.locator('.paper').first().click();await r.waitForTimeout(200);ok(await r.locator('#go').isVisible(),'받은 곳에서 하나 고르기');await r.goBack();await r.waitForTimeout(200);ok(await r.locator('#list b').count()==n-1,'닫아도 그대로');await r.locator('#pick button').click();await r.waitForTimeout(400);ok(!r.url().includes('~')&&await r.locator('.drop').count()==n,'전체 보기');
+ await go(r,'/gangnam/#35~zzzz');ok(/목록에 없어요/.test(await r.innerText('#pick')),'없어진 가게 안내');
+ while(await p.locator('.drop').count())await p.locator('.drop').first().click();ok(/다 뗐어요/.test(await p.innerText('#pick'))&&!await p.locator('#pick .pri').count(),'다 떼면 보내기 없음');await p.locator('#pick [data-a=undo]').click();ok(await p.locator('.drop').count()==n,'다시 붙이기');ok(await wide(p),'벽 가로 넘침 '+w)})),
 // 진짜 폰처럼 열었을 때 떨어진 종이가 화면을 넓히지 않고, 종이 글자가 12px 아래로 작아지지 않는다
-await Promise.all(['Pixel 7','iPhone SE'].map(async n=>{const c=await b.newContext(devices[n]),p=await c.newPage(),w=devices[n].viewport.width;await p.goto(U+'/euljiro3ga/#90-15');await p.locator('#tabs button').nth(3).tap();
- ok(await p.evaluate(()=>[...document.querySelectorAll('.wall .paper b')].every(e=>parseFloat(getComputedStyle(e).fontSize)>=12)),'종이 글자 너무 작음 '+n);
- await p.locator('.drop').nth(2).tap();for(const t of[250,600]){await p.waitForTimeout(t);ok(await p.evaluate(()=>innerWidth)==w,'떨어진 종이가 화면을 넓힘 '+n)}await p.locator('.paper').first().tap();await p.waitForTimeout(300);ok(await p.evaluate(()=>innerWidth)==w,'가게 창이 화면 밖으로 나감 '+n);await c.close()}));
+...['Pixel 7','iPhone SE'].map(n=>job(n,async er=>{const p=await open(devices[n],er),w=devices[n].viewport.width;for(const s of['euljiro3ga','seomyeon']){await go(p,`/${s}/#90`);await p.locator('#rec').tap();for(const i of[0,1]){await p.locator('#tabs button').nth(i).tap();ok(await fits(p),`종이 글자 ${n} ${s} ${i}`)}}
+ await p.locator('.drop').nth(2).tap();for(const t of[250,600]){await p.waitForTimeout(t);ok(await p.evaluate(()=>innerWidth)==w,'떨어진 종이가 화면을 넓힘 '+n)}await p.locator('.paper').first().tap();await p.waitForTimeout(300);ok(await p.evaluate(()=>innerWidth)==w,'가게 창이 화면 밖으로 나감 '+n)}))
+].map(f=>f()));
 const c=await b.newContext({javaScriptEnabled:false}),p=await c.newPage();
 for(const u of['gangnam/','seongsu/','jongno3ga/','euljiro3ga/','sinchon/','konkuk/','seomyeon/','haeundae/','cafe/','dining/','report/','q/places-cafes--seoul-gangnam/','q/places-dining--seoul-seongdong/']){
  const r=await p.goto(`${U}/${u}`);ok(r.ok()&&/출처:/.test(await p.content()),'스크립트 없이 '+u);

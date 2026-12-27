@@ -12,24 +12,21 @@ h1{font-size:clamp(28px,8.4vw,44px);line-height:1.05;margin:0 0 6px}
 .lead{margin:0 0 10px;font-size:14.5px;line-height:1.4;color:#fff4f2;word-break:keep-all}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
 button:focus-visible,#dial:focus-visible{outline:3px solid #fff;outline-offset:2px}main button:focus-visible,main a:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
-.row-wrap{position:relative}.row-wrap::after{content:"";position:absolute;top:0;right:0;bottom:0;width:24px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--red))}
-.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 20px 2px 2px}
-.row::-webkit-scrollbar{display:none}
-.row a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 13px;border-radius:2px;background:#b01313;font-weight:700;color:#fff;text-decoration:none}.row a[aria-current]{background:#fff;color:var(--ink)}.row a:focus-visible{outline:3px solid #fff}
 #resume{margin:8px 0 0;font-size:13.5px;line-height:1.4}#resume[hidden]{display:none}#resume a{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;background:#1b1413;color:#fff;font-weight:700;text-decoration:none;border-radius:2px}
-#dial{display:block;width:min(100%,432px,55vh);margin:8px auto 4px;touch-action:none;cursor:grab;border-radius:50%;user-select:none;-webkit-user-select:none}
+#dial{display:block;position:relative;left:50%;transform:translateX(-50%);width:min(100% + 24px,560px,max(58vh,300px));margin:12px 0 8px;touch-action:none;cursor:grab;border-radius:50%;user-select:none;-webkit-user-select:none}
 .score{text-align:center;margin:6px 0 0;font-size:15px;line-height:1.4;word-break:keep-all;text-wrap:balance}.score .pop{animation:pop .2s ease-out}@keyframes pop{0%{transform:scale(1.22) rotate(-2deg)}}.score .big{display:block;font-size:clamp(28px,8.4vw,42px);line-height:1.1}
-.src{margin:5px 0 0;text-align:center;font-size:13px;line-height:1.4;color:#ffecea}.src a{color:#fff;text-underline-offset:2px}
-#me{position:relative;display:flex;align-items:center;gap:6px;margin-top:8px}#me label{flex:none;font-weight:700;font-size:15px}#q{flex:1;height:44px;padding:0 11px;border:0;border-radius:2px;background:#fff;color:var(--ink);font:inherit}#q::placeholder{color:#6d6260;opacity:1}#q:focus-visible{outline:3px solid var(--ink)}#me>button{flex:none;height:44px;padding:0 11px;border-radius:2px;background:var(--ink);font-weight:700;font-size:15px}
+.src{margin:14px 0 0;text-align:center;font-size:13px;line-height:1.4;color:#ffecea}.src a{color:#fff;text-underline-offset:2px}
+#me,#when{position:relative;display:flex;align-items:center;gap:6px;margin-top:8px}#me label,#when label{flex:none;width:52px;font-weight:700;font-size:15px}#when select,#when input{min-width:0;height:44px;padding:0 10px;border:0;border-radius:2px;background:#fff;color:var(--ink);font:700 16px/1 "Noto Sans KR",sans-serif}#when select{flex:1 1 0}#when input{flex:1.2 1 0;padding:0 8px;-webkit-appearance:none;appearance:none}#when :focus-visible{outline:3px solid var(--ink)}#q{flex:1;min-width:0;height:44px;padding:0 11px;border:0;border-radius:2px;background:#fff;color:var(--ink);font:inherit}#q::placeholder{color:#6d6260;opacity:1}#q:focus-visible{outline:3px solid var(--ink)}#me>button{flex:none;height:44px;padding:0 11px;border-radius:2px;background:var(--ink);font-weight:700;font-size:15px}
 #hits{position:absolute;z-index:4;left:0;right:0;top:48px;display:block;background:#fff;color:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--ink);overflow:hidden;margin:0;padding:0;list-style:none}#hits[hidden]{display:none}#hits button{display:flex;align-items:center;gap:8px;width:100%;height:auto;min-height:44px;padding:6px 12px;border:0;border-radius:0;border-bottom:1px solid #ded6d4;text-align:left}#hits button span{margin-left:auto;flex:none;font-size:13px;color:#5b504e}#hits button:focus-visible{outline-offset:-3px}
 #where{margin:6px 0 0;font-size:14px;line-height:1.4;word-break:keep-all}#where:empty{display:none}#where button{margin-left:8px;padding:2px 8px;border-radius:2px;background:#fff;color:var(--ink);font-weight:700;font-size:13px}
 main{padding:16px 16px 72px}
-.eat{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-weight:700}.eat span{flex:none;margin-right:auto}.eat button{min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:2px;font-weight:700}.eat button[aria-pressed=true]{background:var(--ink);color:#fff}
-.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs button{flex:1 0 auto;padding:0 4px;white-space:nowrap;min-height:44px;border:2px solid var(--ink);border-radius:2px;font-weight:700}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs[hidden]{display:none}#box[hidden]{display:none}
+#rec{display:block;width:min(100%,360px);min-height:60px;margin:14px auto 0;border-radius:3px;background:#ffd23e;color:#26110d;font:400 27px/1 "Do Hyeon","Apple SD Gothic Neo",sans-serif;box-shadow:4px 5px 0 #8f1f17}#rec:active{transform:translate(3px,4px);box-shadow:1px 1px 0 #8f1f17}
+.tabs button{flex:1 0 auto;padding:0 4px;white-space:nowrap;min-height:44px;border:2px solid var(--ink);border-radius:2px;font-weight:700}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
 #list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);border-left:1px solid #d4ccc9}
 #list li button{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-height:94px;padding:10px 10px 9px;text-align:left;border-right:1px solid #d4ccc9;border-bottom:1px solid #d4ccc9;border-radius:0;overflow:hidden;background:#fff;gap:8px}
 #list li b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.25;word-break:keep-all}
-/* 생존 탭은 메뉴 종이를 붙인 벽이다. 테이프를 떼면 종이가 떨어지고 점선 자리만 남는다 */
+/* 추천은 메뉴 종이를 붙인 벽에 나온다. 테이프를 떼면 종이가 떨어지고 점선 자리만 남는다 */
 #list.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 13px;margin:0 -16px;padding:28px 18px 26px;border:0;overflow-x:clip;color:#fff;background:repeating-linear-gradient(90deg,#c9372c 0 76px,#b52d23 76px 79px)}
 #list.wall li{position:relative;container-type:size;aspect-ratio:1/1.3;border:2px dashed #ffffff73}
 #list.wall .paper{position:absolute;inset:-2px;width:auto;min-height:0;padding:21px 4px 7px;border:0;overflow:visible;align-items:center;justify-content:space-between;gap:4px;background:#fffdf6;color:#26110d;box-shadow:5px 6px 0 #8f1f17;transform:rotate(var(--r))}
@@ -49,7 +46,6 @@ main{padding:16px 16px 72px}
 .stamp{flex:none;padding:2px 6px 1px;border:2px solid var(--red);border-radius:3px;color:var(--red);background:#fff;font-size:clamp(14.5px,4vw,17.5px);line-height:1.1;transform:rotate(-5deg);white-space:nowrap}
 #list li .ok .stamp{border:0;background:none;color:var(--ok);transform:none;font-size:clamp(14.5px,3.9vw,16.5px);padding:0}
 #list li .ok .stamp.tight{color:#9a5400}
-.hit .stamp{animation:hit .26s cubic-bezier(.2,1.5,.4,1)}@keyframes hit{0%{transform:rotate(-20deg) scale(2.3);opacity:0}60%{opacity:1}}
 .fact{margin:28px 0 0;padding-top:20px;border-top:2px solid var(--ink)}
 .fact h2{font-size:23px;line-height:1.2;margin:0 0 8px;word-break:keep-all;text-wrap:balance}
 .fact p{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:#3a302e;word-break:keep-all}
@@ -68,45 +64,50 @@ main{padding:16px 16px 72px}
 #go .tip{margin:12px 0 0;font-size:13px;line-height:1.5;color:#d9cfcd;word-break:keep-all}
 #x{position:absolute;right:0;top:-6px;width:44px;height:44px;font-size:24px;color:#fff}
 .note{font-size:13px;color:#5b504e;margin:18px 0 0;line-height:1.55;word-break:keep-all}.note a{color:inherit}
-@media(min-width:620px){.row{flex-wrap:wrap;overflow:visible;padding-right:2px}.row-wrap::after{display:none}#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:359px){#list.wall li{aspect-ratio:1/1.5}#list li button{padding:8px 8px 7px}#list li small{font-size:11px}.stamp{font-size:13.5px;padding:1px 4px}.fact table{font-size:12px}.fact th,.fact td{padding:7px 3px}}
-@media(prefers-reduced-motion:reduce){.hit .stamp,.score .pop,.way{animation:none}#list.wall .fall{display:none}}
+@media(min-width:620px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:359px){#when input{padding:0 2px 0 6px;flex-grow:1.45}#when select{padding:0 4px}#list.wall li{aspect-ratio:1/1.5}#list li button{padding:8px 8px 7px}#list li small{font-size:11px}.stamp{font-size:13.5px;padding:1px 4px}.fact table{font-size:12px}.fact th,.fact td{padding:7px 3px}}
+@media(prefers-reduced-motion:reduce){.score .pop,.way{animation:none}#list.wall .fall{display:none}}
 #go .said{margin:12px 0 0;padding:10px 0;border-top:1px solid #3f3533;border-bottom:1px solid #3f3533;font-size:14.5px;line-height:1.45;word-break:keep-all}#go .said b{display:block;font-size:12.5px;color:#d9cfcd;margin-bottom:3px}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.act>*{flex:1 1 92px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border-radius:2px;background:#3a302e;color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;text-align:center;white-space:nowrap}.act .pri{background:#fff;color:var(--ink)}.act .alm{background:var(--red);color:#fff}#go a:focus-visible,#go button:focus-visible{outline:3px solid #ff8a80;outline-offset:2px}
 </style></head><body>
 <div class="top"><div class="in">
 <h1>AI 말대로 가면 지각</h1>
-<p class="lead">약속보다 일찍 왔을 때, 남은 시간을 돌리면 제시간에 돌아올 수 있는 AI 추천 가게만 남아요.</p>
-<div class="row-wrap"><nav class="row" id="st" aria-label="약속 장소"><!--ST--></nav></div>
+<p class="lead">약속보다 일찍 왔을 때, 제시간에 돌아올 수 있는 AI 추천 가게만 골라 줘요.</p>
 <p id="resume" hidden></p>
 <form id="me"><label for="q">내 위치</label><input id="q" type="text" placeholder="<!--PH-->" autocomplete="off" enterkeyhint="search" maxlength="40"><button type="button" id="gps">지금 위치</button><ul id="hits" hidden></ul></form><p id="where" role="status"></p>
-<svg id="dial" viewBox="-204 -204 408 408" role="slider" tabindex="0" aria-label="약속까지 남은 시간" aria-valuemin="10" aria-valuemax="90"><g id="under"></g><g id="road" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="scale(.10462)"></g><g id="over"></g></svg>
+<div id="when"><label for="st">약속</label><select id="st" aria-label="약속 장소" autocomplete="off"><!--ST--></select><input id="at" type="time" aria-label="약속 시간" autocomplete="off"></div>
+<svg id="dial" viewBox="-182 -182 364 364" role="slider" tabindex="0" aria-label="약속까지 남은 시간" aria-valuemin="10" aria-valuemax="90"><g id="under"></g><g id="road" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="scale(.11385)"></g><g id="over"></g></svg>
 <p class="score" aria-live="polite"><span class="big" id="big"><!--BIG--></span><span id="sub"><!--SUB--></span></p>
+<button type="button" id="rec">추천 받기</button>
 <p class="src"><!--SRC--></p>
 </div></div>
 <main><div class="in">
-<div class="eat" id="eat" role="group" aria-label="밥 먹는 시간"></div>
-<div class="tabs" id="tabs" role="group" aria-label="보기"></div>
+<div id="box">
+<div class="tabs" id="tabs" role="group" aria-label="추천" hidden></div>
 <ul id="list"><!--LIST--></ul>
 <div id="pick" role="status" hidden></div>
+</div>
 <!--FACT-->
 <p class="note" id="note"></p>
 </div></main>
 <section id="go" hidden aria-live="polite"><div class="in"><div id="goin"></div><button id="x" aria-label="닫기">×</button></div></section>
 <script src="/alarm.js"></script>
 <script>{
-const D=[/*DATA*/],WEEK="/*WEEK*/",ST_MAP={gangnam:'강남역',seongsu:'성수역',jongno3ga:'종로3가역',euljiro3ga:'을지로3가역',sinchon:'신촌역',konkuk:'건대입구역',seomyeon:'서면역',haeundae:'해운대역'};
+const D=[/*DATA*/],WEEK="/*WEEK*/",STS=/*STS*/;
 const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const STAY=[15,30],WALK=67,MAX=90,VIEW=1300,R=136,ROAD=/*ROAD*/,FAR=4000;
-let me=null,spots=null,s=0,T=35,hashAt=0,tab=0,sel=null,shown=-1,prev=null,ac=null,lastHit=0,last=0,leaving=false,only=null,off=new Set,torn=null;
+const STAY=[15,30],WALK=67,MIN=10,MAX=90,VIEW=1300,R=148,ROAD=/*ROAD*/,FAR=4000;
+let me=null,passed=null,spots=null,s=0,T=35,A=0,hashAt=0,tab=0,nm=null,sel=null,shown=-1,prev=null,ac=null,lastHit=0,last=0,leaving=false,only=null,off=new Set,torn=null;
 const saved=(k)=>{try{return localStorage.getItem(k)}catch{return null}};
 // 상대에게 보낸 가게는 주소 끝에 ~와 네 글자 이름표로 붙는다. 순서가 아니라 이름으로 만들어 주가 바뀌어도 다른 가게가 되지 않는다
 const key=p=>{let h=0;for(const c of p[8])h=Math.imul(h,31)+c.codePointAt(0)|0;return(h>>>0).toString(36).slice(-4)};
-const fromUrl=()=>{const[u,k]=location.hash.slice(1).split('~'),[a,b]=u.split('-');only=null;if(k){const w=k.split('.');only=D[s].p.filter(p=>w.includes(key(p)));tab=3}T=Math.max(10,Math.min(MAX,parseInt(a)||35));STAY[1]=b=='15'?15:b=='30'?30:(saved('jigak_eat')=='15'?15:30)},base=()=>'#'+T+(STAY[1]==15?'-15':''),hash=()=>base()+(only?.length?'~'+only.map(key).join('.'):'');
+// T는 남은 분, A는 약속 시각(1970년부터 센 분). 주소에는 #1530처럼 약속 시각을 적고, #35처럼 남은 분만 적은 옛 주소도 읽는다
+const now=()=>Math.floor(Date.now()/6e4),plan=m=>{T=m;A=now()+m},hm=m=>new Date((now()+m)*6e4).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+const until=(h,m)=>{const d=new Date;d.setHours(h,m,0,0);const x=Math.round(d/6e4)-now();return x<-720?x+1440:x}; // 자정을 넘긴 약속은 내일로 본다
+const fromUrl=()=>{const[u,k]=location.hash.slice(1).split('~'),t=/^([01]\d|2[0-3])([0-5]\d)$/.exec(u),x=t?until(+t[1],+t[2]):Math.max(MIN,Math.min(MAX,parseInt(u)||35));only=null;passed=x<=0?t[1]+':'+t[2]:null;if(k){const w=k.split('.');only=D[s].p.filter(p=>w.includes(key(p)))}plan(x>0?x:35)},base=()=>'#'+hm(T).replace(':',''),hash=()=>base()+(only?.length?'~'+only.map(key).join('.'):'');
 try{off=new Set(JSON.parse(sessionStorage.getItem('off'+D[s].at)))}catch{}
-const save=()=>{clearTimeout(hashAt);try{history.replaceState(history.state,'',hash());localStorage.setItem('jigak_eat',String(STAY[1]));if(location.pathname!='/')localStorage.setItem('jigak_st',D[s].at)}catch{}};
+const save=()=>{clearTimeout(hashAt);try{history.replaceState(history.state,'',hash());if(location.pathname!='/')localStorage.setItem('jigak_st',D[s].at)}catch{}};
 const keep=()=>{clearTimeout(hashAt);hashAt=setTimeout(()=>leaving?keep():save(),300)};
-const rememberStation=()=>{try{const last=saved('jigak_st');if(location.pathname=='/'&&last&&last!=D[s].at&&ST_MAP[last]){$('resume').innerHTML=`<a href="/${last}/${base()}">지난번 본 ${ST_MAP[last]} 이어서 보기 →</a>`;$('resume').hidden=false}else if(location.pathname!='/'){localStorage.setItem('jigak_st',D[s].at)}}catch{}};
+const rememberStation=()=>{try{const last=saved('jigak_st');if(location.pathname=='/'&&last&&last!=D[s].at&&STS.some(x=>x[0]==last)){$('resume').innerHTML=`<a href="/${last}/${base()}">지난번 본 ${STS.find(x=>x[0]==last)[1]} 이어서 보기 →</a>`;$('resume').hidden=false}else if(location.pathname!='/'){localStorage.setItem('jigak_st',D[s].at)}}catch{}};
 fromUrl();addEventListener('hashchange',()=>{fromUrl();prev=null;hide();draw()});
 const walk=p=>p[5]/WALK, go=p=>me?Math.hypot(p[2]-me[0],p[3]-me[1])*ROAD/WALK:walk(p), late=(p,t=T)=>Math.ceil(go(p)+walk(p)+STAY[p[1]]-t);
 const reach=k=>Math.max(0,(T-STAY[k])/2)*WALK/ROAD/VIEW*R;
@@ -116,14 +117,14 @@ const pt=(m,r)=>{const a=m/MAX*2*Math.PI;return[Math.sin(a)*r,-Math.cos(a)*r]};
 const xy=p=>{let x=p[2]/VIEW*R,y=-p[3]/VIEW*R,h=Math.hypot(x,y),m=R-5;return h>m?[x/h*m,y/h*m]:[x,y]};
 const way=()=>{const p=sel;if(!p||!p[6])return'';let q='';for(let i=0;i<p[6].length;i+=2)q=`${(p[6][i]/VIEW*R).toFixed(1)} ${(-p[6][i+1]/VIEW*R).toFixed(1)} `+q;const c=late(p)>0?'#d81e1e':'#0b5bd3',[x,y]=xy(p);const f=me&&xy([0,0,...me]);return(f?`<path d="M${f}L${x} ${y}" stroke="#fff" stroke-width="9"/><path d="M${f}L${x} ${y}" stroke="${c}" stroke-width="4" stroke-dasharray="7 5"/>`:"")+`<path d="M${q}" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path class="way" pathLength="1" d="M${q}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="8" fill="${c}" stroke="#fff" stroke-width="3"/>`};
 function dial(){
- // 눈금 숫자(r=154)와 외측 손잡이(r=184, 반지름 18 → 안쪽 166)를 분리해 어떤 시간에서도 숫자를 가리지 않는다.
- const [hx,hy]=pt(T,184),[ex,ey]=pt(T,170),big=T>MAX/2?1:0,lw=Math.max(54,D[s].st.length*12+10);let t='';
- for(let m=0;m<MAX;m+=5){const l=m%15==0,[a,b]=pt(m,170),[c,d]=pt(m,l?163:166);t+=`<path d="M${a} ${b}L${c} ${d}" stroke="#1b1413" stroke-width="${l?3:1.8}"/>`;if(l){const[e,f]=pt(m,152);t+=`<text x="${e}" y="${f+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1413">${m||90}</text>`}}
+ // 지도를 크게 보이려고 손잡이가 숫자 테두리 위를 돈다. 겹치는 숫자는 잠깐 뺀다.
+ const t0=Math.min(T,89.9),[hx,hy]=pt(t0,162),[ex,ey]=pt(t0,175),big=t0>MAX/2?1:0,lw=Math.max(54,D[s].st.length*12+10);let t='';
+ for(let m=0;m<MAX;m+=5){if(m%15){const[a,b]=pt(m,175),[c,d]=pt(m,169);t+=`<path d="M${a} ${b}L${c} ${d}" stroke="#1b1413" stroke-width="1.8"/>`}else if(Math.min(Math.abs(m-t0),MAX-Math.abs(m-t0))>5){const[e,f]=pt(m,162);t+=`<text x="${e}" y="${f+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1413">${m||90}</text>`}}
  const P=D[s].p.map((p,i)=>{const[x,y]=xy(p),l=late(p)>0;return l?`<path d="M${x-3.8} ${y-3.8}l7.6 7.6m0-7.6l-7.6 7.6" stroke="#d81e1e" stroke-width="2.5" stroke-linecap="round"/>`:`<circle cx="${x}" cy="${y}" r="6" fill="#0b5bd3" stroke="#fff" stroke-width="1.5"/>`}).join('');
- $('under').innerHTML=`<circle r="171" fill="#fff"/><path d="M0 0L0-170A170 170 0 ${big} 1 ${ex} ${ey}Z" fill="#ffd3cd"/>${t}<circle r="${R+3}" fill="#1b1413"/><circle r="${R}" fill="#f4efee"/><clipPath id="cut"><circle r="${R}"/></clipPath>${area(0,'fill="#fff"')}`;
+ $('under').innerHTML=`<circle r="176" fill="#fff"/><path d="M0 0L0-175A175 175 0 ${big} 1 ${ex} ${ey}Z" fill="#ffd3cd"/>${t}<circle r="${R+3}" fill="#1b1413"/><circle r="${R}" fill="#f4efee"/><clipPath id="cut"><circle r="${R}"/></clipPath>${area(0,'fill="#fff"')}`;
  if(shown!=s){shown=s;$('road').innerHTML=`<path d="${D[s].r}" stroke="#d3c9c6" stroke-width="9"/><path d="${D[s].m}" stroke="#b9aca8" stroke-width="22"/>`}
- $('over').innerHTML=`${area(0,'fill="none" stroke="#0b5bd3" stroke-width="3"')}${reach(1)>14?area(1,'fill="none" stroke="#0b5bd3" stroke-width="2" stroke-dasharray="5 5"'):''}<g opacity="${sel?.25:1}">${P}</g>${way()}<g><rect x="${-lw/2}" y="-9" width="${lw}" height="18" rx="2" fill="#1b1413"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${D[s].st}</text></g>${me?(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#1b1413" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">나</text>`)(xy([0,0,...me])):""}<circle cx="${hx}" cy="${hy}" r="18" fill="#1b1413" stroke="#fff" stroke-width="3.5"/><text x="${hx}" y="${hy+6}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${T}</text>`;
- $('dial').setAttribute('aria-valuenow',T);$('dial').setAttribute('aria-valuetext',T+'분 남음');
+ $('over').innerHTML=`${area(0,'fill="none" stroke="#0b5bd3" stroke-width="3"')}${reach(1)>14?area(1,'fill="none" stroke="#0b5bd3" stroke-width="2" stroke-dasharray="5 5"'):''}<g opacity="${sel?.25:1}">${P}</g>${way()}<g><rect x="${-lw/2}" y="-9" width="${lw}" height="18" rx="2" fill="#1b1413"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${D[s].st}</text></g>${me?(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#1b1413" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">나</text>`)(xy([0,0,...me])):""}<circle cx="${hx}" cy="${hy}" r="17" fill="#1b1413" stroke="#fff" stroke-width="3.5"/><text x="${hx}" y="${hy+6}" text-anchor="middle" font-size="${T>99?14:16}" font-weight="700" fill="#fff">${T>999?"90+":T}</text>`;
+ $('dial').setAttribute('aria-valuenow',Math.max(MIN,Math.min(MAX,T)));$('dial').setAttribute('aria-valuetext',`${hm(T)} 약속, ${T}분 남음`);if(document.activeElement!=$('at'))$('at').value=hm(T);
 }
 function thud(n){ // 도장 소리
  if(!ac||performance.now()-lastHit<70)return;lastHit=performance.now();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();
@@ -137,33 +138,39 @@ const slip=(x,i,l,tight)=>{const[m,L]=fit(x[0]),p=`<b>${L.map(esc).join(' <br>')
  return`<li><button data-i="${i}" class="${c}" ${r}>${p}</button><button class="drop" data-d="${i}" aria-label="${esc(x[0])} 떼기"><i>떼기</i></button></li>`};
 const rip=()=>{if(!ac)return;const n=ac.sampleRate*.2|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**2*(.5+.5*Math.sin(i/90));const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();f.type='highpass';f.frequency.value=1400;g.gain.value=.3;s.buffer=b;s.connect(f).connect(g).connect(ac.destination);s.start();navigator.vibrate?.(18)};
 const badge=l=>l>0?`${l}분 지각`:(l===0?'딱 맞음':(l>=-3?`${-l}분 아슬`:`${-l}분 여유`));
+const span=m=>m<60?m+'분':`${m/60|0}시간${m%60?` ${m%60}분`:''}`;
 function draw(){
- const p=D[s].p,L=p.map(x=>late(x)),n=L.filter(x=>x>0).length,ok=p.length-n;dial();
- $('big').textContent=ok?`${p.length}곳 중 ${n}곳 지각`:`${p.length}곳 전부 지각`;
- $('sub').textContent=`약속 ${T}분 전 · ${D[s].q} ${me?'경유':'왕복'} (카페 15분, 밥집 ${STAY[1]}분)`;
- $('tabs').innerHTML=['전부','카페','밥집',`생존 ${ok}`].map((x,i)=>`<button data-i="${i}" aria-pressed="${i==tab}">${x}</button>`).join('');
- $('eat').innerHTML='<span>밥은</span>'+[[15,'마시듯 15분'],[30,'사람답게 30분']].map(([m,x])=>`<button data-m="${m}" aria-pressed="${m==STAY[1]}">${x}</button>`).join('');
- let hits=0;
- $('list').innerHTML=p.map((x,i)=>{if((tab==1&&x[1])||(tab==2&&!x[1])||(tab==3&&(only?.length?!only.includes(x):L[i]>0)))return'';const l=L[i],h=prev&&prev[i]<=0&&l>0,tight=l<=0&&l>=-3;
-  if(tab==3)return slip(x,i,l,tight);
-  return`<li><button data-i="${i}" class="${l>0?'late':'ok'}${h?' hit':''}"><b>${esc(x[0])}</b><span class="meta"><small>AI ${x[4]}곳</small><span class="stamp${tight?' tight':''}">${badge(l)}</span></span></button></li>`}).join('')||`<li style="grid-column:1/-1;padding:18px 8px;font-weight:700">다녀올 수 있는 곳이 없어요. 그냥 기다려요.</li>`;$('list').className=tab==3&&(ok||only?.length)?'wall':'';torn=null;
- const left=p.filter((x,i)=>L[i]<=0&&!off.has(x[8])),gone=ok-left.length;$('pick').hidden=tab!=3||!ok&&!only;
- $('pick').innerHTML=only?.length?`<p><b>${only.length}곳만 남겨 보냈어요.</b> 하나 골라 답해 주세요.</p><button data-a="all">전체 보기</button>`:`<p>${only?'받은 가게가 이번 주 목록에 없어요. ':''}${!left.length?'다 뗐어요.':gone?`${gone}곳 뗐어요.`:'싫은 곳은 떼세요.'}</p>${gone?'<button data-a="undo">다시 붙이기</button>':''}${left.length?`<button data-a="send" class="pri">남은 ${left.length}곳 보내기</button>`:''}`;
- if(prev)hits=L.filter((l,i)=>l>0&&prev[i]<=0).length;if(hits){thud(hits);const g=$('big');g.classList.remove('pop');void g.offsetWidth;g.classList.add('pop')}prev=L;
- $('note').innerHTML=`카페 15분, 밥집 ${STAY[1]}분 머무는 기준이며 실제 도로를 따라 1분에 67m로 잽니다(신호 대기 제외, 여유 3분 이내면 '아슬'로 표시). ${me?'내 위치에서 가게까지는 직선거리에 ${ROAD}을 곱한 어림이에요. ':''}영업시간은 확인하지 않아요. 파란 원은 어림이에요. 가게 위치: 소상공인시장진흥공단 상가정보, Overture Maps. 길: OpenStreetMap, Overture Maps. 추천 가게는 ${WEEK.replace(/(\d+)-0?(\d+)-0?(\d+)/,"$1년 $2월 $3일")} 주에 AI 6곳이 답한 <a href="https://www.genrank.com/ko-kr/q/places-cafes--${D[s].slug}">${D[s].q} 카페</a>, <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">${D[s].q} 맛집</a>이고, 위치를 찾은 곳만 셌어요(세 곳 중 두 곳쯤). 매주 일요일 새 답으로 바뀝니다. 출처: <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">GenRank.com</a>`;
+ const p=D[s].p,L=p.map(x=>late(x)),n=L.filter(x=>x>0).length,ok=p.length-n,rec=only?.length;dial();
+ $('big').textContent=!ok?`${p.length}곳 전부 지각`:n?`${p.length}곳 중 ${n}곳 지각`:`${p.length}곳 모두 제시간`;
+ $('sub').textContent=T>0?`${hm(T)} ${D[s].st} 약속까지 ${span(T)} (카페 15분, 밥집 30분 있을 때)`:`${D[s].st} 약속 시간이 됐어요`;
+ $('box').hidden=!tab&&!only;$('tabs').hidden=!!rec;
+ // 밥집과 카페는 따로 고르고 따로 보낸다
+ const kind=tab==2?0:1,mine=x=>rec?only.includes(x):x[1]==kind,live=k=>p.filter((x,i)=>x[1]==k&&L[i]<=0).length,all=live(kind);
+ $('tabs').innerHTML=[[1,'밥집',1],[2,'카페',0]].map(([i,x,k])=>`<button data-i="${i}" aria-pressed="${kind==k}">${x} ${live(k)}</button>`).join('');
+ const S=p.map((x,i)=>!mine(x)||!rec&&L[i]>0?'':slip(x,i,L[i],L[i]<=0&&L[i]>=-3)).join(''),other=live(1-kind);
+ $('list').innerHTML=S||`<li style="grid-column:1/-1;padding:18px 8px;font-weight:700">다녀올 수 있는 ${kind?'밥집이':'카페가'} 없어요. ${other?`${kind?'카페는':'밥집은'} ${other}곳 있고, `:''}${kind?'밥집은':'카페는'} 약속 ${Math.min(...p.map((x,i)=>x[1]==kind?L[i]+T:999))}분 전부터 있어요.</li>`;$('list').className=S?'wall':'';torn=null;
+ const left=p.filter((x,i)=>x[1]==kind&&L[i]<=0&&!off.has(x[8])),gone=all-left.length;$('pick').hidden=!S&&!only;
+ $('pick').innerHTML=rec?`<p><b>${only.length}곳만 남겨 보냈어요.</b> 하나 골라 답해 주세요.</p><button data-a="all">전체 보기</button>`:`<p>${only?'받은 가게가 이번 주 목록에 없어요. ':''}${!all?'':!left.length?'다 뗐어요.':gone?`${gone}곳 뗐어요.`:'싫은 곳은 떼세요.'}</p>${gone?'<button data-a="undo">다시 붙이기</button>':''}${left.length?`<button data-a="send" class="pri">남은 ${left.length}곳 보내기</button>`:''}`;
+ const hits=prev?L.filter((l,i)=>l>0&&prev[i]<=0).length:0;if(hits){thud(hits);const g=$('big');g.classList.remove('pop');void g.offsetWidth;g.classList.add('pop')}prev=L;
+ $('note').innerHTML=`카페 15분, 밥집 30분 머무는 기준이며 실제 도로를 따라 1분에 67m로 잽니다(신호 대기 제외, 여유 3분 이내면 '아슬'로 표시). ${me?`내 위치에서 가게까지는 직선거리에 ${ROAD}을 곱한 어림이에요. `:''}영업시간은 확인하지 않아요. 파란 원은 어림이에요. 가게 위치: 소상공인시장진흥공단 상가정보, Overture Maps. 길과 역: OpenStreetMap, Overture Maps. 추천 가게는 ${WEEK.replace(/(\d+)-0?(\d+)-0?(\d+)/,"$1년 $2월 $3일")} 주에 AI 6곳이 답한 <a href="https://www.genrank.com/ko-kr/q/places-cafes--${D[s].slug}">${D[s].q} 카페</a>, <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">${D[s].q} 맛집</a>이고, 위치를 찾은 곳만 셌어요(세 곳 중 두 곳쯤). 매주 일요일 새 답으로 바뀝니다. 출처: <a href="https://www.genrank.com/ko-kr/q/places-dining--${D[s].slug}">GenRank.com</a>`;
 }
-const set=m=>{m=Math.max(10,Math.min(MAX,Math.round(m)));if(m!=T){T=m;close();draw();keep()}};
-const hide=()=>{$('go').hidden=true;sel=null};
+const set=m=>{m=Math.max(MIN,Math.min(MAX,Math.round(m)));if(m!=T){plan(m);say('');close();draw();keep()}};
+const hide=()=>{$('go').hidden=true;sel=null;tick()};
+// 시간이 가면 남은 분도 준다. 가게 창이 열려 있으면 그 시각도 같이 고친다
+const tick=()=>{const m=Math.max(0,A-now());if(m==T)return;T=m;if(sel){$('plan').innerHTML=times(sel);dial()}else draw()};setInterval(tick,5e3);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 const close=()=>{const o=!$('go').hidden;hide();if(o&&history.state?.go){leaving=true;history.back()}};
 const wake=()=>{try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}};
 let drag=false;const ang=e=>{const b=$('dial').getBoundingClientRect();return((Math.atan2(e.clientX-b.left-b.width/2,-(e.clientY-b.top-b.height/2))/(2*Math.PI)+1)%1)*MAX};
-$('dial').addEventListener('pointerdown',e=>{wake();drag=true;$('dial').setPointerCapture(e.pointerId);const b=$('dial').getBoundingClientRect();if(Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)>b.width*.32)set(ang(e))});
+$('dial').addEventListener('pointerdown',e=>{wake();drag=true;$('dial').setPointerCapture(e.pointerId);const b=$('dial').getBoundingClientRect();if(Math.hypot(e.clientX-b.left-b.width/2,e.clientY-b.top-b.height/2)>b.width*.39)set(ang(e))});
 $('dial').addEventListener('pointermove',e=>{if(!drag)return;const m=ang(e);if(Math.abs(m-T)<MAX/2)set(m)});
 for(const x of['pointerup','pointercancel'])$('dial').addEventListener(x,()=>drag=false);
 $('dial').addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1,PageUp:10,PageDown:-10}[e.key];if(k){e.preventDefault();wake();set(T+k)}});
-$('st').addEventListener('click',e=>{const a=e.target.closest('a');if(a)a.hash=base()});$('st').querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=+b.dataset.i;draw()}});
-const hm=m=>new Date(Date.now()+m*6e4).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false});
+$('st').addEventListener('change',e=>{location.href=`/${e.target.value}/${base()}`});addEventListener('pageshow',()=>{$('st').value=D[s].at;tick()});
+$('at').addEventListener('input',e=>{const[h,m]=e.target.value.split(':');if(!m)return;const x=until(+h,+m);if(x<=0)return say(`${e.target.value}은 벌써 지났어요. 약속 시간을 다시 넣어 주세요.`);wake();say('');if(x!=T){plan(x);close();draw();keep()}});
+$('at').addEventListener('blur',()=>{$('at').value=hm(T)});
+const show=i=>{tab=i;try{history.replaceState({...history.state,tab},'')}catch{}close();draw()};
+$('rec').addEventListener('click',()=>{wake();only=null;const p=D[s].p.filter(x=>late(x)<=0);show(tab||(p.length&&!p.some(x=>x[1])?2:1));keep();$('box').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
 function saveIcs(name,leaveMin){
  const fmt=d=>d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
  const st=new Date(Date.now()+Math.max(1,leaveMin)*6e4),en=new Date(st.getTime()+3e5);
@@ -171,68 +178,74 @@ function saveIcs(name,leaveMin){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));a.download='ai-jigak-alarm.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 // 신호에 걸릴 것까지 쳐서 3분 일찍 일어난다. 그만큼 남지 않으면 남은 만큼만 일찍 일어난다.
-function openShop(p,push){const g=Math.ceil(go(p)),w=Math.ceil(walk(p)),l=late(p),early=Math.min(3,Math.max(0,-l)),leave=Math.max(1,T-w-early);
- $('goin').innerHTML=l>0?`<h2>${esc(p[0])}, ${l}분 지각</h2><p>가는 데 ${g}분, ${me?'거기서 역까지':'오는 데'} ${w}분. ${STAY[p[1]]}분만 있어도 ${T}분 안에 못 와요.</p>`:`<h2>${esc(p[0])}, ${l>=-3?'아슬하게 다녀와요':'다녀올 수 있어요'}</h2><ol><li><time>${hm(0)}</time>지금 출발, 걸어서 ${g}분</li><li><time>${hm(leave)}</time>자리에서 일어나기 (${early==3?'신호 대기 3분 포함':'신호에 걸리면 늦어요'})</li><li><time>${hm(T)}</time>${D[s].st} 약속</li></ol>`;$('goin').innerHTML+=more(p,l,leave);
+const leaveIn=p=>Math.max(1,T-Math.ceil(walk(p))-Math.min(3,Math.max(0,-late(p))));
+const times=p=>{const g=Math.ceil(go(p)),w=Math.ceil(walk(p)),l=late(p);return l>0?`<h2>${esc(p[0])}, ${l}분 지각</h2><p>가는 데 ${g}분, ${me?'거기서 역까지':'오는 데'} ${w}분. ${STAY[p[1]]}분만 있어도 ${T}분 안에 못 와요.</p>`:`<h2>${esc(p[0])}, ${l>=-3?'아슬하게 다녀와요':'다녀올 수 있어요'}</h2><ol><li><time>${hm(0)}</time>지금 출발, 걸어서 ${g}분</li><li><time>${hm(leaveIn(p))}</time>자리에서 일어나기 (${-l>=3?'신호 대기 3분 포함':'신호에 걸리면 늦어요'})</li><li><time>${hm(T)}</time>${D[s].st} 약속</li></ol>`};
+function openShop(p,push){
+ $('goin').innerHTML=`<div id="plan">${times(p)}</div>`+more(p,late(p));
  // 뒤로 가기로 창이 닫히고, 자세히 보고 돌아오면 다시 열리게 방문 기록에 한 칸 남긴다
  if(push){save();const open=history.state?.go;history[open?'replaceState':'pushState']({go:p[9],tab},'',hash())}
  $('go').hidden=false;sel=p;dial();scrollTo({top:$('dial').getBoundingClientRect().top+scrollY-8-(window.jigakAlarm?.height()||0),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 const setOff=()=>{try{sessionStorage.setItem('off'+D[s].at,JSON.stringify([...off]))}catch{}close();draw()};
 $('list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.d){const n=[...$('list').querySelectorAll('.drop')].indexOf(b);const k=D[s].p[b.dataset.d][8];if(off.delete(k)){setOff();if(!e.detail)$('list').querySelector(`.drop[data-d="${b.dataset.d}"]`)?.focus();return}wake();rip();off.add(torn=k);setOff();if(!e.detail){const r=$('list').querySelectorAll('.drop');(r[Math.min(n,r.length-1)]||$('pick').querySelector('button')).focus()}return}last=b.dataset.i;openShop(D[s].p[last],true);if(!e.detail)$('x').focus({preventScroll:true})});
 $('pick').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
- if(a=='undo'){off.clear();setOff()}
- if(a=='all'){only=null;close();draw();keep()}
- if(a=='send'){const l=D[s].p.filter(p=>late(p)<=0&&!off.has(p[8]));await share(b,`${hm(T)} ${D[s].st} 약속 전에 다녀올 수 있는 ${l.length==1?l[0][0]:`${l.length}곳이야. 하나 골라 줘`}`,location.origin+`/${D[s].at}/`+`#${T}-${STAY[1]}~`+l.map(key).join('.'))}});
+ if(a=='undo'){for(const x of D[s].p)if(x[1]==(tab==2?0:1))off.delete(x[8]);setOff()}
+ if(a=='all'){only=null;tab=tab||1;close();draw();keep()}
+ if(a=='send'){const l=D[s].p.filter(p=>p[1]==(tab==2?0:1)&&late(p)<=0&&!off.has(p[8]));await share(b,`${hm(T)} ${D[s].st} 약속 전에 다녀올 수 있는 ${l.length==1?l[0][0]:`${tab==2?'카페':'밥집'} ${l.length}곳이야. 하나 골라 줘`}`,location.origin+`/${D[s].at}/`+base()+'~'+l.map(key).join('.'))}});
 $('list').addEventListener('animationend',e=>{if(e.animationName=='fall')e.target.remove()});
 const byState=()=>{const g=history.state?.go;return g&&D[s].p.find(x=>x[9]==g)};
 addEventListener('popstate',()=>{leaving=false;const p=byState();if(p)openShop(p);else{hide();dial()}});
 const leaveShop=()=>{close();dial();$('list').querySelector(`[data-i="${last}"]`)?.focus({preventScroll:true})};
 document.addEventListener('keydown',e=>{if(e.key!='Escape')return;$('hits').hidden=true;if(!$('go').hidden)leaveShop()});
-const more=(p,l,leave)=>{const o=D[s],la=(o.lat+p[3]/110950).toFixed(6),ln=(o.lng+p[2]/(111320*Math.cos(o.lat*Math.PI/180))).toFixed(6);
- const alm=l<=0?`<button id="alm" class="alm" data-m="${leave}">일어날 때 알람</button><button id="ics" data-m="${leave}">달력 알람</button>`:'';
+const more=(p,l)=>{const o=D[s],la=(o.lat+p[3]/110950).toFixed(6),ln=(o.lng+p[2]/(111320*Math.cos(o.lat*Math.PI/180))).toFixed(6);
+ const alm=l<=0?`<button id="alm" class="alm">일어날 때 알람</button><button id="ics">달력 알람</button>`:'';
  return(p[7]?`<p class="said"><b>${esc(p[7][0])}의 말</b>“${esc(p[7][1])}”</p>`:'')+`<div class="act">${alm}<button id="send" class="pri">보내기</button><a href="https://map.kakao.com/link/to/${encodeURIComponent(p[0].replace(/[,/]/g,' '))},${la},${ln}" target="_blank" rel="noopener">길 찾기</a><a href="/${o.at}/shop/${encodeURIComponent(p[9])}/">자세히</a><a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(p[8])}" target="_blank" rel="noopener">GenRank</a></div>${l<=0?'<p class="tip">영업시간은 확인하지 않았어요. 가기 전에 봐 주세요. 폰 화면을 끄면 알람이 안 울릴 수 있어요. 끌 거면 달력 알람을 쓰세요.</p>':''}`};
 async function share(b,text,url){try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+' '+url);b.textContent='복사했어요'}}catch(x){if(x.name!='AbortError')b.textContent='못 보냈어요'}}
 $('go').addEventListener('click',async e=>{
  if(!sel)return;
- const alm=e.target.closest('#alm');if(alm){window.jigakAlarm?.start(sel[0],D[s].st,+alm.dataset.m);alm.textContent='알람 켜짐';return}
- const ics=e.target.closest('#ics');if(ics){saveIcs(sel[0],+ics.dataset.m);ics.textContent='달력 저장됨';return}
+ const alm=e.target.closest('#alm');if(alm){window.jigakAlarm?.start(sel[0],D[s].st,leaveIn(sel));alm.textContent='알람 켜짐';return}
+ const ics=e.target.closest('#ics');if(ics){saveIcs(sel[0],leaveIn(sel));ics.textContent='달력 저장됨';return}
  const b=e.target.closest('#send');if(!b)return;const l=late(sel),url=location.origin+location.pathname+base();
  const text=l>0?`${sel[0]} 갔다 오면 ${l}분 지각이래. 그냥 ${D[s].st}에서 기다릴게`:`${sel[0]} 들렀다가 ${hm(T)}까지 ${D[s].st}으로 갈게`;
  await share(b,text,url)});
 $('x').addEventListener('click',leaveShop);
-$('eat').addEventListener('click',e=>{const b=e.target.closest('button');if(b){wake();STAY[1]=+b.dataset.m;close();draw();keep()}});
 const say=(t,retry)=>{$('where').innerHTML=t?esc(t)+(retry?'<button type="button" id="retry">다시 시도</button>':''):''};
 $('where').addEventListener('click',e=>{if(e.target.closest('#retry')){spots=null;look()}});
 const mine=()=>JSON.parse(sessionStorage.getItem('me')||'null');
-const ll=(x,y)=>{const o=D[s];return[o.lat+y/110950,o.lng+x/(111320*Math.cos(o.lat*Math.PI/180))]};
-function put(m){ // m=[위도,경도,이름]. 위치는 이 기기 안에서만 쓰고 어디에도 보내지 않는다
- me=null;$('hits').hidden=true;try{m?sessionStorage.setItem('me',JSON.stringify(m)):sessionStorage.removeItem('me')}catch{}
- if(m){const o=D[s],x=(m[1]-o.lng)*111320*Math.cos(o.lat*Math.PI/180),y=(m[0]-o.lat)*110950,h=Math.hypot(x,y);
-  if(h>FAR)say(`${m[2]}: ${o.st}에서 ${(h/1000).toFixed(h<1e4?1:0)}km 떨어져 있어 걸어서는 못 가요. ${o.st}에서 출발하는 걸로 보여 줄게요.`);
-  else{me=[Math.round(x),Math.round(y)];say('')}}else say('');
- $('q').value=me?m[2]:'';$('gps').textContent=me?'지우기':'지금 위치';prev=null;close();draw()}
+const dist=(o,m)=>Math.hypot((m[1]-o[3])*111320*Math.cos(o[2]*Math.PI/180),(m[0]-o[2])*110950),near=m=>STS.map(o=>[dist(o,m),o]).sort((a,b)=>a[0]-b[0])[0],kmt=h=>(h/1000).toFixed(h<1e4?1:0)+'km',keepMe=m=>{try{m?sessionStorage.setItem('me',JSON.stringify(m)):sessionStorage.removeItem('me')}catch{}};
+// 위치를 넣으면 거기서 가장 가까운 역으로 약속 장소를 맞춘다. m=[위도,경도,이름]. 위치는 이 기기 안에서만 쓰고 어디에도 보내지 않는다
+function pickMe(m){$('hits').hidden=true;if(!m){keepMe();return put(null)}const[h,o]=near(m);
+ if(h>FAR){keepMe();put(null);$('q').value=m[2];return say(`${m[2]}에서 가장 가까운 ${o[1]}도 ${kmt(h)} 떨어져 있어 걸어서는 못 가요. 지금은 ${STS.map(x=>x[1]).join(', ')} 둘레에서만 돼요.`)}
+ keepMe(m);if(o[0]!=D[s].at){location.href=`/${o[0]}/${base()}`;return}put(m)}
+function put(m){me=null;nm=null;let t='';
+ if(m){const o=STS.find(x=>x[0]==D[s].at),h=dist(o,m);if(h>FAR){keepMe();t=`${m[2]}에서 ${o[1]}까지는 ${kmt(h)}라 걸어서 못 가요. ${o[1]}에서 출발하는 걸로 셌어요.`}
+  else{nm=m[2];if(h>150)me=[Math.round((m[1]-o[3])*111320*Math.cos(o[2]*Math.PI/180)),Math.round((m[0]-o[2])*110950)];t=me?`${nm}에서 가게에 들렀다 ${o[1]}까지 걷는 시간으로 셌어요.`:`${o[1]}에서 출발해요.`}}
+ say(t);$('q').value=nm||'';$('gps').textContent=nm?'지우기':'지금 위치';prev=null;close();draw()}
 const norm=t=>t.toLowerCase().replace(/[^0-9a-z가-힣]/g,'');
-async function look(){const k=norm($('q').value);if(!k){$('hits').hidden=true;say('');return[]}
+const list=f=>{$('hits').innerHTML=f.map(x=>{const[h,o]=near([x[1],x[2]]);return`<li><button type="button" data-a="${x[1]}" data-o="${x[2]}"><b>${esc(x[0])}</b><span>${h<150?'약속 장소로':`${o[1]}에서 ${h<1000?Math.round(h/10)*10+'m':kmt(h)}`}</span></button></li>`}).join('');$('hits').hidden=!f.length;return f},HOME=STS.map(x=>[x[1],x[2],x[3],norm(x[1])]);
+async function look(){let k=norm($('q').value);if(!k){say('');list(HOME);return[]}
  if(!spots){
   if(navigator.onLine===false){say('인터넷이 끊겨 장소 목록을 못 불러왔어요.',true);return[]}
   const slow=setTimeout(()=>say('장소 목록을 불러오는 중이에요. 연결이 느립니다.'),3000);
-  try{const r=await fetch(`/spots/${D[s].at}.json`,{signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(!r.ok)throw 0;spots=(await r.json()).map(x=>[...x,norm(x[0])]);say('')}
+  try{const r=await fetch('/spots.json',{signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(!r.ok)throw 0;spots=(await r.json()).map(x=>[...x,norm(x[0])]);say('')}
   catch{say('장소 목록을 못 불러왔어요. 잠시 뒤 다시 해 주세요.',true);return[]}
   finally{clearTimeout(slow)}
  }
  if(k!=norm($('q').value))return[];
- const own=D[s].p.map(p=>[p[0],p[2],p[3],norm(p[0])]),f=[[D[s].st,0,0,norm(D[s].st)],...spots,...own].map((x,i)=>[x[3]==k?0:x[3].startsWith(k)?1:x[3].includes(k)?2:9,i,x]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]).filter((x,i,a)=>a.findIndex(y=>y[3]==x[3])==i).slice(0,5);
- say(f.length?'':`${D[s].st} 둘레에서 못 찾았어요. 가까운 역이나 건물, 가게 이름으로 찾아 보세요.`);
- $('hits').innerHTML=f.map(x=>`<li><button type="button" data-x="${x[1]}" data-y="${x[2]}"><b>${esc(x[0])}</b><span>역에서 ${Math.round(Math.hypot(x[1],x[2])/10)*10}m</span></button></li>`).join('');$('hits').hidden=!f.length;return f}
-$('q').addEventListener('input',()=>{if(me){const v=$('q').value;put(null);$('q').value=v}look()});
-$('me').addEventListener('submit',async e=>{e.preventDefault();if(me)return;const f=await look();if(f[0])put([...ll(f[0][1],f[0][2]),f[0][0]]),$('q').blur()});
-$('hits').addEventListener('click',e=>{const b=e.target.closest('button');if(b)put([...ll(+b.dataset.x,+b.dataset.y),b.querySelector('b').textContent])});
+ // 이름이 똑같은 곳, 역 이름, 8개 역 둘레 순서로 보여 준다
+ const o=D[s],own=o.p.map(p=>[p[0],o.lat+p[3]/110950,o.lng+p[2]/(111320*Math.cos(o.lat*Math.PI/180)),norm(p[0])]),pool=[...HOME,...spots,...own],find=k=>pool.map((x,i)=>[x[3]==k||x[3]==k+'역'?0:x[3].startsWith(k)?1:x[3].includes(k)?2:9,i,x]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]).filter((x,i,a)=>a.findIndex(y=>y[3]==x[3]&&near([y[1],y[2]])[1]==near([x[1],x[2]])[1])==i).slice(0,5);
+ let f=find(k);if(!f.length&&/.{2,}[동구시읍면]$/.test(k))f=find(k.slice(0,-1)); // 역삼동은 역삼역으로 찾아 준다
+ say(f.length?'':'못 찾았어요. 가까운 지하철역 이름으로 찾아 보세요.');return list(f)}
+$('q').addEventListener('input',()=>{if(nm){const v=$('q').value;pickMe(null);$('q').value=v}look()});
+$('q').addEventListener('focus',()=>{if(!nm)look()});
+$('me').addEventListener('submit',async e=>{e.preventDefault();if(nm)return;const f=await look();if(f[0])$('q').blur(),pickMe([f[0][1],f[0][2],f[0][0]])});
+$('hits').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickMe([+b.dataset.a,+b.dataset.o,b.querySelector('b').textContent])});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#me'))$('hits').hidden=true});
-$('gps').addEventListener('click',()=>{if(me)return put(null);if(!navigator.geolocation)return say('이 브라우저에서는 위치를 못 써요. 이름으로 찾아 주세요.');say('위치를 찾는 중이에요.');
- navigator.geolocation.getCurrentPosition(g=>put([g.coords.latitude,g.coords.longitude,'지금 있는 곳']),x=>say(x.code==1?'위치 권한이 꺼져 있어요. 이름으로 찾아 주세요.':'위치를 못 찾았어요. 이름으로 찾아 주세요.'),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})});
+$('gps').addEventListener('click',()=>{if(nm)return pickMe(null);if(!navigator.geolocation)return say('이 브라우저에서는 위치를 못 써요. 이름으로 찾아 주세요.');say('위치를 찾는 중이에요.');
+ navigator.geolocation.getCurrentPosition(g=>pickMe([g.coords.latitude,g.coords.longitude,'지금 있는 곳']),x=>say(x.code==1?'위치 권한이 꺼져 있어요. 이름으로 찾아 주세요.':'위치를 못 찾았어요. 이름으로 찾아 주세요.'),{enableHighAccuracy:true,timeout:10000,maximumAge:60000})});
 addEventListener('offline',()=>say('인터넷 연결이 끊겼어요. 이미 열린 역은 그대로 돌려 볼 수 있어요.'));
 addEventListener('online',()=>say(''));
 rememberStation();
 let m0=null;try{m0=mine()}catch{}
-tab=only?3:history.state?.tab||0;m0?put(m0):draw();
-const back=byState();if(back)openShop(back);else if(only)$('tabs').scrollIntoView();
+tab=history.state?.tab||0;m0?put(m0):draw();if(passed)say(`${passed} 약속은 벌써 지났어요. 약속 시간을 다시 넣어 주세요.`);
+const back=byState();if(back)openShop(back);else if(only)$('box').scrollIntoView();
 }</script></body></html>

@@ -153,9 +153,9 @@ def page(o,home=False):
     n=sum(late(p)>0 for p in o['p']); all_=len(o['p']); path='/' if home else f'/{AT[o["slug"]]}/'
     big=f'{all_}곳 전부 지각' if n==all_ else f'{all_}곳 중 {n}곳 지각'
     title='AI 말대로 가면 지각' if home else f"{o['st']} 약속 전 AI 추천 맛집, 카페: {big}"
-    desc=f"{o['st']} 약속 35분 전, AI가 추천한 {o['q']} 맛집과 카페에 걸어갔다 오면 {big}. 남은 시간을 돌리면 제시간에 돌아올 수 있는 곳만 남아요."
+    desc=f"{o['st']} 약속 35분 전, AI가 추천한 {o['q']} 맛집과 카페에 걸어갔다 오면 {big}. 약속 시간을 넣으면 제시간에 돌아올 수 있는 곳만 골라 줘요."
     head=head_meta(title,desc,path,f'/og/{AT[o["slug"]]}.png')
-    st=''.join(f'<a href="/{AT[x["slug"]]}/"{(" aria-current=\"page\"" if x is o else "")}>{e(x["st"])}</a>' for x in AREAS)
+    st=''.join(f'<option value="{AT[x["slug"]]}"{" selected" if x is o else ""}>{e(x["st"])}</option>' for x in AREAS)
     def item(p):
         l=late(p); tight=l<=0 and l>=-3
         return f'<li><button class="{"late" if l>0 else "ok"}"><b>{e(p[0])}</b><span class="meta"><small>AI {p[4]}곳</small><span class="stamp{" tight" if tight else ""}">{badge(l)}</span></span></button></li>'
@@ -168,9 +168,9 @@ def page(o,home=False):
     F={
         '<!--HEAD-->':head,'<!--ST-->':st,'<!--BIG-->':big,
         '<!--SUB-->':f"약속 35분 전 · {o['q']} 왕복 (카페 15분, 밥집 30분)",
-        '<!--PH-->':f"{o['st']}에 있어요",'<!--SRC-->':src_bar,
+        '<!--PH-->':'역, 건물, 가게 이름','<!--SRC-->':src_bar,
         '<!--LIST-->':''.join(map(item,o['p'])),'<!--FACT-->':fact_block(o['slug']),
-        '/*DATA*/':js,'/*WEEK*/':D['week'],'/*ROAD*/':str(ST['road_med']),
+        '/*DATA*/':js,'/*STS*/':json.dumps([[AT[x['slug']],x['st'],x['lat'],x['lng']] for x in AREAS],ensure_ascii=False,separators=(',',':')),'/*WEEK*/':D['week'],'/*ROAD*/':str(ST['road_med']),
     }
     assert all(SRC.count(k)==1 for k in F), [k for k in F if SRC.count(k)!=1]
     return re.sub('|'.join(map(re.escape,F)),lambda m:F[m[0]],SRC)

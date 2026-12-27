@@ -1,19 +1,21 @@
-"""내 위치 칸에서 찾을 이름을 역마다 추려 site/spots/에 둔다. Overture(cache/places.parquet)에서 역 2.5km 안, 믿을 만한 곳만 쓴다."""
-import json,math,os,re,sys
+"""내 위치 칸에서 찾을 이름을 site/spots.json 하나에 둔다. 역은 cache/stations.json에서 전부, 나머지는 Overture(cache/places.parquet)에서 8개 역 2.5km 안의 믿을 만한 곳만 쓴다."""
+import json,os,re,sys
 import pyarrow.parquet as pq
 sys.path.insert(0,'.')
-from build import AT
 from locate import km
 if __name__=='__main__':
-    A=json.load(open('data/names.json'))['areas'];T=[(r['names']['primary'].strip(),r['bbox']['ymin'],r['bbox']['xmin'],r['confidence'] or 0,r['basic_category']) for r in pq.read_table('cache/places.parquet').to_pylist() if (r['names'] or {}).get('primary') and r['operating_status']!='permanently_closed']
-    os.makedirs('site/spots',exist_ok=True)
-    for k,v in A.items():
-        L=[]
-        for n,a,b,c,t in T:
-            if abs(a-v['lat'])>.03 or not re.search('[가-힣]',n) or len(n)>28 or km(a,b,v['lat'],v['lng'])>2.5: continue
-            st=t=='train_station' and re.search('역( |$|\\()',n)
-            if c>=.9 or (st and c>=.75): L.append((not st,-c,n,round((b-v['lng'])*111320*math.cos(math.radians(v['lat']))),round((a-v['lat'])*110950)))
-        out=[];seen=set()
-        for _,_,n,x,y in sorted(L):
-            if n not in seen and len(out)<6000: seen.add(n);out.append([n,x,y])
-        f=f'site/spots/{AT[k]}.json';json.dump(out,open(f,'w'),ensure_ascii=False,separators=(',',':'));print(v['st'],len(out),os.path.getsize(f)//1024,'KB',[o[0] for o in out[:6]])
+    A=json.load(open('data/names.json'))['areas'].values();L=[]
+    for n,c,a,b in json.load(open('cache/stations.json',encoding='utf-8')):
+        n=re.sub(r'\s*\(.*','',n).strip()
+        if c!='bus_station' and re.search('[가-힣]',n): L.append((0,0,n if n.endswith('역') else n+'역',round(a,5),round(b,5)))
+    st=len({x[2] for x in L})
+    for r in pq.read_table('cache/places.parquet').to_pylist():
+        n=((r['names'] or {}).get('primary') or '').strip();a,b,c=r['bbox']['ymin'],r['bbox']['xmin'],r['confidence'] or 0
+        if c<.9 or r['basic_category']=='train_station' or r['operating_status']=='permanently_closed' or not re.search('[가-힣]',n) or len(n)>28: continue
+        if any(abs(a-v['lat'])<.03 and km(a,b,v['lat'],v['lng'])<=2.5 for v in A): L.append((1,-c,n,round(a,5),round(b,5)))
+    out=[];seen={}
+    for _,_,n,a,b in sorted(L):
+        if any(km(a,b,x,y)<1.5 for x,y in seen.get(n,[])): continue
+        seen.setdefault(n,[]).append((a,b));out.append([n,a,b])
+    f='site/spots.json';json.dump(out,open(f,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+    print(len(out),'곳, 역',st,os.path.getsize(f)//1024,'KB')
