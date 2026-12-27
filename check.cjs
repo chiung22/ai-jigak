@@ -25,6 +25,8 @@ await Promise.all([[320,568],[360,640],[390,844],[412,915],[720,900],[1280,800]]
   ok(/\/seongsu\/shop\//.test(a[1]),a[1]);
   ok(/genrank\.com\/ko-kr\/e\/.+/.test(a[2]),a[2]);
   await p.click('#alm');await p.waitForTimeout(200);ok(await p.locator('#alarm-bar').isVisible(),'일어날 때 알람 켜짐');
+  const name=await p.innerText('#goin h2');await p.locator('.act a',{hasText:'자세히'}).click();await p.waitForURL(/shop/);ok(await p.locator('#alarm-bar').isVisible(),'자세히 쪽에서도 알람 이어짐');
+  await p.goBack();await p.waitForTimeout(500);ok(await p.locator('#go').isVisible()&&await p.innerText('#goin h2')==name,'돌아오면 가게 창이 열려 있음');
   await p.click('#alarm-stop');await p.waitForTimeout(100);ok(!(await p.locator('#alarm-bar').isVisible()),'알람 끄기');
   await p.click('#send');await p.waitForTimeout(100);const t=await p.evaluate(()=>navigator.clipboard.readText());ok(/들렀다가 \d\d:\d\d까지 성수역으로 갈게 http.+#\d+$/.test(t),t);
   await p.click('#x');
@@ -36,6 +38,11 @@ await Promise.all([[320,568],[360,640],[390,844],[412,915],[720,900],[1280,800]]
   await p.click('#gps');await p.waitForTimeout(100);
   await p.fill('#q','없는장소테스트xyz');await p.waitForTimeout(300);ok(/못 찾았어요/.test(await p.textContent('#where')),'없는 장소 안내');
  }
+ if(w===360||w===412){
+  await p.goto(U+'/seongsu/#60');const u=p.url();await p.locator('#list button').first().click();await p.goBack();await p.waitForTimeout(200);ok(p.url()==u&&await p.locator('#go').isHidden(),'뒤로 가기는 창만 닫음');
+  await p.goto(U+'/');await p.locator('#dial').focus();await p.keyboard.press('ArrowRight');await p.waitForTimeout(400);await p.reload();ok(await p.locator('#resume').isVisible(),'다이얼을 돌려도 지난번 역이 남음');
+ }
+ if(w<400)for(const u of['/cafe/','/dining/','/report/','/q/places-dining--seoul-jongno/']){await p.goto(U+u);ok(await p.evaluate(()=>[...document.querySelectorAll('.tbl-wrap')].every(x=>x.scrollWidth<=x.clientWidth)),`표가 잘림 ${u} ${w}`)}
  ok(!er.length,`${w}px 에러: `+er.join());
  if(w==390)console.log(first,'| overlap:',overlap);
 }));

@@ -46,7 +46,10 @@ for k,v in A.items():
         if cl in('primary','secondary','tertiary','trunk','residential','unclassified','living_street','pedestrian') and min(math.hypot(*q) for q in c)<1300: lines.append((cl,c))
     XY=np.array(XY);e=np.array(E);n=len(XY);M=coo_matrix((e[:,2],(e[:,0].astype(int),e[:,1].astype(int))),shape=(n,n)).tocsr()
     lab=connected_components(M,directed=False)[1];main=np.where(lab==np.bincount(lab).argmax())[0];tr=cKDTree(XY[main])
-    s0,si=tr.query((0,0));src=main[si];d,pr=dijkstra(M,directed=False,indices=src,return_predecessors=True)
+    # 역은 출구와 지하 통로로 사방에 이어진다. 길 지도에는 큰길을 건너는 곳이 빠져 있기도 해서, 역 120m 안의 길은 역에서 바로 나갈 수 있다고 본다.
+    near=main[tr.query_ball_point((0,0),120)];src=n;XY=np.vstack([XY,[0,0]])
+    if len(near)==0: near=main[[tr.query((0,0))[1]]]
+    M.resize(n+1,n+1);M=M.tolil();M[src,near]=np.maximum(np.hypot(*XY[near].T)*1.2,.1);M=M.tocsr();d,pr=dijkstra(M,directed=False,indices=src,return_predecessors=True)
 
     # 같은 역·같은 업종에서 좌표 30m 이내 & 이름이 겹치는 중복 엔티티를 하나로 병합한다.
     merged=[]
@@ -77,19 +80,23 @@ for k,v in A.items():
                 items.append({'name':clean,'ki':ki,'x':x,'y':y,'said':dict(s[2]),'slug':s[3],'slugs':[s[3]],'bk':bk})
         merged.extend(items)
 
+    # AI가 카페로도 밥집으로도 부른 같은 가게는 한 번만 센다. 더 많은 AI가 부른 쪽에 두고, 같으면 카페로 둔다.
+    for q in [m for m in merged if m['ki']==1]:
+        c=next((m for m in merged if m['ki']==0 and (m['slug']==q['slug'] or m['bk']==q['bk'] and math.hypot(m['x']-q['x'],m['y']-q['y'])<=30)),None)
+        if not c: continue
+        keep,drop=(q,c) if len(q['said'])>len(c['said']) else (c,q)
+        print('  카페와 밥집에 함께 나옴:',keep['name']); keep['said']={**drop['said'],**keep['said']}; merged.remove(drop)
+
     P=[];K={re.sub(r'[^0-9a-z가-힣]','',re.sub(r'\([^)]*\)','',g[0].lower())) for g in v['names']}
     for m in merged:
         x,y=m['x'],m['y'];h=math.hypot(x,y)
-        sd,ni=tr.query((x,y));nn=main[ni];w=float(d[nn]+sd+s0)
+        sd,ni=tr.query((x,y));nn=main[ni];w=float(d[nn]+sd)
         if h>150: rat.append(w/h)
         path=[];q=nn
         while q!=src and q>=0: path.append(XY[q]);q=pr[q]
         path.append(XY[src]);pl=shapely.LineString([(x,y)]+[tuple(z) for z in path]).simplify(8)
         P.append([m['name'],m['ki'],round(x),round(y),len(m['said']),round(w),[round(c) for z in list(pl.coords) for c in z] if h<1500 else 0,quote(m['said'],m['name'],K),m['slug']])
     P.sort(key=lambda p:(-p[4],p[5]))
-
-    # 정부 상가정보(src=0) 기준 역 반경 515m(도보 10분 생존권) 안 보통 가게 수 집계
-    near_shops=sum(1 for r in SHOPS if r['area']==k and r['src']==0 and math.hypot((r['lng']-b)*mx,(r['lat']-a)*my)<=515)
 
     st={'m':'','r':''}
     for cl,c in lines:
@@ -98,9 +105,15 @@ for k,v in A.items():
         for g in getattr(l,'geoms',[l]):
             if g.geom_type!='LineString' or g.length<25: continue
             c=[(round(x),round(-y)) for x,y in g.coords]; st['m' if cl in('primary','secondary','tertiary','trunk') else 'r']+='M%d %d'%c[0]+'l'+' '.join('%d %d'%(c[j+1][0]-c[j][0],c[j+1][1]-c[j][1]) for j in range(len(c)-1))
-    out.append({'slug':k,'st':v['st'],'q':v['q'],'lat':a,'lng':b,'near':near_shops,'p':P,'m':st['m'],'r':st['r']})
-    print(v['st'],len(P),'주변515m상가',near_shops)
+    out.append({'slug':k,'st':v['st'],'q':v['q'],'lat':a,'lng':b,'near':0,'p':P,'m':st['m'],'r':st['r']})
+    print(v['st'],len(P))
 
 r=np.array(rat);pct=np.percentile(r,[5,25,50,75,95]).round(2)
 print('실제 길 ÷ 직선거리',pct)
-json.dump({'week':W['week'],'road_med':round(float(np.median(r)),2),'road_max':round(float(np.max(r)),2),'areas':out},open('data/late.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+# 상가정보의 보통 가게는 직선거리로 센다. 걸어서 10분(670m)에 맞는 직선거리는 이번에 잰 배율로 정한다.
+R10=round(670/float(np.median(r)))
+for o in out:
+    mx=111320*math.cos(math.radians(o['lat']))
+    o['near']=sum(1 for s in SHOPS if s['area']==o['slug'] and s['src']==0 and math.hypot((s['lng']-o['lng'])*mx,(s['lat']-o['lat'])*110950)<=R10)
+print('걸어서 10분 = 직선',R10,'m, 보통 가게',sum(o['near'] for o in out))
+json.dump({'week':W['week'],'near_r':R10,'road_med':round(float(np.median(r)),2),'road_max':round(float(np.max(r)),2),'areas':out},open('data/late.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))

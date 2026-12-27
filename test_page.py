@@ -23,9 +23,9 @@ class T(unittest.TestCase):
             ps=o['p']
             for i in range(len(ps)):
                 for j in range(i+1,len(ps)):
-                    if ps[i][1]==ps[j][1] and math.hypot(ps[i][2]-ps[j][2],ps[i][3]-ps[j][3])<=30:
+                    if math.hypot(ps[i][2]-ps[j][2],ps[i][3]-ps[j][3])<=30:
                         a,b=base_key(ps[i][0]),base_key(ps[j][0])
-                        self.assertFalse(a==b or (len(a)>=2 and len(b)>=2 and (a in b or b in a)),f'중복 가게: {o["st"]} {ps[i][0]} / {ps[j][0]}')
+                        self.assertFalse(a==b or (ps[i][1]==ps[j][1] and len(a)>=2 and len(b)>=2 and (a in b or b in a)),f'중복 가게: {o["st"]} {ps[i][0]} / {ps[j][0]}')
     def test_no_false_late_when_on_time(self): # 제시간에 도착할 수 있는 곳을 지각으로 찍지 않는다
         for o in D:
             for p in o['p']:

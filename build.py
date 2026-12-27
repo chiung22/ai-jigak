@@ -39,7 +39,7 @@ def stats():
     ai1_d=[]; ai2p_d=[]
     for o in AREAS:
         cs=[p for p in o['p'] if p[1]==0]; ds=[p for p in o['p'] if p[1]==1]
-        # 보통 가게(직선 515m ≈ 도로 670m = 걸어서 10분)와 동일한 670m(10분) 기준으로 카페·밥집을 비교한다.
+        # 보통 가게(도로 670m = 걸어서 10분에 맞춘 직선거리)와 동일한 670m(10분) 기준으로 카페·밥집을 비교한다.
         c_out=sum(p[5]>670 for p in cs)
         d_out=sum(p[5]>670 for p in ds)
         near=o.get('near',0)
@@ -72,7 +72,7 @@ def agree(polite=False):
 
 # README 첫 문단의 숫자도 화면과 같은 값으로 매번 다시 쓴다.
 def readme(t):
-    line=(f'**8개 역 걸어서 10분 안(도로 670m · 직선 약 515m)에 상가정보 기준 보통 가게가 {ST["tot_near"]:,}곳 있는데도, {OUT} 걸어서 10분 밖입니다'
+    line=(f'**8개 역 걸어서 10분 안(도로 670m · 직선 약 {D["near_r"]}m)에 상가정보 기준 보통 가게가 {ST["tot_near"]:,}곳 있는데도, {OUT} 걸어서 10분 밖입니다'
         f'({ST["tot"]}곳 중 {ST["out_all"]}곳, {ST["out_pct"]}% — 카페 {ST["c10"]}/{ST["tot_c"]}곳 · 밥집 {ST["d10"]}/{ST["tot_d"]}곳).** '
         f'직선거리로는 10분 안인데 실제 길(중앙 {ST["road_med"]}배)로 걸으면 10분 밖으로 밀리는 곳이 {ST["flips10"]}곳이고, '
         f'{agree(True)}(1곳만 {ST["ai1_n"]}곳 중앙 {ST["ai1_med"]}m, 2곳 이상 {ST["ai2p_n"]}곳 중앙 {ST["ai2p_med"]}m). ({WEEK_KO} 기준, 매주 새 AI 답으로 자동 갱신)')
@@ -95,7 +95,7 @@ def fact_block(cur_slug=None):
     return (
         f'<section class="fact" id="fact" aria-labelledby="fact-h">'
         f'<h2 id="fact-h">{OUT} 걸어서 10분 밖</h2>'
-        f'<p>8개 역 걸어서 10분 안(도로 670m · 직선 약 515m)에 상가정보 기준 보통 가게가 <strong>{ST["tot_near"]:,}곳</strong> 있는데도, '
+        f'<p>8개 역 걸어서 10분 안(도로 670m · 직선 약 {D["near_r"]}m)에 상가정보 기준 보통 가게가 <strong>{ST["tot_near"]:,}곳</strong> 있는데도, '
         f'같은 10분 기준으로 쟀을 때 AI 추천 가게 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖입니다'
         f'(카페 {ST["c10"]}/{ST["tot_c"]}곳 {ST["c_pct"]}% · 밥집 {ST["d10"]}/{ST["tot_d"]}곳 {ST["d_pct"]}%). '
         f'직선거리론 10분 안인데 실제 골목길(중앙 {ST["road_med"]}배) 따라 걸으면 10분 밖으로 밀리는 곳만 <strong>{ST["flips10"]}곳</strong>입니다. ({WEEK_KO})</p>'
@@ -124,8 +124,8 @@ h2{font-size:23px;line-height:1.2;margin:24px 0 10px;word-break:keep-all}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:8px 5px;border-bottom:1px solid #dfd8d6;text-align:left;word-break:keep-all}
 th{font-size:12px;color:#5b504e;border-bottom:2px solid var(--ink);white-space:nowrap}
-td:first-child{white-space:nowrap}
 td a{color:var(--ink);font-weight:700;text-underline-offset:2px}
+td:first-child{overflow-wrap:anywhere;min-width:5.5em}
 .num{text-align:right;white-space:nowrap}.bad{color:var(--red);font-weight:700}.good{color:var(--ok);font-weight:700}.tight{color:#9a5400;font-weight:700}
 .quote{margin:14px 0;padding:12px 0;border-top:1px solid #d4ccc9;border-bottom:1px solid #d4ccc9;font-size:15px;word-break:keep-all}
 .quote b{display:block;font-size:12.5px;color:#5b504e;margin-bottom:4px}
@@ -146,8 +146,8 @@ def sub_shell(title,desc,path,og_img,crumb_html,h1,lead,src_html,body_html):
 {head_meta(title,desc,path,og_img)}
 {SUB_CSS}</head><body>
 <header class="top"><div class="in"><p class="crumb">{crumb_html}</p><h1>{e(h1)}</h1><p class="lead">{e(lead)}</p><p class="src">{src_html}</p></div></header>
-<main><div class="in">{body_html}<p class="note">출처: <a href="https://www.genrank.com">GenRank.com</a> · {WEEK_KO} 측정. 실제 걷는 길은 OpenStreetMap·Overture Maps 기준 1분당 67m로 계산했습니다. <a href="/">AI 말대로 가면 지각 첫 화면</a></p></div></main>
-</body></html>'''
+<main><div class="in">{body_html}<p class="note">출처: <a href="https://www.genrank.com">GenRank.com</a> · {WEEK_KO} 측정. 실제 걷는 길은 OpenStreetMap·Overture Maps 기준 1분당 67m로 계산했습니다. 영업시간은 확인하지 않습니다. <a href="/">AI 말대로 가면 지각 첫 화면</a></p></div></main>
+<script src="/alarm.js"></script></body></html>'''
 
 def page(o,home=False):
     n=sum(late(p)>0 for p in o['p']); all_=len(o['p']); path='/' if home else f'/{AT[o["slug"]]}/'
@@ -170,7 +170,7 @@ def page(o,home=False):
         '<!--SUB-->':f"약속 35분 전 · {o['q']} 왕복 (카페 15분, 밥집 30분)",
         '<!--PH-->':f"{o['st']}에 있어요",'<!--SRC-->':src_bar,
         '<!--LIST-->':''.join(map(item,o['p'])),'<!--FACT-->':fact_block(o['slug']),
-        '/*DATA*/':js,'/*WEEK*/':D['week'],
+        '/*DATA*/':js,'/*WEEK*/':D['week'],'/*ROAD*/':str(ST['road_med']),
     }
     assert all(SRC.count(k)==1 for k in F), [k for k in F if SRC.count(k)!=1]
     return re.sub('|'.join(map(re.escape,F)),lambda m:F[m[0]],SRC)
@@ -295,7 +295,7 @@ def report_page():
     body=(
         f'<h2>핵심 발견 ({WEEK_KO})</h2>'
         f'<p>1. <strong>같은 10분(도로 670m) 기준, {OUT} 10분 밖:</strong> '
-        f'소상공인시장진흥공단 상가정보 기준 8개 역 걸어서 10분 안(직선 약 515m)에 보통 가게가 {ST["tot_near"]:,}곳 있습니다. '
+        f'소상공인시장진흥공단 상가정보 기준 8개 역 걸어서 10분 안(직선 약 {D["near_r"]}m)에 보통 가게가 {ST["tot_near"]:,}곳 있습니다. '
         f'그런데 똑같은 10분(도로 670m) 기준으로 쟀을 때 AI 추천 가게 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖입니다'
         f'(카페 {ST["c10"]}/{ST["tot_c"]}곳 {ST["c_pct"]}% · 밥집 {ST["d10"]}/{ST["tot_d"]}곳 {ST["d_pct"]}%, 상위: {e(top_txt)}).</p>'
         f'<p>2. <strong>직선 10분 안인데 실제 골목길로 걸으면 10분 밖으로 밀리는 곳 {ST["flips10"]}곳:</strong> '
@@ -341,6 +341,7 @@ def files():
             F[f'{a}/shop/{p[9]}/index.html']=shop_page(o,p)
             U.append(f'/{a}/shop/{urllib.parse.quote(p[9])}/')
     F['sitemap.xml']='<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f"<url><loc>{URL}{u}</loc><lastmod>{D['week']}</lastmod></url>" for u in U)+'</urlset>\n'
+    F['alarm.js']=open('alarm.js',encoding='utf-8').read()
     F['robots.txt']=f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n'
     F['404.html']='<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>없는 역이에요 — AI 말대로 가면 지각</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#d81e1e;color:#fff;font:700 20px/1.6 sans-serif;padding:24px"><p>여기는 없는 역이에요.</p><p>'+' '.join(f'<a style="color:#fff;display:inline-block;padding:8px" href="/{AT[o["slug"]]}/">{e(o["st"])}</a>' for o in AREAS)+'</p><p style="font-size:14px"><a style="color:#fff" href="/">첫 화면으로</a> · 출처: GenRank.com</p></body></html>\n'
     return F
