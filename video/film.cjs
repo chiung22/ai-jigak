@@ -52,7 +52,9 @@ await cap('*약속 장소*와\n시간만 넣으면');await card('');await p.eval
 await type('#pl',G.st);await wait(350);await tap(a.locator('#at'));await a.locator('#at').fill('17:00');await a.locator('#at').blur();await wait(600);const T1=await a.getAttribute('#dial','aria-valuenow'),big1=await big();
 await p.evaluate(()=>f.style.opacity=0);await cap('*지각*할 가게는\n빨간 ×');mark('slam');await zoom(1);await wait(2100);await zoom(0);await wait(350);await p.evaluate(()=>f.style.opacity=1);
 await cap('*내 위치*에서\n들렀다 가는 길로');await type('#q',ME);await p.evaluate(()=>f.style.opacity=0);const big2=await big();await wait(1700);await p.evaluate(()=>f.style.opacity=1);
-await cap('*제시간*에 갈 곳만\n추천 받고');await scroll(170,450);await tap(a.locator('#rec'));await wait(1900);
+await cap('쓰던 *AI 답*을\n붙여 넣으면');await scroll(240,400);await tap(a.locator('#ask'));await wait(450);
+await tap(a.locator('#demo'));await a.waitForSelector('#zlist');await p.evaluate(()=>f.style.opacity=0);await cap('가게마다 *지각 도장*\n바로 찍힌다');await wait(1900);await p.evaluate(()=>f.style.opacity=1);
+await cap('*제시간*에 갈 곳만\n추천 받고');await a.locator('#zout [data-a=rec]').scrollIntoViewIfNeeded();await wait(250);await tap(a.locator('#zout [data-a=rec]'));await a.waitForSelector('.paper');await wait(1600);
 await cap('*싫은 곳*은\n떼고');for(let i=0;i<3;i++){await tap(a.locator('.drop').nth(1));await wait(420)}
 await cap('남은 곳만\n*보내면*');await tap(a.locator('#pick .pri'));await wait(150);const sent=await p.evaluate(()=>top.sent);if(!sent){await p.screenshot({path:OUT+'/fail.png'});throw Error('보내기가 안 됐다')}await p.evaluate(t=>{msg.textContent=t;msg.classList.add('on');f.style.opacity=0},sent.text);await wait(2000);
 // 받은 사람의 폰: 보낸 사람이 넣은 것은 남아 있지 않다

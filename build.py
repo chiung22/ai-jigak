@@ -108,8 +108,8 @@ def station_table(cur_slug=None):
     return f'<div class="tbl-wrap"><table><thead><tr><th>역</th><th>{REF}분 전 지각 밥집</th><th>걸어서 10분 밖</th></tr></thead><tbody>{"".join(map(row,ST["rows"]))}</tbody></table></div>'
 
 # 숫자가 나온 GenRank 질문으로 바로 가는 링크
-def asked(kinds=(('dining','맛집'),)):
-    return ' · '.join(f'<a href="https://www.genrank.com/ko-kr/q/places-{k}--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} {t}</a>' for o in AREAS for k,t in kinds)
+def asked(kinds=(('cafes','카페'),('dining','맛집'))):
+    return ' · '.join(f'<a href="https://www.genrank.com/ko-kr/q/places-{k}--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} {t} ↗</a>' for o in AREAS for k,t in kinds)
 
 def fact_block(cur_slug=None):
     return (
@@ -119,7 +119,7 @@ def fact_block(cur_slug=None):
         f'{late_bars()}'
         f'<p>가까운 데 가게가 없어서가 아니에요. 걸어서 10분 안에 보통 가게가 <strong>{ST["tot_near"]:,}곳</strong> 있는데도 AI가 추천한 카페와 밥집은 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖이에요. 역이 아니라 동네 이름으로 물은 답이라 먼 가게도 섞여 있어요. ({WEEK_KO})</p>'
         f'{station_table(cur_slug)}'
-        f'<p class="asked">이 숫자가 나온 GenRank.com 질문: {asked()}</p>'
+        f'<p class="asked">이 숫자가 나온 GenRank.com 원본 질문 {len(AREAS)*2}개: {asked()}</p>'
         f'<nav class="links" aria-label="모아보기">'
         f'<a href="/report/">어떻게 쟀는지 자세히</a>'
         f'<a href="/cafe/">AI 추천 카페 {ST["tot_c"]}곳</a>'
@@ -127,7 +127,7 @@ def fact_block(cur_slug=None):
         f'</nav></section>'
     )
 
-BARS_CSS='.asked{font-size:13.5px!important;line-height:2.1!important}.asked a{color:inherit;white-space:nowrap;text-underline-offset:3px}.bars{table-layout:fixed}.bars caption{text-align:left;font-size:13px;color:#5b504e;margin:0 0 6px;word-break:keep-all}.bars th,.bars td{border:0!important;padding:4px 0!important;font-size:14px!important;color:var(--ink);text-align:left!important;white-space:nowrap}.bars th{width:58px}.bars td:last-child{width:112px;text-align:right!important}.bars i{display:block;height:20px;background:#e9a5a2;border-radius:2px}.bars .on i{background:var(--red)}.bars .on th,.bars .on td{font-weight:700}'
+BARS_CSS='.asked{font-size:13.5px!important;line-height:2.1!important;margin:12px 0 0;color:#3a302e;word-break:keep-all}.asked a{color:var(--ink);font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}.bars{table-layout:fixed}.bars caption{text-align:left;font-size:13px;color:#5b504e;margin:0 0 6px;word-break:keep-all}.bars th,.bars td{border:0!important;padding:4px 0!important;font-size:14px!important;color:var(--ink);text-align:left!important;white-space:nowrap}.bars th{width:58px}.bars td:last-child{width:112px;text-align:right!important}.bars i{display:block;height:20px;background:#e9a5a2;border-radius:2px}.bars .on i{background:var(--red)}.bars .on th,.bars .on td{font-weight:700}'
 
 SUB_CSS='''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>
@@ -139,7 +139,7 @@ h1,h2,.stamp,.big{font-family:"Black Han Sans","Apple SD Gothic Neo",sans-serif;
 .crumb{margin:0 0 8px;font-size:13.5px}.crumb a{color:#fff;text-underline-offset:2px}
 h1{font-size:clamp(26px,7.6vw,40px);line-height:1.1;margin:0 0 8px;word-break:keep-all;text-wrap:balance}
 .lead{margin:0 0 8px;font-size:15px;color:#fff4f2;word-break:keep-all}
-.src{margin:0;font-size:13px;color:#ffecea}.src a{color:#fff;text-underline-offset:2px}
+.src{margin:0;font-size:13.5px;color:#fff}.src a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 main{padding:18px 16px 48px}
 h2{font-size:23px;line-height:1.2;margin:24px 0 10px;word-break:keep-all}
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 16px}
@@ -194,7 +194,10 @@ def example(o):
     return (f'<section id="ex" aria-labelledby="ex-h"><h2 id="ex-h">AI 답을 붙여 넣으면<br>지각 도장이 찍혀요</h2>'
         f'<p>{e(ai)}의 {e(o["q"])} 맛집·카페 답에서 {n}곳. {e(o["st"])} 약속 {REF}분 전에 나설 때예요.</p>'
         f'<ul id="exl">{"".join(row(*x) for x in L)}</ul>'
-        f'<p class="tip">가게를 누르면 가는 길이 나와요. 제시간에 갈 수 있는 곳은 일어날 시각에 알람을 맞추고 친구에게 보낼 수 있어요.</p>'
+        f'<p class="asked">이 답이 나온 GenRank.com 원본 질문: '
+        f'<a href="https://www.genrank.com/ko-kr/q/places-cafes--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} 카페 ↗</a> · '
+        f'<a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} 맛집 ↗</a></p>'
+        f'<p class="tip">가게를 누르면 가는 길과 가게별 전용 페이지·GenRank 원본 출처가 나와요. 제시간에 갈 수 있는 곳은 일어날 시각에 알람을 맞추고 친구에게 보낼 수 있어요.</p>'
         f'<button type="button" id="extry">내 AI 답 붙여넣기</button></section>')
 
 def page(o,home=False):
@@ -209,8 +212,8 @@ def page(o,home=False):
     js=json.dumps(o|{'at':AT[o['slug']]},ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     src_bar=(
         f'출처: <a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}" target="_blank" rel="noopener">GenRank.com</a>'
-        f' · {WEEK_SHORT} (<a href="https://www.genrank.com/ko-kr/q/places-cafes--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} 카페</a>'
-        f' · <a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} 맛집</a>)'
+        f' · {WEEK_SHORT} · 원본 질문: <a href="https://www.genrank.com/ko-kr/q/places-cafes--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} 카페 ↗</a>'
+        f' · <a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} 맛집 ↗</a>'
     )
     F={
         '<!--HEAD-->':head,'<!--ST-->':e(o['st']),'<!--BIG-->':big,
@@ -311,7 +314,8 @@ def shop_page(o,p):
         f'<div class="acts">'
         f'<a class="pri" href="/{AT[o["slug"]]}/#{ref_t}">{e(o["st"])} 다이얼에서 보기</a>'
         f'<a class="dark" href="{kakao}" target="_blank" rel="noopener">카카오맵 길 찾기</a>'
-        f'<a href="https://www.genrank.com/ko-kr/e/{urllib.parse.quote(p[8])}" target="_blank" rel="noopener">GenRank 가게 페이지</a>'
+        f'<a href="https://www.genrank.com/ko-kr/e/{urllib.parse.quote(p[8])}" target="_blank" rel="noopener">GenRank 가게 ↗</a>'
+        f'<a href="https://www.genrank.com/ko-kr/q/{q_slug}" target="_blank" rel="noopener">GenRank 원본 질문 ↗</a>'
         f'<a href="/q/{q_slug}/">질문 전체 보기</a>'
         f'</div>'
     )

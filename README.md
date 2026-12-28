@@ -2,15 +2,38 @@
 
 **https://ai-jigak.vercel.app**
 
-[시연 영상 48초 (YouTube)](https://youtube.com/shorts/ScAr1Nx2c-U) · [원본 파일](video/ai-jigak.mp4)
+[시연 영상 (YouTube)](https://youtube.com/shorts/ScAr1Nx2c-U) · [최신 원본 파일 53초 (AI 답 붙여넣기 포함)](video/ai-jigak.mp4)
 
 **[매주 월요일 새벽 GenRank 새 답으로 자동 갱신](.github/workflows/weekly.yml)** (실패하면 수요일에 한 번 더, 그래도 안 되면 지난주 화면을 그대로 둡니다) · [실행 기록](https://github.com/chiung22/ai-jigak/actions/workflows/weekly.yml)
 
 ![약속을 넣은 첫 화면, 추천 받기, 가게를 눌러 나오는 길과 시각](video/screens.png)
 
-지하철역에서 만나기로 했는데 30분에서 한 시간쯤 먼저 도착한 사람이, 기다리는 동안 밥이나 커피를 해결하려고 씁니다. 내 위치, 약속 장소, 약속 시간을 넣고 `추천 받기`를 누르면, AI가 추천한 가게 중 걸어갔다 제시간에 돌아올 수 있는 밥집과 카페만 나옵니다.
+지하철역에서 만나기로 했는데 30분에서 한 시간쯤 먼저 도착한 사람이 씁니다. ChatGPT나 제미나이가 추천한 맛집 답을 그대로 붙여 넣으면 실제 도로망으로 왕복 시간을 재 **`25분 지각` 도장을 찍어 검증**하고, 내 위치·약속 장소·약속 시간을 기준으로 **걸어갔다 제시간에 돌아올 수 있는 밥집과 카페만** 골라 줍니다.
 
 **약속 45분 전에 나서면 AI 추천 밥집 두 곳 중 한 곳 넘게 지각합니다(261곳 중 133곳, 51%). 60분 전이면 20%, 35분 전이면 93%입니다.** 밥 먹는 시간 30분을 두고 실제 길로 왕복한 시간입니다. 8개 역 걸어서 10분 안(도로 670m · 직선 약 545m)에 상가정보 기준 보통 가게가 9,480곳 있는데도, AI 추천 세 곳 중 한 곳 넘게 걸어서 10분 밖입니다(410곳 중 141곳, 34% — 카페 53/149곳 · 밥집 88/261곳). 직선거리로는 10분 안인데 실제 길(중앙 1.23배)로 걸으면 10분 밖으로 밀리는 곳이 39곳이고, AI 1곳만 추천한 집이 2곳 이상 함께 추천한 집보다 멉니다(1곳만 327곳 중앙 546m, 2곳 이상 83곳 중앙 419m). (2026년 12월 27일 주 기준, 매주 새 AI 답으로 자동 갱신)
+
+## 설치 및 실행 방법
+
+저장소를 내려받아 로컬에서 바로 실행할 수 있습니다. 미리 빌드된 정적 파일(`site/`)이 들어 있어 서버만 띄워 바로 확인할 수 있고, GenRank API 키를 넣어 최신 주간 데이터로 다시 빌드할 수도 있습니다.
+
+```sh
+git clone https://github.com/chiung22/ai-jigak.git
+cd ai-jigak
+pip install -r requirements.txt
+
+# (선택) GenRank API v2에서 이번 주 AI 추천 새로 받기
+GENRANK_API_KEY=<발급받은_키> python tools/fetch.py
+python tools/locate.py && python tools/walk.py
+
+# 정적 페이지(전체 744페이지) 빌드 및 자동 테스트 실행
+python build.py && python -m unittest
+
+# 로컬 서버 실행 → 브라우저에서 http://127.0.0.1:8123 열기
+python -m http.server -d site 8123
+```
+
+- **사용한 GenRank API v2:** `GET /api/v2/questions/results?language=ko&region_id={region}&slugs=places-cafes--{region},places-dining--{region}` (15개 동네 × 2질문 = 30개 질문)
+- **주간 자동 갱신 ([`.github/workflows/weekly.yml`](.github/workflows/weekly.yml)):** `on: schedule: [{ cron: '41 19 * * 0,2' }]` — 매주 월·수 새벽 04:41(KST) GitHub Actions가 자동으로 `tools/fetch.py` → `tools/locate.py` → `tools/walk.py` → `build.py` → `python -m unittest`를 실행해 `data/`, `site/`, `README.md`를 갱신하고 커밋·푸시합니다. 저장소 Secrets에 `GENRANK`(또는 `GENRANK_API_KEY`)가 필요하며, 수신이나 검증에 실패하면 지난주 `site/`를 그대로 유지합니다.
 
 ## 쓰던 AI의 답을 붙여 넣으면
 
@@ -39,7 +62,8 @@ ChatGPT나 제미나이가 추천한 맛집 글을 `AI가 알려 준 맛집 붙�
 - **카테고리 2곳:** `/cafe/` (8개 역 AI 추천 카페 전체) · `/dining/` (8개 역 AI 추천 밥집 전체)
 - **8개 역 실측 리포트:** `/report/` (8개 역 보통 가게 대비 AI 지각 비교표 · 골목길 뒤집힘 · AI 합의수별 거리 · GenRank 원본 질문 16개)
 - **질문 30곳:** `/q/places-cafes--<region>/`, `/q/places-dining--<region>/`
-- **가게(브랜드)별 전용 페이지:** `/<역>/shop/<가게슬러그>/` (25/35/45/60분 전 지각 판정 · AI 원문 · 카카오맵 · GenRank 링크)
+- **가게(브랜드)별 전용 페이지 (695곳):** `/<역>/shop/<가게슬러그>/` (25/35/45/60분 전 지각 판정 · AI 원문 · 카카오맵 · GenRank 가게 및 원본 질문 링크)
+  - 예시: [`/gangnam/shop/강남교자-seoul-gangnam/`](https://ai-jigak.vercel.app/gangnam/shop/%EA%B0%95%EB%82%A8%EA%B5%90%EC%9E%90-seoul-gangnam/) · [`/gangnam/shop/까치화방-카페-강남점-seoul-gangnam/`](https://ai-jigak.vercel.app/gangnam/shop/%EA%B9%8C%EC%B9%98%ED%99%94%EB%B0%A9-%EC%B9%B4%ED%8E%98-%EA%B0%95%EB%82%A8%EC%A0%90-seoul-gangnam/) · [`/seongsu/shop/꿉당-성수점-seoul-seongdong/`](https://ai-jigak.vercel.app/seongsu/shop/%EA%BF%89%EB%8B%B9-%EC%84%B1%EC%88%98%EC%A0%90-seoul-seongdong/)
 
 ## 써 보는 순서
 
@@ -92,17 +116,12 @@ ChatGPT나 제미나이가 추천한 맛집 글을 `AI가 알려 준 맛집 붙�
 | 없는 주소 접속 (`404.html`) | `"여기는 없는 역이에요."` + 8개 역 바로가기 링크 |
 | GenRank API 주간 갱신 실패 (`tools/fetch.py`) | 지수 백오프 4회 재시도, 주 혼합/응답 부족 시 지난주 `site/` 유지 |
 
-## 실행 및 주간 자동 갱신
+## 전국 지도 · 상가정보 분기 갱신 (선택)
 
-`.github/workflows/weekly.yml`이 매주 월요일·수요일 새벽에 새 답을 받아 다시 계산합니다. 저장소 Secrets에 `GENRANK`(또는 `GENRANK_API_KEY`)가 있어야 하며, 받기나 검사에 실패하면 지난주 화면이 그대로 남습니다.
+상단의 `## 설치 및 실행 방법`으로 일반 실행과 주간 갱신이 모두 완료됩니다. 석 달에 한 번, 소상공인시장진흥공단 상가정보나 OpenStreetMap 지도가 새로 나왔을 때(`cache/shops.zip`을 받아 둔 뒤)만 아래 명령으로 전국 타일을 다시 만듭니다.
 
 ```sh
-pip install -r requirements.txt
-GENRANK_API_KEY=... python tools/fetch.py
-python tools/locate.py && python tools/walk.py && python build.py && python -m unittest
-# 석 달에 한 번, 상가정보나 지도가 새로 나왔을 때 (cache/shops.zip을 받아 둔 뒤)
 python tools/nation.py && python tools/roads_kr.py && python tools/places.py && python tools/stations.py && python tools/tiles.py && python tools/extra.py && python tools/addr.py && python tools/spots.py && python tools/more.py --index
-python -m http.server -d site 8123
 ```
 
 ## AI 코딩 도구
