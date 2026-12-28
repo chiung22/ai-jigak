@@ -2,7 +2,7 @@
 
 **https://ai-jigak.vercel.app**
 
-[시연 영상 (YouTube)](https://youtube.com/shorts/ScAr1Nx2c-U) · [최신 원본 파일 53초 (AI 답 붙여넣기 포함)](video/ai-jigak.mp4)
+[시연 영상 53초 (YouTube)](https://youtube.com/shorts/nn6s-i_SrwY) · [원본 파일](video/ai-jigak.mp4)
 
 **[매주 월요일 새벽 GenRank 새 답으로 자동 갱신](.github/workflows/weekly.yml)** (실패하면 수요일에 한 번 더, 그래도 안 되면 지난주 화면을 그대로 둡니다) · [실행 기록](https://github.com/chiung22/ai-jigak/actions/workflows/weekly.yml)
 
