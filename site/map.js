@@ -1,9 +1,9 @@
 // 약속 장소가 어디든 그곳에서 가게까지 실제 길로 잰다. 길 조각(/map/)과 가게 목록(/shops.json)만 받고, 계산은 이 기기에서 한다.
 window.jigakMap=(()=>{
 const NEAR=2000,PLAIN=25,cache={};let shops=null,index=null;
-const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});if(!r.ok)throw Error(u);return r.json()};
+const get=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(!r.ok)throw Error(u);return r.json()};
 // 칸과 주소 묶음은 눌러 담은 채로 두고 여기서 푼다
-const unzip=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});if(!r.ok)throw Error(u);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()};
+const unzip=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout?AbortSignal.timeout(12000):undefined});if(!r.ok)throw Error(u);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()};
 const tile=k=>cache[k]??=unzip(`/map/${k}.gz`).catch(e=>{delete cache[k];throw e});
 const D=(a,b,c,d)=>Math.hypot((b-d)*111320*Math.cos(a*Math.PI/180),(a-c)*110950);
 const all=async()=>shops??=await get('/shops.json');

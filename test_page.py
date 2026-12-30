@@ -75,7 +75,7 @@ class T(unittest.TestCase):
             for href in re.findall(r'href="(/[^"#?]*)"',body):
                 if href.startswith('/og/') or href=='/icon.svg': continue
                 u=urllib.parse.unquote(href).lstrip('/')
-                target='index.html' if u=='' else (u+'index.html' if u.endswith('/') else u+'/index.html')
+                target='index.html' if u=='' else (u if u in paths else (u+'index.html' if u.endswith('/') else u+'/index.html'))
                 self.assertIn(target,paths,f'깨진 내부 링크 {k} -> {href}')
     def test_share_never_overstates(self): # 주가 바뀌어 비율이 달라져도 문장이 맞는다
         for k,n,w in ((151,412,'세 곳 중 한 곳 넘게'),(1,3,'세 곳 중 한 곳은'),(200,400,'두 곳 중 한 곳은'),(260,400,'다섯 곳 중 세 곳 넘게'),(3,400,'400곳 중 3곳은'),(0,400,'400곳 중 0곳은'),(400,400,'400곳 중 400곳은')):
@@ -88,4 +88,21 @@ class T(unittest.TestCase):
     def test_readme_matches_page(self):
         with open('README.md',encoding='utf-8') as f: t=f.read()
         self.assertEqual(t,build.readme(t))
+    def test_model_stats_and_worst_match_data(self):
+        self.assertEqual(len(build.MS),6)
+        self.assertEqual(len(build.WT),5)
+        idx=build.files()['index.html']
+        self.assertIn(build.MS[0]['name'],idx)
+        self.assertIn(build.WT[0]['p'][0],idx)
+        self.assertIn('어느 AI 말을 들으면 제일 지각할까?',idx)
+    def test_shop_genrank_links_and_assets(self):
+        F=build.files()
+        self.assertIn('showStatus',F['app.js'][:1500])
+        self.assertIn('fetchJsonWithTimeout',F['app.js'][:1500])
+        for k in ('index.html','cafe/index.html','dining/index.html','q/places-dining--seoul-gangnam/index.html'):
+            self.assertIn('https://www.genrank.com/ko-kr/e/',F[k],k)
+            self.assertIn('https://www.genrank.com/ko-kr/q/',F[k],k)
+        self.assertIn('/og/cafe.png',F['cafe/index.html'])
+        self.assertIn('/og/dining.png',F['dining/index.html'])
+        self.assertIn('/og/report.png',F['report/index.html'])
 if __name__=='__main__': unittest.main()

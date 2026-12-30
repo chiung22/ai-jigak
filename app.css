@@ -1,0 +1,107 @@
+:root{color-scheme:light;--red:#d81e1e;--ink:#1b1413;--ok:#0b5bd3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+h1,h2,.n,.stamp,.big{font-family:"Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:400}
+.top{background:var(--red);color:#fff;padding:14px 16px 18px}.in{max-width:560px;margin:auto}
+h1{font-size:clamp(28px,8.4vw,44px);line-height:1.05;margin:0 0 6px}
+.lead{margin:0 0 10px;font-size:14.5px;line-height:1.4;color:#fff4f2;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,#dial:focus-visible{outline:3px solid #fff;outline-offset:2px}main button:focus-visible,main a:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+#resume{margin:8px 0 0;font-size:13.5px;line-height:1.4}#resume[hidden]{display:none}#resume{flex-wrap:wrap;gap:6px}#resume:not([hidden]){display:flex}#resume a,#resume button{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;background:#1b1413;color:#fff;font-weight:700;text-decoration:none;border-radius:2px}
+#dial{display:block;position:relative;left:50%;transform:translateX(-50%);width:min(100% + 24px,560px,max(58vh,300px));margin:12px 0 8px;touch-action:none;cursor:grab;border-radius:50%;user-select:none;-webkit-user-select:none}
+.score{text-align:center;margin:6px 0 0;font-size:15px;line-height:1.4;word-break:keep-all;text-wrap:balance}.score .pop{animation:pop .2s ease-out}@keyframes pop{0%{transform:scale(1.22) rotate(-2deg)}}.score .big{display:block;font-size:clamp(28px,8.4vw,42px);line-height:1.1}
+.src{margin:0 0 10px;text-align:left;font-size:13px;line-height:1.48;color:#fff;word-break:keep-all}.src a{white-space:nowrap;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#me,#when{position:relative;display:flex;align-items:center;gap:6px;margin-top:8px}#me label,#when label{flex:none;width:52px;font-weight:700;font-size:15px}#when input{min-width:0;height:44px;padding:0 10px;border:0;border-radius:2px;background:#fff;color:var(--ink);font:700 16px/1 "Noto Sans KR",sans-serif}#pl{flex:1 1 0}#at{flex:1.05 1 0;padding:0 8px!important;-webkit-appearance:none;appearance:none}#when :focus-visible{outline:3px solid var(--ink)}#q{flex:1;min-width:0;height:44px;padding:0 11px;border:0;border-radius:2px;background:#fff;color:var(--ink);font:inherit}#q::placeholder{color:#6d6260;opacity:1}#q:focus-visible{outline:3px solid var(--ink)}#me>button{flex:none;height:44px;padding:0 11px;border-radius:2px;background:var(--ink);font-weight:700;font-size:15px}
+#hits{position:absolute;z-index:4;left:0;right:0;top:48px;display:block;background:#fff;color:var(--ink);border-radius:2px;box-shadow:0 0 0 2px var(--ink);overflow:hidden;margin:0;padding:0;list-style:none}#hits[hidden]{display:none}#hits button{display:flex;align-items:center;gap:8px;width:100%;height:auto;min-height:44px;padding:6px 12px;border:0;border-radius:0;border-bottom:1px solid #ded6d4;text-align:left}#hits button span{margin-left:auto;flex:none;font-size:13px;color:#5b504e}#hits button:focus-visible{outline-offset:-3px}
+#where{margin:6px 0 0;font-size:14px;line-height:1.4;word-break:keep-all}#where:empty{display:none}#where button{margin-left:8px;padding:2px 8px;border-radius:2px;background:#fff;color:var(--ink);font-weight:700;font-size:13px}
+main{padding:16px 16px 72px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs[hidden]{display:none}#box[hidden]{display:none}
+#rec{display:block;width:min(100%,360px);min-height:60px;margin:14px auto 0;border-radius:3px;background:#ffd23e;color:#26110d;font:400 27px/1 "Do Hyeon","Apple SD Gothic Neo",sans-serif;box-shadow:4px 5px 0 #8f1f17}#rec[hidden]{display:none}#rec:active{transform:translate(3px,4px);box-shadow:1px 1px 0 #8f1f17}
+.tabs button{flex:1 0 auto;padding:0 4px;white-space:nowrap;min-height:44px;border:2px solid var(--ink);border-radius:2px;font-weight:700}.tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
+#list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);border-left:1px solid #d4ccc9}
+#list li button{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-height:94px;padding:10px 10px 9px;text-align:left;border-right:1px solid #d4ccc9;border-bottom:1px solid #d4ccc9;border-radius:0;overflow:hidden;background:#fff;gap:8px}
+#list li b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.25;word-break:keep-all}
+/* 추천은 메뉴 종이를 붙인 벽에 나온다. 테이프를 떼면 종이가 떨어지고 점선 자리만 남는다 */
+#list.wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 13px;margin:0 -16px;padding:28px 18px 26px;border:0;overflow-x:clip;color:#fff;background:repeating-linear-gradient(90deg,#c9372c 0 76px,#b52d23 76px 79px)}
+#list.wall li.cut{border:0;container-type:normal;grid-column:1/-1;aspect-ratio:auto;padding:14px 4px 2px;font-weight:700;font-size:15px;color:#fff}.paper.plain{background:#e9e4de!important}#list.wall li{position:relative;container-type:size;aspect-ratio:1/1.3;border:2px dashed #ffffff73}
+#list.wall .paper{position:absolute;inset:-2px;width:auto;min-height:0;padding:21px 4px 7px;border:0;overflow:visible;align-items:center;justify-content:space-between;gap:4px;background:#fffdf6;color:#26110d;box-shadow:5px 6px 0 #8f1f17;transform:rotate(var(--r))}
+#list.wall .paper b,#list.wall .paper strong{display:block;flex:1;min-height:0;max-width:100%;overflow:hidden;writing-mode:vertical-rl;text-orientation:upright;text-align:center;font:400 min((100cqh - 54px)/var(--m),84cqw/var(--c)/1.1,32px)/1.1 "Do Hyeon","Apple SD Gothic Neo",sans-serif;white-space:nowrap}#list.wall li:has(.fall){z-index:3}
+#list.wall .stamp{font-family:"Do Hyeon",sans-serif;font-size:15px;color:#0b4db5}#list.wall .stamp.tight{color:#8a4a00}#list.wall .late .stamp{color:var(--red);padding:1px 4px}
+#list.wall .drop,#list.wall .tape{position:absolute;left:50%;top:-20px;width:76px;height:44px;min-height:0;margin-left:-38px;padding:0;border:0;overflow:visible;background:none;display:grid;place-items:center;place-content:center}
+#list.wall .drop i,#list.wall .tape i{padding:3px 13px 2px;background:#ffd23e;color:#26110d;font:400 15px/1.25 "Do Hyeon",sans-serif;transform:rotate(-3deg)}#list.wall .tape i{width:42px;height:17px}#list.wall .tape{pointer-events:none}
+#list.wall .back{position:absolute;inset:0;width:100%;min-height:0;padding:4px;border:0;background:none;color:#fff;display:grid;place-items:center;place-content:center;text-align:center;font:400 15px/1.2 "Do Hyeon",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+#list.wall button:focus-visible{outline:4px solid #ffd23e;outline-offset:3px}
+#list.wall .paper.fall{display:flex;flex-direction:column;z-index:3;pointer-events:none;animation:fall .55s cubic-bezier(.5,0,.9,.6) forwards}@keyframes fall{0%{transform:rotate(var(--r))}22%{transform:translateY(-6px) rotate(calc(var(--r) + 7deg))}100%{transform:translateY(75vh) rotate(38deg);opacity:0}}
+#pick{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#26110d;color:#fff;font-size:14.5px;line-height:1.4;word-break:keep-all}#pick[hidden]{display:none}#pick p{flex:1 1 60px;margin:0}#pick button{min-height:44px;padding:0 9px;border-radius:2px;color:#fff;font:400 17px/1 "Do Hyeon",sans-serif;text-decoration:underline;text-underline-offset:4px}#pick .pri{background:#ffd23e;color:#26110d;text-decoration:none}
+@media(min-width:620px){#list.wall{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.meta{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;width:100%}
+#list li small{font-size:12px;line-height:1.2;color:#5b504e;white-space:nowrap}
+#list li .late{color:#6d6260;background:#faf8f7}
+.way{stroke-dasharray:1;animation:way .7s ease-out}@keyframes way{0%{stroke-dashoffset:1}}
+.stamp{flex:none;padding:2px 6px 1px;border:2px solid var(--red);border-radius:3px;color:var(--red);background:#fff;font-size:clamp(14.5px,4vw,17.5px);line-height:1.1;transform:rotate(-5deg);white-space:nowrap}
+#list li .ok .stamp{border:0;background:none;color:var(--ok);transform:none;font-size:clamp(14.5px,3.9vw,16.5px);padding:0}
+#list li .ok .stamp.tight{color:#9a5400}
+.fact{margin:28px 0 0;padding-top:20px;border-top:2px solid var(--ink)}
+.fact h2{font-size:23px;line-height:1.2;margin:0 0 8px;word-break:keep-all;text-wrap:balance}
+.fact h3{font-family:"Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:400;font-size:20px;line-height:1.25;margin:24px 0 8px;word-break:keep-all;text-wrap:balance}
+.fact p{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:#3a302e;word-break:keep-all}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.fact table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 12px}
+.fact th,.fact td{padding:8px 5px;border-bottom:1px solid #dfd8d6;text-align:left;white-space:nowrap}
+.fact th:nth-child(n+2),.fact td:nth-child(n+2){text-align:right}
+.fact th{font-size:12px;color:#5b504e;border-bottom:2px solid var(--ink)}
+.fact td a{color:var(--ink);font-weight:700;text-underline-offset:2px}
+.fact .bad{color:var(--red);font-weight:700}.fact .good{color:var(--ok);font-weight:700}
+.asked{font-size:13.5px!important;line-height:2.1!important;margin:12px 0 0;color:#3a302e;word-break:keep-all}
+.asked a{color:var(--ink);font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.bars{table-layout:fixed}
+.bars caption{text-align:left;font-size:13px;color:#5b504e;margin:0 0 6px;word-break:keep-all}
+.bars th,.bars td{border:0!important;padding:4px 0!important;font-size:14px!important;color:var(--ink);text-align:left!important;white-space:nowrap}
+.bars th{width:58px}.bars td:last-child{width:112px;text-align:right!important}
+.bars i{display:block;height:20px;background:#e9a5a2;border-radius:2px}
+.bars .on i{background:var(--red)}.bars .on th,.bars .on td{font-weight:700}
+/* AI 6개 모델별 지각률 대결 막대 차트 */
+.mbars{list-style:none;margin:0 0 14px;padding:12px 12px 6px;background:#faf7f4;border:1px solid #dfd8d6;border-radius:3px}
+.mbars li{margin:0 0 10px}
+.mbars .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;line-height:1.35;margin-bottom:4px}
+.mbars .mh b{font-weight:700;color:var(--ink);word-break:keep-all}
+.mbars .mh span{flex:none;font-size:12.5px;color:#5b504e;white-space:nowrap}
+.mbars .track{height:16px;background:#ece6e3;border-radius:2px;overflow:hidden}
+.mbars .track i{display:block;height:100%;background:#c97a76;border-radius:2px}
+.mbars li.hi .track i{background:var(--red)}.mbars li.hi .mh span strong{color:var(--red)}
+.mbars li.lo .track i{background:var(--ok)}.mbars li.lo .mh span strong{color:var(--ok)}
+/* 가장 심하게 지각시키는 AI 추천 TOP 5 카드 */
+.worst{list-style:none;margin:0 0 14px;padding:0;border-top:2px solid var(--ink)}
+.worst li{padding:11px 0;border-bottom:1px solid #dfd8d6}
+.worst .wh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.worst .wt{min-width:0;flex:1}
+.worst .wt a{color:var(--ink);font-weight:700;font-size:15.5px;text-decoration:none}
+.worst .wt a:hover{text-decoration:underline}
+.worst .wm{display:block;font-size:12.5px;color:#5b504e;margin-top:2px;word-break:keep-all}
+.worst .wq{margin:6px 0 0;font-size:13px;line-height:1.45;color:#3a302e;word-break:keep-all}
+.worst .wl{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:12.5px}
+.worst .wl a{color:var(--ink);font-weight:700;text-underline-offset:2px}
+.worst .stamp{font-size:16px;padding:2px 6px 1px;border-width:2px}
+#map{position:relative}#fav{position:absolute;right:-6px;top:-8px;min-height:44px;padding:0 6px;display:flex;align-items:center;gap:5px;background:none;color:#fff;font-size:12.5px;font-weight:700;line-height:1.25;text-align:left}#fav i{font-style:normal}#fav svg{flex:none}#ex{padding:0 0 30px}#ex h2{font-size:26px;line-height:1.2;margin:0 0 8px;word-break:keep-all}#ex>p{margin:0;font-size:14px;line-height:1.55;color:#5b504e;word-break:keep-all}#ex .row{min-height:58px}#extry{display:block;width:100%;min-height:48px;margin:14px 0 0;border-radius:2px;background:var(--ink);color:#fff;font-weight:700;font-size:16px}#ex[hidden]{display:none}#ex .tip{margin-top:12px}#exl a.row{text-decoration:none}
+.gr-link{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 4px 0 8px;font-size:12px;font-weight:700;color:#5b504e;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.gr-link:hover{color:var(--ink)}
+#help{margin:34px 0 0;padding:22px 0 0;border-top:2px solid var(--ink)}#help h2{font-size:22px;line-height:1.2;margin:0 0 12px}#help dl{margin:0;font-size:14px;line-height:1.55;word-break:keep-all}#help dt{font-weight:700;margin-top:10px}#help dd{margin:0;color:#5b504e}#fav path{fill:none}#fav[aria-pressed=true] path{fill:#ffd23e;stroke:#ffd23e}
+#ask{display:block;width:100%;max-width:360px;min-height:48px;margin:12px auto 0;border:2px solid #fff;border-radius:4px;color:#fff;font:400 19px/1.1 "Do Hyeon",sans-serif}
+#paste{padding:4px 0 8px;scroll-margin-top:14px}#paste[hidden],#sheet[hidden]{display:none}#paste h2{font-size:26px;line-height:1.15;margin:0 0 10px;word-break:keep-all;scroll-margin-top:12px}#said{display:block;width:100%;padding:12px;border:2px solid var(--ink);border-radius:2px;background:#fff;color:var(--ink);font:16px/1.5 "Noto Sans KR",sans-serif;resize:vertical}#said:focus-visible{outline:3px solid var(--ok);outline-offset:1px}#said::placeholder{color:#6d6260;opacity:1}
+.act2{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.act2 button{flex:1 1 140px;min-height:48px;padding:6px 10px;border:2px solid var(--ink);border-radius:2px;font-weight:700;font-size:14.5px;line-height:1.3;word-break:keep-all}.act2 .pri{background:var(--ink);color:#fff}#paste .tip,#zout>p{margin:10px 0 0;font-size:14px;line-height:1.5;color:#5b504e;word-break:keep-all}
+#paste{overflow-x:clip}:is(#zlist,#exl){list-style:none;margin:14px 0 0;padding:0;border-top:2px solid var(--ink)}:is(#zlist,#exl) li{display:flex;align-items:center;border-bottom:1px solid #dfd8d6}:is(#zlist,#exl) .row{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:64px;padding:10px 0;text-align:left;color:var(--ink)}:is(#zlist,#exl) .row>span:first-child{flex:1;min-width:0}:is(#zlist,#exl) b{display:block;font-size:16.5px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}:is(#zlist,#exl) small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.4;color:#5b504e;overflow-wrap:anywhere}:is(#zlist,#exl) .cutz{flex:none;width:44px;height:44px;margin-right:-10px;font-size:20px;color:#5b504e}
+:is(#zlist,#exl) .stamp{font-size:19px;padding:3px 7px 2px;border-width:3px}:is(#zlist,#exl) .fine .stamp{border:0;color:var(--ok);transform:none;font-size:18px;padding:0}:is(#zlist,#exl) .fine .stamp.tight{color:#9a5400}:is(#zlist,#exl) .lost b{color:#5b504e}:is(#zlist,#exl) .lost a{flex:none;display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-size:14px;font-weight:700;text-underline-offset:3px}
+#zlist.new .stamp{animation:slam .26s cubic-bezier(.3,0,.6,1) both;animation-delay:var(--d)}@keyframes slam{0%{opacity:0;transform:scale(2.4) rotate(-14deg)}70%{opacity:1;transform:scale(.94) rotate(-5deg)}}
+.links{display:flex;flex-wrap:wrap;gap:8px 14px;margin:12px 0 0;font-size:14px;font-weight:700}
+.links a{color:var(--ink);text-underline-offset:3px}
+#go{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));z-index:6;max-height:calc(100dvh - 58px);overflow-y:auto}#go[hidden]{display:none}
+#go .in{position:relative}
+#go h2{margin:0 44px 8px 0;word-break:keep-all;font-size:23px;line-height:1.15}#go p{margin:0}#go ol{margin:0;padding:0;list-style:none}#go li{display:flex;gap:12px;padding:3px 0}#go time{font-weight:700;width:58px;flex:none}
+#go .tip{margin:12px 0 0;font-size:13px;line-height:1.5;color:#d9cfcd;word-break:keep-all}
+#x{position:absolute;right:0;top:-6px;width:44px;height:44px;font-size:24px;color:#fff}
+.note{font-size:13px;color:#5b504e;margin:18px 0 0;line-height:1.55;word-break:keep-all}.note a{color:inherit}
+@media(min-width:620px){#list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:359px){#at{padding:0 2px 0 6px!important;flex-grow:1.4}#pl{padding:0 6px}#list.wall li{aspect-ratio:1/1.5}#list li button{padding:8px 8px 7px}#list li small{font-size:11px}.stamp{font-size:13.5px;padding:1px 4px}:is(#zlist,#exl) .stamp{font-size:15.5px;padding:2px 5px 1px;border-width:2px}.gr-link{font-size:11px;padding:0 2px 0 5px}.fact table{font-size:12px}.fact th,.fact td{padding:7px 3px}.mbars .mh{font-size:12px}.mbars .mh span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.score .pop,.way,#zlist.new .stamp{animation:none}#list.wall .fall{display:none}}
+#go .said{margin:12px 0 0;padding:10px 0;border-top:1px solid #3f3533;border-bottom:1px solid #3f3533;font-size:14.5px;line-height:1.45;word-break:keep-all}#go .said b{display:block;font-size:12.5px;color:#d9cfcd;margin-bottom:3px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.act>*{flex:1 1 92px;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border-radius:2px;background:#3a302e;color:#fff;font-weight:700;font-size:14.5px;text-decoration:none;text-align:center;white-space:nowrap}.act .pri{background:#fff;color:var(--ink)}.act .alm{background:var(--red);color:#fff}#go a:focus-visible,#go button:focus-visible{outline:3px solid #ff8a80;outline-offset:2px}

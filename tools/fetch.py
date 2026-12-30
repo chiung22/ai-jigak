@@ -1,5 +1,7 @@
 """GenRank.com에서 역마다 카페, 맛집 질문의 이번 주 AI 답을 받아 data/names.json에 둔다.
-GENRANK_API_KEY가 있어야 한다. 지역 하나에 조회 한 번. 하나라도 못 받으면 아무것도 바꾸지 않는다.
+자동 갱신: .github/workflows/weekly.yml (on: schedule: [{ cron: '41 19 * * 0,2' }], 매주 월·수 새벽 04:41 KST)이
+이 스크립트를 실행해 새 주 AI 답을 받고 locate.py → walk.py → build.py → python -m unittest 통과 시 자동 커밋·푸시한다.
+GENRANK_API_KEY가 있어야 한다. 지역 하나에 조회 한 번. 하나라도 못 받거나 검증에 실패하면 지난주 데이터를 그대로 유지한다.
 --new를 붙이면 새로 넣어 아직 가게가 없는 역만 받는다."""
 import json,os,re,sys,time,urllib.error,urllib.request
 API='https://www.genrank.com/api/v2/questions/results?language=ko'

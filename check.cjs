@@ -71,7 +71,7 @@ job('AI 답 붙여넣기',async er=>{const p=await open({viewport:{width:390,hei
  const L=()=>p.$$eval('#zlist li',x=>x.map(y=>y.innerText.replace(/\n+/g,' ')));let l=await L();ok(l.length==4&&/소문난성수감자탕.*여유/.test(l[0])&&/난포.*분 지각/.test(l[1])&&/^대림창고.*여유/.test(l[2])&&/없는가게식당.*못 찾았어요/.test(l[3]),'붙여 넣은 가게 '+l.join(' / '));ok(/3곳 중 1곳 지각/.test(await p.textContent('#big')),'붙여 넣은 뒤 큰 글씨 '+await p.textContent('#big'));
  ok(!sent.some(u=>/감자탕|%EA%B0%90|가상의|%EA%B0%80%EC%83%81/i.test(u)),'붙여 넣은 글은 보내지 않는다');ok(await wide(p),'붙여넣기 가로 넘침');
  await p.locator('#zlist .row').nth(1).click();await p.waitForTimeout(700);ok(/난포, \d+분 지각/.test(await p.innerText('#go'))&&await p.locator('#over .way').count()>0,'지각하는 가게로 가는 길');await shot('paste3');await p.click('#x');await p.waitForTimeout(300);
- await p.locator('[data-c="1"]').click();l=await L();ok(l.length==3&&/모두 제시간/.test(await p.textContent('#zh')),'가게 빼기 '+await p.textContent('#zh'));await p.click('[data-a=send]');ok(/제시간이래/.test(await copied(p)),'결과 보내기 '+await copied(p));
+ await p.locator('[data-c="1"]').click();l=await L();ok(l.length==3&&/모두 제시간/.test(await p.textContent('#zh')),'가게 빼기 '+await p.textContent('#zh'));await p.click('[data-a=card]');await p.waitForTimeout(200);ok(/저장했어요/.test(await p.innerText('[data-a=card]')),'지각 성적표 그림 저장');await p.click('[data-a=send]');ok(/제시간이래/.test(await copied(p)),'결과 보내기 '+await copied(p));
  await p.fill('#at','15:20');await p.locator('#at').blur();await p.waitForTimeout(300);ok(/전부 지각/.test(await p.textContent('#zh')),'시간을 바꾸면 도장도 바뀐다 '+await p.textContent('#zh'));
  await place(p,'강남역');await p.waitForFunction(()=>/강남역/.test(document.querySelector('#zout').textContent));ok(!/분 지각|여유/.test(await p.innerText('#zout')),'다른 동네 글 '+(await p.innerText('#zout')).slice(0,80));
  await p.click('#rec');ok(await p.locator('#paste').isHidden()&&await p.locator('.paper').count()>0,'붙여넣기를 닫고 추천');
@@ -110,7 +110,7 @@ const c=await b.newContext({javaScriptEnabled:false}),p=await c.newPage();
 for(const u of['jamsil/','hongdae/','itaewon/','yeouido/','snu/','nowon/','gosok/','gangnam/','seongsu/','jongno3ga/','euljiro3ga/','sinchon/','konkuk/','seomyeon/','haeundae/','cafe/','dining/','report/','q/places-cafes--seoul-gangnam/','q/places-dining--seoul-seongdong/']){
  const r=await p.goto(`${U}/${u}`);ok(r.ok()&&/출처:/.test(await p.content()),'스크립트 없이 '+u);
 }
-for(const u of['jamsil','hongdae','itaewon','yeouido','snu','nowon','gosok','gangnam','seongsu','jongno3ga','euljiro3ga','sinchon','konkuk','seomyeon','haeundae']){
+for(const u of['jamsil','hongdae','itaewon','yeouido','snu','nowon','gosok','gangnam','seongsu','jongno3ga','euljiro3ga','sinchon','konkuk','seomyeon','haeundae','cafe','dining','report']){
  ok((await p.request.get(`${U}/og/${u}.png`)).ok(),'그림 '+u);
 }
 await b.close();console.log(bad?`실패 ${bad}`:'모두 통과');process.exit(bad?1:0)})()
