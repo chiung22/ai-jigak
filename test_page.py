@@ -88,6 +88,7 @@ class T(unittest.TestCase):
     def test_readme_matches_page(self):
         with open('README.md',encoding='utf-8') as f: t=f.read()
         self.assertEqual(t,build.readme(t))
+        self.assertLess(len(t),5900) # 길면 뒤쪽을 못 읽는 곳이 있다. 넘치면 docs/DETAILS.md로 옮긴다
     def test_model_stats_and_worst_match_data(self):
         self.assertEqual(len(build.MS),6)
         self.assertEqual(len(build.WT),5)
