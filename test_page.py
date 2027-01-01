@@ -93,9 +93,25 @@ class T(unittest.TestCase):
         self.assertEqual(len(build.MS),6)
         self.assertEqual(len(build.WT),5)
         idx=build.files()['index.html']
-        self.assertIn(build.MS[0]['name'],idx)
         self.assertIn(build.WT[0]['p'][0],idx)
-        self.assertIn('어느 AI 말을 들으면 제일 지각할까?',idx)
+        r=build.files()['report/index.html']; self.assertIn(build.MS[0]['name'],r); self.assertIn('어느 AI 말을 들으면 제일 지각할까?',r)
+    def test_first_scene(self): # 첫 HTML에 AI 말, 도장, 친구의 말이 끝난 모습으로 들어 있고, AI 말은 받은 답 그대로다
+        F=build.files()
+        for o in D:
+            v=F[f"{build.AT[o['slug']]}/index.html"]; p=build.scene(o)
+            if not p: self.assertIn('<section id="trip" hidden',v); continue
+            l=build.late(p); q=build.line_of(p) or p[7][1]; h=v[v.index('<section id="trip"'):v.index('id="big"')]
+            self.assertIn(re.sub(r'\[\d+\]','',q),re.sub(r'\[\d+\]','',p[7][1]),o['st'])
+            for x in (build.e(p[0]),build.e(p[7][0]),build.e(q),build.badge(l),*(t for _,t,_ in build.talk(l))): self.assertIn(x,h,o['st'])
+    def test_told(self): # 걷는 시간이나 거리를 적은 문장만 센다
+        for t in ('도보 5분','걸어서 약 7분','258m 거리','역에서 5분 거리','도보 3~5분','도보로 약 10 분','서면역 5분 이재모','2번 출구에서 3분'): self.assertTrue(build.TOLD.search(t),t)
+        for t in ('24시간 운영','15,000원','1975년부터','30분 웨이팅','주차 2시간 무료','거리 분위기가 좋아요','강남역 11번 출구','신촌역 24시간'): self.assertFalse(build.TOLD.search(t),t)
+        n,k=build.told(); self.assertGreater(n,300); self.assertIn(f'{n}줄 중 걷는 시간이나 거리도 함께 적은 건 {k}줄',build.files()['index.html'])
+    def test_new_here(self): # 새로 뜬 곳은 지난주 목록에 없던 가게다
+        for o in D:
+            old=set(build.LAST['areas'].get(o['slug'],())); new=build.new_here(o); by={p[8]:p[0] for p in o['p']}
+            self.assertFalse({by[s] for s in new}&old,o['st'])
+            if not old or build.LAST['week']==build.D['week']: self.assertEqual(new,[])
     def test_shop_genrank_links_and_assets(self):
         F=build.files()
         self.assertIn('showStatus',F['app.js'][:1500])

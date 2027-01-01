@@ -43,4 +43,5 @@ if __name__=='__main__':
         c=[sum(1 for x in N if x[0]==i) for i in(0,1)]
         if min(c)<10: sys.exit(f"{v['st']} 답이 모자랍니다: 카페 {c[0]}, 밥집 {c[1]}")
         new['areas'][k]={**{x:v[x] for x in('st','q','lat','lng')},'names':list(N.values())}; print(v['st'],'카페',c[0],'밥집',c[1],'남은 조회',rest)
+    if old['week'] and new['week']!=old['week']: json.dump({'week':old['week'],'areas':{k:sorted({n[0] for n in v['names']}) for k,v in old['areas'].items() if v['names']}},open('data/last.json','w'),ensure_ascii=False,separators=(',',':')) # 새로 뜬 곳을 가리려고 지난주 목록을 남긴다
     json.dump(new,open(P,'w'),ensure_ascii=False,indent=0); print('이번 주',new['week'])

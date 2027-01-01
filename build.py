@@ -1,12 +1,13 @@
 """src.html, app.css, app.js와 data/late.json, data/names.json으로 site/에 정적 페이지를 만든다.
 홈(/), 역 15곳, 카테고리 2곳(/cafe/, /dining/), 8개 역 리포트(/report/), 질문 30곳(/q/.../), 가게별 페이지(/<역>/shop/.../).
-모든 통계·AI 6개 모델별 지각률 대결·최악 추천 TOP 5 수치는 data/late.json과 data/names.json에서 100% 동적 계산한다(하드코딩 없음).
+모든 통계와 첫 장면(AI 말대로 가 보기), 새로 뜬 곳은 data/late.json, data/names.json, data/last.json에서 계산한다(하드코딩 없음).
 주간 자동 갱신: .github/workflows/weekly.yml (on: schedule: [{ cron: '41 19 * * 0,2' }], 매주 월·수 새벽 04:41 KST)."""
 import html,json,math,os,re,statistics,urllib.parse
 URL='https://ai-jigak.vercel.app'
 AT={'seoul-gangnam':'gangnam','seoul-seongdong':'seongsu','seoul-jongno':'jongno3ga','seoul-jung':'euljiro3ga','seoul-seodaemun':'sinchon','seoul-gwangjin':'konkuk','busan-seomyeon':'seomyeon','busan-haeundae':'haeundae','seoul-songpa':'jamsil','seoul-mapo':'hongdae','seoul-yongsan':'itaewon','seoul-yeongdeungpo':'yeouido','seoul-gwanak':'snu','seoul-nowon':'nowon','seoul-seocho':'gosok'}
 with open('data/late.json',encoding='utf-8') as _f: D=json.load(_f)
 with open('data/names.json',encoding='utf-8') as _f: NAMES=json.load(_f)
+with open('data/last.json',encoding='utf-8') as _f: LAST=json.load(_f) # 지난주에 추천된 가게. 이번 주에 새로 뜬 곳을 가린다
 with open('src.html',encoding='utf-8') as _f: SRC=open('src.html',encoding='utf-8').read() if False else _f.read()
 ALL=sorted(D['areas'],key=lambda o:list(AT).index(o['slug']))
 AREAS=ALL[:8] # 통계는 처음 고른 8개 역만 낸다. 나머지는 구 전체를 물은 답이라 역 하나에서 재면 먼 곳이 부풀려진다. 추천에는 모두 쓴다
@@ -120,13 +121,11 @@ def model_headline():
 # README 첫 문단의 숫자도 화면과 같은 값으로 매번 다시 쓴다.
 def readme(t):
     m=[(T,*meals(T)) for T in (60,REF,35)]
-    mh=model_headline()
     line=(f'**약속 {LATE}합니다({m[1][2]}곳 중 {m[1][1]}곳, {m[1][3]}%). {m[0][0]}분 전이면 {m[0][3]}%, {m[2][0]}분 전이면 {m[2][3]}%입니다.** 밥 먹는 시간 30분을 두고 실제 길로 왕복한 시간입니다. '
         f'{len(AREAS)}개 역 걸어서 10분 안(도로 670m · 직선 약 {D["near_r"]}m)에 상가정보 기준 보통 가게가 {ST["tot_near"]:,}곳 있는데도, {OUT} 걸어서 10분 밖입니다'
         f'({ST["tot"]}곳 중 {ST["out_all"]}곳, {ST["out_pct"]}% — 카페 {ST["c10"]}/{ST["tot_c"]}곳 · 밥집 {ST["d10"]}/{ST["tot_d"]}곳). '
-        f'AI 6개 모델을 따로 재면 {mh} '
         f'직선거리로는 10분 안인데 실제 길(중앙 {ST["road_med"]}배)로 걸으면 10분 밖으로 밀리는 곳이 {ST["flips10"]}곳이고, '
-        f'{agree(True)}(1곳만 {ST["ai1_n"]}곳 중앙 {ST["ai1_med"]}m, 2곳 이상 {ST["ai2p_n"]}곳 중앙 {ST["ai2p_med"]}m). ({WEEK_KO} 기준, 매주 새 AI 답으로 자동 갱신)')
+        f'답에서 AI가 가게 이름을 적은 {told()[0]}줄 중 걷는 시간이나 거리도 함께 적은 건 {told()[1]}줄뿐입니다. {agree(True)}(1곳만 {ST["ai1_n"]}곳 중앙 {ST["ai1_med"]}m, 2곳 이상 {ST["ai2p_n"]}곳 중앙 {ST["ai2p_med"]}m). ({WEEK_KO} 기준, 매주 새 AI 답으로 자동 갱신)')
     t,n=re.subn(r'(?m)^\*\*(?:\d+개 역 걸어서|약속 \d+분 전에 나서면).*$',lambda _:line,t); assert n==1
     return t
 
@@ -188,21 +187,21 @@ def station_table(cur_slug=None):
 def asked(kinds=(('cafes','카페'),('dining','맛집'))):
     return ' · '.join(f'<a href="https://www.genrank.com/ko-kr/q/places-{k}--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} {t} ↗</a>' for o in AREAS for k,t in kinds)
 
+FROM=f'<p class="from">출처: <a href="https://www.genrank.com/ko-kr/c/places-dining" target="_blank" rel="noopener">GenRank.com 맛집 답 ↗</a> · <a href="https://www.genrank.com/ko-kr/c/places-cafes" target="_blank" rel="noopener">카페 답 ↗</a> · {WEEK_SHORT}</p>'
 def fact_block(cur_slug=None):
     return (
         f'<section class="fact" id="fact" aria-labelledby="fact-h">'
         f'<h2 id="fact-h">{LATE}</h2>'
         f'<p>{len(AREAS)}개 역에서 AI가 추천한 밥집까지 실제 길로 걸어갔다 오는 시간을 쟀어요. 밥 먹는 시간은 30분으로 쳤어요.</p>'
-        f'{late_bars()}'
-        f'<h3>어느 AI 말을 들으면 제일 지각할까?</h3>'
-        f'<p>같은 {len(AREAS)}개 역에서 AI 6곳의 추천을 모델별로 따로 재 보니 차이가 컸어요. <strong>{e(model_headline())}</strong> ({WEEK_KO})</p>'
-        f'{model_bars()}'
+        f'{late_bars()}{FROM}'
+        f'<h3>AI의 가게 소개엔 걸어서 몇 분인지가 거의 없어요</h3>'
+        f'<p>{WEEK_KO}, {len(AREAS)}개 역 답에서 AI가 가게 이름을 적은 <strong>{told()[0]}줄 중 걷는 시간이나 거리도 함께 적은 건 {told()[1]}줄</strong>뿐이에요. 그래서 가 봐야 늦는 줄 알아요.</p>{FROM}'
         f'<h3>가장 심하게 지각시키는 AI 추천 TOP 5</h3>'
         f'<p>약속 {REF}분 전에 나설 때 AI 추천 원문 근거가 확인된 가게 중 가장 많이 늦는 TOP 5입니다. 역이 아니라 구·동네 이름으로 물은 답이라 먼 가게가 섞여 나옵니다.</p>'
         f'{worst_list()}'
         f'<h3>{len(AREAS)}개 역별 지각 비교</h3>'
         f'<p>걸어서 10분 안에 보통 가게가 <strong>{ST["tot_near"]:,}곳</strong> 있는데도 AI가 추천한 카페와 밥집은 <strong>{ST["tot"]}곳 중 {ST["out_all"]}곳({ST["out_pct"]}%)</strong>이 10분 밖이에요.</p>'
-        f'{station_table(cur_slug)}'
+        f'{station_table(cur_slug)}{FROM}'
         f'<p class="asked">이 숫자가 나온 GenRank.com 원본 질문 {len(AREAS)*2}개: {asked()}</p>'
         f'<nav class="links" aria-label="모아보기">'
         f'<a href="/report/">어떻게 쟀는지 자세히</a>'
@@ -211,7 +210,8 @@ def fact_block(cur_slug=None):
         f'</nav></section>'
     )
 
-BARS_CSS='''.asked{font-size:13.5px!important;line-height:2.1!important;margin:12px 0 0;color:#3a302e;word-break:keep-all}.asked a{color:var(--ink);font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+BARS_CSS='''.from{margin:-4px 0 18px!important;font-size:13px!important;color:#5b504e}.from a{color:var(--ink);font-weight:700;text-underline-offset:3px}
+.asked{font-size:13.5px!important;line-height:2.1!important;margin:12px 0 0;color:#3a302e;word-break:keep-all}.asked a{color:var(--ink);font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .bars{table-layout:fixed}.bars caption{text-align:left;font-size:13px;color:#5b504e;margin:0 0 6px;word-break:keep-all}.bars th,.bars td{border:0!important;padding:4px 0!important;font-size:14px!important;color:var(--ink);text-align:left!important;white-space:nowrap}.bars th{width:58px}.bars td:last-child{width:112px;text-align:right!important}.bars i{display:block;height:20px;background:#e9a5a2;border-radius:2px}.bars .on i{background:var(--red)}.bars .on th,.bars .on td{font-weight:700}
 .mbars{list-style:none;margin:0 0 14px;padding:12px 12px 6px;background:#faf7f4;border:1px solid #dfd8d6;border-radius:3px}.mbars li{margin:0 0 10px}.mbars .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;line-height:1.35;margin-bottom:4px}.mbars .mh b{font-weight:700;color:var(--ink)}.mbars .mh span{flex:none;font-size:12.5px;color:#5b504e;white-space:nowrap}.mbars .track{height:16px;background:#ece6e3;border-radius:2px;overflow:hidden}.mbars .track i{display:block;height:100%;background:#c97a76;border-radius:2px}.mbars li.hi .track i{background:var(--red)}.mbars li.hi .mh span strong{color:var(--red)}.mbars li.lo .track i{background:var(--ok)}.mbars li.lo .mh span strong{color:var(--ok)}
 .worst{list-style:none;margin:0 0 14px;padding:0;border-top:2px solid var(--ink)}.worst li{padding:11px 0;border-bottom:1px solid #dfd8d6}.worst .wh{display:flex;align-items:center;justify-content:space-between;gap:10px}.worst .wt{min-width:0;flex:1}.worst .wt a{color:var(--ink);font-weight:700;font-size:15.5px;text-decoration:none}.worst .wm{display:block;font-size:12.5px;color:#5b504e;margin-top:2px;word-break:keep-all}.worst .wq{margin:6px 0 0;font-size:13px;line-height:1.45;color:#3a302e;word-break:keep-all}.worst .wl{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:12.5px}.worst .wl a{color:var(--ink);font-weight:700;text-underline-offset:2px}
@@ -293,30 +293,64 @@ def example(o):
         f'<p class="tip">가게를 누르면 가는 길과 가게별 전용 페이지·GenRank 원본 출처가 나와요. 내 AI 답을 붙여 넣으면 지각 성적표 그림도 저장할 수 있어요.</p>'
         f'<button type="button" id="extry">내 AI 답 붙여넣기</button></section>')
 
+# 첫 장면: AI가 추천한 밥집에 실제로 갔다 오면 어떻게 되는지. app.js의 lineOf, talk, tripPool과 같은 규칙이다
+TOLD=re.compile(r'(?:도보|걸어서?|걸으면|거리)[^.\n·)]{0,14}?\d+\s*(?:[~∼–-]\s*\d+\s*)?(?:분|m\b|미터|km)|\d+\s*(?:[~∼–-]\s*\d+\s*)?(?:분|m|미터|km)\s*(?:정도|쯤|이내|안팎)?\s*(?:거리|떨어|걸어|도보|걸으)|(?:역|출구)\s*(?:에서)?\s*(?:약\s*)?\d+\s*(?:[~∼–-]\s*\d+\s*)?분')
+def line_of(p):
+    m=p[7] and re.match(re.escape(p[0])+r'(?:\s*\([^)]*\))?\s*[:：—–-]\s*(.{8,})',p[7][1])
+    return re.match(r'.*?[다요][.。](?=\s|$)|.*',re.sub(r'\s*\((?:[\w-]+\.)+\w+\)\.?$|\[\d+\]','',m[1]))[0] if m else ''
+def talk(l):
+    if l<=0: return [('약속 시각','나 도착!',0),('약속 시각','나도 방금 왔어',1)]
+    return [('약속 시각','나 도착!',0)]+([(f'{math.ceil(l*.4)}분 지남','어디야?',0)] if l>3 else [])+([(f'{math.ceil(l*.75)}분 지남','나 먼저 먹는다…' if l>19 else '배고파, 먼저 들어간다',0)] if l>9 else [])
+def scene(o):
+    def rank(p):
+        l=late(p); return (0 if 5<=l<=40 else 100 if l>0 else 200)+(0 if p[1] else 50)+(0 if line_of(p) else 25)+abs(l-17)
+    return min((p for p in o['p'] if p[4] and p[7] and p[6] and math.hypot(p[2],p[3])<=1230 and 2*p[5]/67+(30 if p[1] else 15)<=88),key=rank,default=None) # 없으면 첫 장면을 접는다
+def scene_html(o):
+    p=scene(o)
+    if not p: return '','',''
+    q=line_of(p) or p[7][1]
+    return (f'<small>{e(p[7][0])}의 추천</small><b>{e(p[0])}</b><q>{e(q)}</q>{"" if TOLD.search(p[7][1]) else f"<i>{TOLD_NOTE}</i>"}',
+        ''.join(f'<li{" class=mine" if m else ""}><small>{w}</small>{t}</li>' for w,t,m in talk(late(p))),badge(late(p)))
+def told():
+    """GenRank 답에서 AI가 가게 이름을 적은 줄 수와, 그 줄에 걷는 시간이나 거리도 적은 줄 수. 한 줄에 가게가 여럿이어도 한 번만 센다."""
+    L={t for o in AREAS for n in NAMES['areas'][o['slug']]['names'] for t in n[2].values() if t}
+    return len(L),sum(bool(TOLD.search(t)) for t in L)
+TOLD_NOTE='AI의 가게 소개 {:,}줄 중 걷는 시간은 {}줄에만'.format(*told())
+def new_here(o): 
+    """지난주 답에는 없던 가게. 표기만 달라진 가게(본점, 영문 병기)는 새로 뜬 것으로 세지 않는다."""
+    if o['slug'] not in LAST['areas'] or LAST['week']==D['week']: return []
+    k=lambda s:re.sub(r'\(.*?\)|\W|본점$|직영점$','',s.lower()); old={k(n) for n in LAST['areas'][o['slug']]}
+    return [p[8] for p in o['p'] if not any(a==k(p[0]) or min(len(a),len(k(p[0])))>1 and (a in k(p[0]) or k(p[0]) in a) for a in old)]
+
 def page(o,home=False):
     n=sum(late(p)>0 for p in o['p']); all_=len(o['p']); path='/' if home else f'/{AT[o["slug"]]}/'
     big=f'{all_}곳 전부 지각' if n==all_ else f'{all_}곳 중 {n}곳 지각'
+    sc=scene(o); ts0=sc and (sc[0],late(sc))
     title='AI 말대로 가면 지각' if home else f"{o['st']} 약속 전 AI 추천 맛집, 카페: {big}"
-    desc=f"{o['st']} 약속 {REF}분 전, AI가 추천한 {o['q']} 맛집과 카페에 걸어갔다 오면 {big}. AI 맛집 답을 붙여 넣으면 지각 도장을 찍고 제시간에 다녀올 곳만 골라 줘요."
-    head=head_meta(title,desc,path,f'/og/{AT[o["slug"]]}.png','WebApplication' if home else 'WebPage')
+    desc=f"{o['st']} 약속 {REF}분 전, AI가 추천한 {o['q']} 맛집과 카페에 걸어갔다 오면 {big}. 실제 길로 먼저 가 보고, 늦으면 지각 도장을 찍고, 제시간에 다녀올 곳을 골라 줘요."
+    if home and ts0 and ts0[1]>0: desc=f"AI가 추천한 {ts0[0]}에 갔다 오면 {o['st']} 약속에 {ts0[1]}분 지각. AI 말대로 실제 길을 먼저 가 보고, 제시간에 다녀올 맛집과 카페를 골라 줘요."
+    head=head_meta(title,desc,path,'/og/home.png' if home else f'/og/{AT[o["slug"]]}.png','WebApplication' if home else 'WebPage')
     def item(p):
         l=late(p); tight=l<=0 and l>=-3
         return f'<li><button class="{"late" if l>0 else "ok"}"><b>{e(p[0])}</b><span class="meta"><small>AI {p[4]}곳</small><span class="stamp{" tight" if tight else ""}">{badge(l)}</span></span></button></li>'
-    js=json.dumps(o|{'at':AT[o['slug']]},ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    nw=new_here(o); new_ok=sum(late(p)<=0 for p in o['p'] if p[8] in nw); tq,chat,ts=scene_html(o)
+    js=json.dumps(o|{'at':AT[o['slug']],'nw':nw},ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     src_bar=(
         f'출처: <a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}" target="_blank" rel="noopener">GenRank.com</a>'
-        f' · {WEEK_SHORT} · 원본 질문: <a href="https://www.genrank.com/ko-kr/q/places-cafes--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} 카페 ↗</a>'
-        f' · <a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} 맛집 ↗</a>'
+        f' · {WEEK_SHORT} · <a href="https://www.genrank.com/ko-kr/q/places-cafes--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} 카페 ↗</a>'
+        f' · <a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}" target="_blank" rel="noopener">맛집 ↗</a>'
     )
     F={
         '<!--HEAD-->':head,'<!--ST-->':e(o['st']),'<!--BIG-->':big,
         '<!--SUB-->':f"약속 {REF}분 전 · {o['q']} 왕복 (카페 15분, 밥집 30분)",
-        '<!--PH-->':'역, 건물, 주소','<!--SRC-->':src_bar,
+        '<!--PH-->':'역, 건물, 주소','<!--TQ-->':tq,'<!--CHAT-->':chat,'<!--TS-->':ts,
+        '<!--NEW-->':f'<button type="button" id="newly"{"" if new_ok else " hidden"}>{WEEK_SHORT}, {e(o["q"])}에 새로 뜬 곳 <b>{len(nw)}곳</b> 중 {new_ok}곳은 제시간</button>','<!--SRC-->':src_bar,
         '<!--LIST-->':'','<!--FACT-->':fact_block(o['slug']),'<!--EX-->':example(o),
-        '/*DATA*/':js,'/*STS*/':json.dumps([[AT[x['slug']],x['slug'],x['q']] for x in ALL],ensure_ascii=False,separators=(',',':')),'/*WEEK*/':D['week'],'/*ROAD*/':str(ST['road_med']),
+        '/*DATA*/':js,'/*STS*/':json.dumps([[AT[x['slug']],x['slug'],x['q']] for x in ALL],ensure_ascii=False,separators=(',',':')),'/*WEEK*/':D['week'],'/*NOTE*/':TOLD_NOTE,'/*ROAD*/':str(ST['road_med']),
     }
     assert all(SRC.count(k)==1 for k in F), [k for k in F if SRC.count(k)!=1]
-    return re.sub('|'.join(map(re.escape,F)),lambda m:F[m[0]],SRC)
+    t=re.sub('|'.join(map(re.escape,F)),lambda m:F[m[0]],SRC)
+    return t if ts else t.replace('<section id="trip"','<section id="trip" hidden').replace('<ol id="chat"','<ol id="chat" hidden')
 
 def category_page(kind):
     is_d=kind==1; slug='dining' if is_d else 'cafe'; label='밥집' if is_d else '카페'; stay=30 if is_d else 15; ref_t=45 if is_d else 35
@@ -448,10 +482,11 @@ def report_page():
     )
     body=(
         f'<h2>핵심 발견 ({WEEK_KO})</h2>'
+        f'<p><strong>AI의 가게 소개에는 걸어서 몇 분인지가 거의 없습니다:</strong> {len(AREAS)}개 역 답에서 AI가 가게 이름을 적은 {told()[0]}줄 중 걷는 시간이나 거리도 함께 적은 것은 {told()[1]}줄입니다. 다른 줄에 따로 적은 것은 세지 못합니다.</p>{FROM}'
         f'<p>1. <strong>어느 AI 말을 들으면 제일 지각할까?:</strong> {e(model_headline())}</p>'
-        f'{model_bars()}'
+        f'{model_bars()}{FROM}'
         f'<div class="tbl-wrap"><table><thead><tr><th>AI 모델</th><th class="num">10분 밖</th><th class="num">밥집 지각</th><th class="num">중앙</th></tr></thead><tbody>{m_rows}</tbody></table></div>'
-        f'<p>2. <strong>{LATE}:</strong> 밥 먹는 시간 30분을 두고 {len(AREAS)}개 역 AI 추천 밥집 {meals(REF)[1]}곳을 실제 길로 왕복하면, 약속 {REF}분 전에는 {meals(REF)[0]}곳, 35분 전에는 {meals(35)[0]}곳이 약속에 늦습니다.</p>{late_bars()}'
+        f'<p>2. <strong>{LATE}:</strong> 밥 먹는 시간 30분을 두고 {len(AREAS)}개 역 AI 추천 밥집 {meals(REF)[1]}곳을 실제 길로 왕복하면, 약속 {REF}분 전에는 {meals(REF)[0]}곳, 35분 전에는 {meals(35)[0]}곳이 약속에 늦습니다.</p>{late_bars()}{FROM}'
         f'<p>3. <strong>가장 심하게 지각시키는 AI 추천 TOP 5:</strong> 실제 도로망으로 왕복했을 때 AI 추천 원문 근거가 확인된 가게 중 가장 많이 늦는 TOP 5입니다.</p>{worst_list()}'
         f'<p>4. <strong>같은 10분(도로 670m) 기준, {OUT} 10분 밖:</strong> '
         f'소상공인시장진흥공단 상가정보 기준 {len(AREAS)}개 역 걸어서 10분 안(직선 약 {D["near_r"]}m)에 보통 가게가 {ST["tot_near"]:,}곳 있습니다. '
