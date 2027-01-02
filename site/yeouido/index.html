@@ -10,14 +10,14 @@
 <noscript><p style="margin:0;padding:12px 16px;background:#1b1413;color:#fff">시간을 돌려 보려면 자바스크립트를 켜 주세요. 아래 표와 출처는 그대로 볼 수 있어요.</p></noscript>
 <div class="top"><div class="in">
 <h1>AI 말대로 가면 지각</h1>
-<p class="lead">약속보다 일찍 왔을 때, AI가 추천한 맛집에 실제 길로 먼저 가 봐요. 늦으면 지각 도장, 제시간이면 추천해요.</p>
+<p class="lead">약속보다 일찍 왔을 때, AI 추천 맛집에 지도로 미리 가 봐요. 언제 돌아설지 고르고, 안 늦을 곳도 추천받아요.</p>
 <p class="src" id="src">출처: <a href="https://www.genrank.com/ko-kr/q/places-dining--seoul-yeongdeungpo" target="_blank" rel="noopener">GenRank.com</a> · 12월 27일 주 · <a href="https://www.genrank.com/ko-kr/q/places-cafes--seoul-yeongdeungpo" target="_blank" rel="noopener">여의도 카페 ↗</a> · <a href="https://www.genrank.com/ko-kr/q/places-dining--seoul-yeongdeungpo" target="_blank" rel="noopener">맛집 ↗</a></p>
 <p id="resume" hidden></p>
 <form id="me"><label for="q">내 위치</label><input id="q" type="text" placeholder="역, 건물, 주소" autocomplete="off" enterkeyhint="search" maxlength="40"><button type="button" id="gps">지금 위치</button><ul id="hits" hidden></ul></form><p id="where" role="status"></p>
 <form id="when"><label for="pl">약속</label><input id="pl" type="text" value="여의도역" aria-label="약속 장소" placeholder="약속 장소" autocomplete="off" enterkeyhint="search" maxlength="40"><input id="at" type="time" aria-label="약속 시간" autocomplete="off"><button type="submit" hidden></button></form>
-<section id="trip" aria-label="AI 말대로 가 보기"><div class="tl"><div id="tq"><small>Claude Haiku 5.5의 추천</small><b>대한옥</b><q>꼬리수육으로 알려진 곳입니다.</q></div><span class="stamp" id="tstamp">32분 지각</span></div><div class="ta"><button type="button" id="play">▶ 가 보기</button><button type="button" id="tnext">다른 추천</button></div></section>
+<section id="trip" aria-label="AI 말대로 가 보기"><div class="tl"><div id="tq"><small>Claude Haiku 5.5의 추천</small><b>대한옥</b><q>꼬리수육으로 알려진 곳입니다.</q></div><span class="stamp" id="tstamp">몇 분 지각?</span></div><div class="ta"><button type="button" id="play">▶ 가 보기</button><button type="button" id="tsend" hidden>친구도 시키기</button><button type="button" id="tnext">다른 추천</button></div><p id="tsay" role="status"></p></section>
 <div id="stage"><div id="map"><svg id="dial" viewBox="-182 -182 364 364" role="slider" tabindex="0" aria-label="약속까지 남은 시간" aria-valuemin="10" aria-valuemax="90"><g id="under"></g><g clip-path="url(#cut)"><g id="road" fill="none" stroke-linecap="round" stroke-linejoin="round"><g fill="#fff" text-anchor="middle" font-size="15" font-weight="700"><text y="-20">지도를 불러오는 중이에요.</text><text y="6">계속 안 뜨면 인터넷을 확인하고</text><text y="32">새로 고쳐 주세요.</text></g></g></g><g id="over"></g></svg><button type="button" id="fav" aria-pressed="false" aria-label="약속 장소 저장"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.8-4.8 4.5 1.3 6.5L12 17.4l-5.8 3.2 1.3-6.5L2.7 9.6l6.5-.8z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><span>약속 장소<br><i>저장</i></span></button></div>
-<ol id="chat" aria-label="기다리는 친구의 말"><li><small>약속 시각</small>나 도착!</li><li><small>13분 지남</small>어디야?</li><li><small>24분 지남</small>나 먼저 먹는다…</li></ol></div>
+<ol id="chat" aria-label="기다리는 친구의 말"><li class=""><small>친구</small>여의도역에서 봐. 늦지 마!</li></ol></div>
 <p class="score" aria-live="polite"><span class="big" id="big">39곳 중 36곳 지각</span><span id="sub" style="white-space:pre-line">약속 45분 전 · 여의도 왕복 (카페 15분, 밥집 30분)</span></p>
 <button type="button" id="newly" hidden>12월 27일 주, 여의도에 새로 뜬 곳 <b>0곳</b> 중 0곳은 제시간</button>
 <button type="button" id="rec">제시간에 올 곳 추천 받기</button>

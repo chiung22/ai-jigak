@@ -151,12 +151,10 @@ def late_bars():
 
 def model_bars():
     if not MS: return ''
-    max_p=max(x['out_pct'] for x in MS) or 1
     lis=[]
     for i,x in enumerate(MS):
         cls='hi' if i==0 else ('lo' if i==len(MS)-1 else '')
-        w=max(10,round(x['out_pct']/max_p*100))
-        lis.append(f'<li class="{cls}"><div class="mh"><b>{e(x["name"])}</b><span>10분 밖 <strong>{x["out_pct"]}%</strong> ({x["out10"]}/{x["n"]}) · 중앙 {x["med"]}m</span></div><div class="track"><i style="width:{w}%"></i></div></li>')
+        lis.append(f'<li class="{cls}"><div class="mh"><b>{e(x["name"])}</b><span>10분 밖 <strong>{x["out_pct"]}%</strong> ({x["out10"]}/{x["n"]}) · 중앙 {x["med"]}m</span></div><div class="track"><i style="width:{x["out_pct"]}%"></i></div></li>')
     return f'<ul class="mbars" aria-label="AI 6개 모델별 걸어서 10분 밖 추천 비율">{"".join(lis)}</ul>'
 
 def worst_list():
@@ -264,9 +262,11 @@ def sub_shell(title,desc,path,og_img,crumb_html,h1,lead,src_html,body_html):
 # 첫 화면 바로 아래, GenRank에 저장된 실제 AI 답에 도장을 찍어 보인 예시.
 ELSE=re.compile(r'[가-힣]{2,}(동|구|로|길|역|읍|면)[\s,)에의·]|\d+길|\d{2,3}-\d')
 def example(o):
+    first=scene(o) # 위의 「가 보기」가 묻는 가게는 여기서 답을 말하지 않는다
     def pick(strict):
         G={}
         for p in o['p']:
+            if p is first: continue
             m=p[4] and p[7] and p[7][1] and re.match(re.escape(p[0])+r'\s*[:：—–]\s*(.{8,})',p[7][1])
             if m and not (strict and ELSE.search(m[1]+' ')): G.setdefault(p[7][0],[]).append((p,m[1]))
         best=[]
@@ -293,14 +293,11 @@ def example(o):
         f'<p class="tip">가게를 누르면 가는 길과 가게별 전용 페이지·GenRank 원본 출처가 나와요. 내 AI 답을 붙여 넣으면 지각 성적표 그림도 저장할 수 있어요.</p>'
         f'<button type="button" id="extry">내 AI 답 붙여넣기</button></section>')
 
-# 첫 장면: AI가 추천한 밥집에 실제로 갔다 오면 어떻게 되는지. app.js의 lineOf, talk, tripPool과 같은 규칙이다
+# 첫 장면: AI가 추천한 밥집에 실제로 갔다 오면 어떻게 되는지. app.js의 lineOf, tripPool과 같은 규칙이다. 몇 분 늦는지는 해 보기 전에 알려 주지 않는다
 TOLD=re.compile(r'(?:도보|걸어서?|걸으면|거리)[^.\n·)]{0,14}?\d+\s*(?:[~∼–-]\s*\d+\s*)?(?:분|m\b|미터|km)|\d+\s*(?:[~∼–-]\s*\d+\s*)?(?:분|m|미터|km)\s*(?:정도|쯤|이내|안팎)?\s*(?:거리|떨어|걸어|도보|걸으)|(?:역|출구)\s*(?:에서)?\s*(?:약\s*)?\d+\s*(?:[~∼–-]\s*\d+\s*)?분')
 def line_of(p):
     m=p[7] and re.match(re.escape(p[0])+r'(?:\s*\([^)]*\))?\s*[:：—–-]\s*(.{8,})',p[7][1])
     return re.match(r'.*?[다요][.。](?=\s|$)|.*',re.sub(r'\s*\((?:[\w-]+\.)+\w+\)\.?$|\[\d+\]','',m[1]))[0] if m else ''
-def talk(l):
-    if l<=0: return [('약속 시각','나 도착!',0),('약속 시각','나도 방금 왔어',1)]
-    return [('약속 시각','나 도착!',0)]+([(f'{math.ceil(l*.4)}분 지남','어디야?',0)] if l>3 else [])+([(f'{math.ceil(l*.75)}분 지남','나 먼저 먹는다…' if l>19 else '배고파, 먼저 들어간다',0)] if l>9 else [])
 def scene(o):
     def rank(p):
         l=late(p); return (0 if 5<=l<=40 else 100 if l>0 else 200)+(0 if p[1] else 50)+(0 if line_of(p) else 25)+abs(l-17)
@@ -310,7 +307,7 @@ def scene_html(o):
     if not p: return '','',''
     q=line_of(p) or p[7][1]
     return (f'<small>{e(p[7][0])}의 추천</small><b>{e(p[0])}</b><q>{e(q)}</q>{"" if TOLD.search(p[7][1]) else f"<i>{TOLD_NOTE}</i>"}',
-        ''.join(f'<li{" class=mine" if m else ""}><small>{w}</small>{t}</li>' for w,t,m in talk(late(p))),badge(late(p)))
+f'<li class=""><small>친구</small>{e(o["st"])}에서 봐. 늦지 마!</li>','몇 분 지각?')
 def told():
     """GenRank 답에서 AI가 가게 이름을 적은 줄 수와, 그 줄에 걷는 시간이나 거리도 적은 줄 수. 한 줄에 가게가 여럿이어도 한 번만 센다."""
     L={t for o in AREAS for n in NAMES['areas'][o['slug']]['names'] for t in n[2].values() if t}
@@ -328,7 +325,7 @@ def page(o,home=False):
     sc=scene(o); ts0=sc and (sc[0],late(sc))
     title='AI 말대로 가면 지각' if home else f"{o['st']} 약속 전 AI 추천 맛집, 카페: {big}"
     desc=f"{o['st']} 약속 {REF}분 전, AI가 추천한 {o['q']} 맛집과 카페에 걸어갔다 오면 {big}. 실제 길로 먼저 가 보고, 늦으면 지각 도장을 찍고, 제시간에 다녀올 곳을 골라 줘요."
-    if home and ts0 and ts0[1]>0: desc=f"AI가 추천한 {ts0[0]}에 갔다 오면 {o['st']} 약속에 {ts0[1]}분 지각. AI 말대로 실제 길을 먼저 가 보고, 제시간에 다녀올 맛집과 카페를 골라 줘요."
+    if home and ts0 and ts0[1]>0: desc=f"AI가 추천한 {ts0[0]}, {o['st']} 약속 {REF}분 전에 나서면 몇 분 지각일까? 실제 길로 나서서 돌아설 때를 직접 정해 보고, 제시간에 다녀올 맛집과 카페도 추천받아요."
     head=head_meta(title,desc,path,'/og/home.png' if home else f'/og/{AT[o["slug"]]}.png','WebApplication' if home else 'WebPage')
     def item(p):
         l=late(p); tight=l<=0 and l>=-3
@@ -451,7 +448,7 @@ def shop_page(o,p):
     return sub_shell(
         title,desc,path,f'/og/{AT[o["slug"]]}.png',
         f'<a href="/">AI 말대로 가면 지각</a> / <a href="/{AT[o["slug"]]}/">{e(o["st"])}</a> / <a href="/{"dining" if is_d else "cafe"}/">{kind_ko}</a>',
-        f'{p[0]} · {ref_t}분 전 {verdict}',
+        f'{p[0]}, {ref_t}분 전 {verdict}',
         f'{o["st"]}에서 실제 걷는 길 {p[5]}m(편도 {w}분) · AI 6곳 중 {p[4]}곳 추천',
         f'출처: <a href="https://www.genrank.com/ko-kr/e/{urllib.parse.quote(p[8])}" target="_blank" rel="noopener">GenRank.com 가게 ↗</a> · <a href="https://www.genrank.com/ko-kr/q/{q_slug}" target="_blank" rel="noopener">{e(o["q"])} {"맛집" if is_d else "카페"} 원본 질문 ↗</a> · {WEEK_KO}',
         body

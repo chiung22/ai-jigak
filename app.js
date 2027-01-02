@@ -1,7 +1,7 @@
 /* AI 말대로 가면 지각 — 메인 앱 스크립트
  * 1) 빈 결과 · 3초 느린 응답 · 12초 타임아웃 · 오프라인 · 재시도(#retry) 상태 처리
  * 2) 약속 시간 다이얼 · 실제 도로망 도보 계산 · 추천 종이 벽 · 일어날 시각 알람
- * 3) AI 말대로 가 보기: 추천한 가게까지 실제 길을 걸어갔다 오는 장면
+ * 3) AI 말대로 가 보기: 추천만 믿고 실제 길로 나서서, 돌아설 때와 일어날 때를 직접 고르는 장면
  * 4) AI 답 붙여넣기 지각 도장 검증 · 지각 성적표 PNG 저장 · 최근 검증 기기 내 복원
  */
 {
@@ -52,7 +52,11 @@ addEventListener('online', () => showStatus(''));
 let me = null, passed = null, spots = null, s = 0, T = 45, A = 0, hashAt = 0, tab = 0;
 let P = null, M = null, want = null, custom = false, follow = false, turn = 0;
 let sel = null, shown = -1, prev = null, ac = null, lastHit = 0, lastSel = '#rec';
-let trip = null, run = 0, clock = null;
+// 장면. trip은 AI의 추천, run은 도는 중인 번호, clock은 나선 뒤 흐른 분, act는 발길을 돌린 때, done은 끝난 결과, view는 길에 맞춰 당긴 지도, dare는 친구가 보낸 도전
+let trip = null, run = 0, clock = null, act = null, done = null, view = null, dare = null, base0 = null;
+// base0은 나선 순간의 남은 분과 시각. 장면은 이때를 기준으로 그려서, 결과를 띄워 둔 동안에도 바깥의 남은 분은 그대로 흐른다
+const halt = () => { run = 0; clock = act = done = view = base0 = null; };
+const sT = () => base0 ? base0.T : T, sh = m => hm(m + (base0 ? base0.n - now() : 0));
 let leaving = false, only = null, off = new Set(), torn = null, Z = null, fresh = false;
 
 const saved = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -60,7 +64,7 @@ const saved = k => { try { return localStorage.getItem(k); } catch { return null
 let WALK = Math.min(67, Math.max(51, +saved('jigak_pace') || 67));
 const key = p => { let h = 0; for (const c of p[8]) h = Math.imul(h, 31) + c.codePointAt(0) | 0; return (h >>> 0).toString(36).slice(-4); };
 const now = () => Math.floor(Date.now() / 6e4);
-const plan = m => { T = m; A = now() + m; run = 0; clock = null; };
+const plan = m => { T = m; A = now() + m; halt(); };
 const hm = m => new Date((now() + m) * 6e4).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
 const until = (h, m) => { const d = new Date(); d.setHours(h, m, 0, 0); const x = Math.round(d / 6e4) - now(); return x < -720 ? x + 1440 : x; };
 const HERE = [D0.lat, D0.lng, D0.st];
@@ -69,7 +73,10 @@ const fromUrl = () => {
   const [h, k] = location.hash.slice(1).split('~'), [u, w] = h.split('@');
   const t = /^([01]\d|2[0-3])([0-5]\d)$/.exec(u);
   const x = t ? until(+t[1], +t[2]) : Math.max(MIN, Math.min(MAX, parseInt(u) || 45));
-  only = null; want = k ? k.split('.') : null; P = HERE; custom = false;
+  only = null; want = k && k[0] != '!' ? k.split('.') : null; P = HERE; custom = false;
+  const g = k?.[0] == '!' ? k.slice(1).split('.') : null;
+  dare = g && u == x && x >= MIN && x <= MAX && /^[0-9a-z]{1,4}$/.test(g[0]) ? { k: g[0], T: x, ...(/^\d{1,2}$/.test(g[1]) && /^-?\d{1,2}$/.test(g[2]) && +g[2] >= -x ? { eat: +g[1], l: +g[2] } : {}) } : null;
+  if (dare) trip = null;
   if (w) {
     const [a, b, ...n] = w.split(',');
     try {
@@ -172,7 +179,7 @@ const area = (k, a) => {
   return r > c ? `<g clip-path="url(#cut)"><ellipse rx="${r}" ry="${Math.sqrt(r * r - c * c)}" transform="rotate(${Math.atan2(y, x) * 180 / Math.PI})" ${a}/></g>` : '';
 };
 
-// AI 말대로 가 보기. trip은 지금 보여 주는 추천, run은 재생 중인 장면의 번호다
+// AI 말대로 가 보기
 const TOLD = /(?:도보|걸어서?|걸으면|거리)[^.\n·)]{0,14}?\d+\s*(?:[~∼–-]\s*\d+\s*)?(?:분|m\b|미터|km)|\d+\s*(?:[~∼–-]\s*\d+\s*)?(?:분|m|미터|km)\s*(?:정도|쯤|이내|안팎)?\s*(?:거리|떨어|걸어|도보|걸으)|(?:역|출구)\s*(?:에서)?\s*(?:약\s*)?\d+\s*(?:[~∼–-]\s*\d+\s*)?분/;
 const lineOf = p => {
   const m = p[7] && p[7][1].startsWith(p[0]) && /^(?:\s*\([^)]*\))?\s*[:：—–-]\s*(.{8,})/.exec(p[7][1].slice(p[0].length));
@@ -180,14 +187,37 @@ const lineOf = p => {
 };
 const trek = p => go(p) + STAY[p[1]] + walk(p);
 // 지도에 길이 다 들어오고 90분 안에 다녀오는 곳만 가 본다
-const canGo = p => p[6] && T > 0 && T <= MAX && trek(p) <= 88 && Math.hypot(...at(p[2], p[3])) <= R * .95;
+const canGo = p => p[6] && T > 0 && T <= MAX && trek(p) <= 88 && Math.hypot(p[2] - D[s].c[0], p[3] - D[s].c[1]) <= D[s].v * .95;
 const tripPool = () => {
   if (only || tab) return [];
   const L = Z ? Z.filter(z => z.p).map(z => ({ p: z.p, name: z.name, who: '붙여 넣은 답', line: z.line })) : D[s].p.filter(p => p[4] && p[7]).map(p => ({ p, name: p[0], who: p[7][0] + '의 추천', line: lineOf(p) || p[7][1] }));
   const rank = x => { const l = late(x.p); return (l >= 5 && l <= 40 ? 0 : l > 0 ? 100 : 200) + (x.p[1] ? 0 : 50) + (Z || lineOf(x.p) ? 0 : 25) + Math.abs(l - 17); };
   return L.filter(x => (x.p[7] || Z) && canGo(x.p)).sort((a, b) => rank(a) - rank(b));
 };
-const talk = l => l <= 0 ? [[0, '나 도착!'], [0, '나도 방금 왔어', 1]] : [[0, '나 도착!'], ...l > 3 ? [[Math.ceil(l * .4), '어디야?']] : [], ...l > 9 ? [[Math.ceil(l * .75), l > 19 ? '나 먼저 먹는다…' : '배고파, 먼저 들어간다']] : []];
+// 친구의 말. [약속 시각에서 몇 분 뒤, 말]
+const TALK = [[-15, '나 지금 나간다'], [-5, '나 곧 도착!'], [0, '나 도착!'], [3, '어디야?'], [7, '거의 다 왔어?'], [12, '배고파, 먼저 들어간다'], [20, '나 다 먹어 가…'], [30, '나 집에 간다']];
+// 약속 장소까지 돌아가는 데 걸리는 분. 가는 길에 돌아서면 온 길을 되짚고, 내 위치에서 나섰으면 그 자리에서 약속 장소까지 직선거리로 어림한다
+const spot = (p, t) => along(outway(p), t / go(p));
+const outway = p => me && p.mine?.() ? line(p.mine(), 1) : line(p[6], 1);
+const backMin = (p, t) => {
+  const G = go(p); if (t >= G) return walk(p); if (!me) return t;
+  const [x, y] = spot(p, t), [u, v] = at(0, 0);
+  return Math.min(Math.hypot(x - u, y - v) / R * cam().v * ROAD / WALK, G - t + walk(p));
+};
+// 늦지 않게 돌아설 수 있는 마지막 때
+const lastTurn = p => {
+  const G = go(p), T = sT(), e = T - walk(p); if (e >= G) return Math.min(e, G + STAY[p[1]]);
+  if (backMin(p, 0) > T) return null;
+  let a = 0, b = G; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; m + backMin(p, m) <= T ? a = m : b = m; }
+  return a;
+};
+// 길의 앞부분 f(0~1)만
+const part = (L, f) => {
+  const e = along(L, f), d = L.slice(1).map((b, i) => Math.hypot(b[0] - L[i][0], b[1] - L[i][1]));
+  let r = d.reduce((a, b) => a + b, 0) * Math.max(0, Math.min(1, f)), i = 0;
+  while (i < d.length && r > d[i]) r -= d[i++];
+  return [...L.slice(0, i + 1), e];
+};
 const line = (q, back) => { const L = []; for (let i = 0; i < q.length; i += 2) L.push(at(q[i], q[i + 1])); return back ? L.reverse() : L; };
 // 길 위에서 f(0~1)만큼 간 자리
 const along = (L, f) => {
@@ -203,55 +233,129 @@ const choose1 = step => {
 };
 const arc = (a, b, c) => { b = Math.min(b, 89.9); if (b <= a) return ''; const [x, y] = pt(a, 172.5), [u, v] = pt(b, 172.5); return `<path d="M${x} ${y}A172.5 172.5 0 ${b - a > MAX / 2 ? 1 : 0} 1 ${u} ${v}" fill="none" stroke="${c}" stroke-width="6"/>`; };
 const tagAt = (x, y, t, bg, fg) => { const w = t.length * 11.5 + 12, e = Math.sqrt(Math.max(0, R * R - y * y)) - w / 2 - 2; x = e > 0 ? Math.max(-e, Math.min(e, x)) : 0; return `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="-10" width="${w}" height="20" rx="2" fill="${bg}" stroke="#fff" stroke-width="1.5"/><text y="4.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="${fg}">${esc(t)}</text></g>`; };
-// 지나간 시간 t분의 장면. t가 없으면 끝 장면이고, 약속 시각에 내가 있던 자리를 남긴다
+const manAt = (x, y, bg = '#ffd23e') => `<g transform="translate(${x} ${y})"><circle r="12" fill="${bg}" stroke="#1b1413" stroke-width="2.5"/><circle cy="-4" r="3.2" fill="#1b1413"/><path d="M-4.5 7c0-9 9-9 9 0z" fill="#1b1413"/></g>`;
+// 지도 위의 장면. 나서기 전에는 가게만, 도는 동안은 걸어온 길만, 끝나면 늦지 않을 마지막 때를 함께 보여 준다
 function tripDraw() {
   const g = $('tg'); if (!g) return;
   if (!trip || sel) { g.innerHTML = ''; return; }
-  const p = trip.p, l = late(p), all = trek(p), t = clock ?? all, when = clock ?? (l > 0 ? T : all), c = l > 0 && t > T - .01 ? '#d81e1e' : '#1b1413';
-  const home = line(p[6]), out = me && p.mine?.() ? line(p.mine(), 1) : line(p[6], 1), G = go(p), E = G + STAY[p[1]];
-  const [sx, sy] = home[0], [x, y] = when < G ? along(out, when / G) : when < E ? home[0] : along(home, (when - E) / walk(p));
-  const d = L => 'M' + L.map(a => a[0].toFixed(1) + ' ' + a[1].toFixed(1)).join('L'), way = L => `<path d="${d(L)}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${d(L)}" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const up = sy <= y ? -1 : 1, say1 = clock == null ? (l > 0 ? `${hm(T)} 나는 아직 여기` : `${hm(Math.ceil(all))} 도착`) : `${hm(Math.floor(t))} ${t < G ? '가는 중' : t < E ? (p[1] ? '먹는 중' : '마시는 중') : t < all ? '돌아가는 중' : '도착'}`;
-  g.innerHTML = `${arc(0, Math.min(t, T), '#1b1413')}${arc(T, t, '#d81e1e')}<g clip-path="url(#cut)">${me && out != home ? way(out) : ''}${way(home)}</g><circle cx="${sx}" cy="${sy}" r="7" fill="${c}" stroke="#fff" stroke-width="3"/>${tagAt(sx, sy + up * 21, short(trip.name), '#fff', '#1b1413')}<g transform="translate(${x} ${y})"><circle r="12" fill="#ffd23e" stroke="#1b1413" stroke-width="2.5"/><circle cy="-4" r="3.2" fill="#1b1413"/><path d="M-4.5 7c0-9 9-9 9 0z" fill="#1b1413"/></g>${tagAt(x, y - up * 25, say1, clock == null && l > 0 ? '#d81e1e' : '#1b1413', '#fff')}`;
+  const T = sT(), p = trip.p, G = go(p), t = clock ?? 0, out = outway(p), home = line(p[6]), [sx, sy] = home[0], [hx, hy] = at(0, 0), on = run || done;
+  const pin = c => `<circle cx="${sx}" cy="${sy}" r="7" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+  if (!on) { g.innerHTML = pin('#1b1413') + tagAt(sx, sy + (sy <= hy ? -21 : 21), short(trip.name), '#fff', '#1b1413') + (me ? '' : manAt(hx, hy - 23)); return; }
+  const d = L => 'M' + L.map(a => a[0].toFixed(1) + ' ' + a[1].toFixed(1)).join('L'), way = (L, c) => `<path d="${d(L)}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${d(L)}" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const turned = act?.t ?? Infinity, f = done ? 1 : act ? Math.min(1, (t - act.t) / act.b) : 0, went = part(out, Math.min(t, turned) / G);
+  const back = !act ? null : act.t >= G ? home : me ? [went.at(-1), [hx, hy]] : [...went].reverse();
+  const there = back && f >= 1, [x, y] = there ? [hx - 15, hy - 23] : back ? along(back, f) : went.at(-1), over = t > T, c = over ? '#d81e1e' : '#1b1413';
+  const eat = !act && t >= G ? Math.min(1, (t - G) / STAY[p[1]]) : 0, up = sy <= hy ? -1 : 1;
+  const word = act ? '돌아가는 중' : t < G ? '가는 중' : `${Math.floor(t - G)}분째 ${p[1] ? '먹는 중' : '마시는 중'}`, tip = done && done.l > 0 ? lastTurn(p) : null;
+  g.innerHTML = `${arc(0, Math.min(t, T), '#1b1413')}${arc(T, t, '#d81e1e')}<g clip-path="url(#cut)">${way(went, '#1b1413')}${back ? way(part(back, f), c) : ''}</g>${pin(c)}${tagAt(sx, sy + up * 21, short(trip.name), '#fff', '#1b1413')}`
+    + (tip == null ? '' : tip >= G ? tagAt(sx, sy - up * 19, `${sh(Math.floor(tip))}에는 일어났어야`, '#d81e1e', '#fff') : (([a, b]) => `<circle cx="${a}" cy="${b}" r="7" fill="#fff" stroke="#d81e1e" stroke-width="4"/>${tagAt(a, b + 20, `${sh(Math.floor(tip))}에는 돌아섰어야`, '#d81e1e', '#fff')}`)(spot(p, tip)))
+    + (t >= T ? manAt(hx + 15, hy - 23, '#fff') + (run ? tagAt(hx + 15, hy - 49, TALK.findLast(([m]) => t >= T + m)[1], '#fff', '#1b1413') : '') : '') + manAt(x, y) + (!act && t >= G ? `<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#fff" stroke-width="7"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#d81e1e" stroke-width="5" pathLength="100" stroke-dasharray="${100 - eat * 100} 100" transform="rotate(-90 ${x} ${y})"/>` : '')
+    + (there || act && Math.hypot(x - hx, y - hy) < 75 ? '' : tagAt(x, y - up * (!act && t >= G ? 31 : 25), `${sh(Math.floor(t))} ${word}`, over ? '#d81e1e' : '#1b1413', '#fff'));
+}
+const ate = (p, e) => `${e}분 ${p[1] ? '먹고' : '마시고'}`, came = l => l > 0 ? `${l}분 지각` : l ? `${-l}분 일찍 도착` : '딱 맞춰 도착';
+// 끝난 뒤의 한마디. [무엇을 했나, 어떻게 했어야 하나]
+const did = p => done.door ? `${ate(p, done.eat)} ${came(done.l)}` : `가게에 닿기 전에 돌아서서 ${came(done.l)}`;
+const dared = p => !!dare && key(p) == dare.k;
+function verdict(p) {
+  const { eat, l, door } = done, tip = lastTurn(p), best = tip == null ? 0 : Math.floor(tip - go(p)), all = STAY[p[1]], eats = p[1] ? '먹어도' : '마셔도';
+  // 내 위치에서 나섰으면 친구와 조건이 달라 견주지 않는다
+  if (dared(p) && dare.eat <= all && !me) {
+    const [a, b] = [[eat, l], [dare.eat, dare.l]].map(([e, l]) => l > 0 ? -l : 1 + e);
+    return [`나 ${did(p)}. 친구 ${dare.eat ? ate(p, dare.eat) : '못 먹고'} ${came(dare.l)}.`, (a == b ? '친구와 똑같아요.' : a > b ? '친구보다 잘했어요.' : '친구가 더 잘했어요.') + (best < 1 ? '' : ` ${best}분까지는 ${eats} 제시간이에요.`)];
+  }
+  return [did(p) + (l > 0 ? '이에요.' : '했어요.'), tip == null ? '가게에 안 들르고 바로 가도 늦는 시간이에요.' : best < 1 ? '제시간에는 한 입도 못 먹는 곳이에요.' : best >= all ? `${all}분 다 ${eats} 제시간이에요.` : l <= 0 && door && eat >= best ? `여기서는 ${best}분이 끝이에요. 제일 잘했어요.` : l <= 0 ? `${best}분까지는 ${eats} 제시간이에요.` : `늦지 않으려면 ${best}분만 ${p[1] ? '먹고' : '마시고'} 일어나야 해요.`];
 }
 function tripShow() {
-  const keepIt = trip && tripPool().find(x => x.p == trip.p);
-  const was = trip?.p; trip = keepIt || choose1(0);
-  if (run && trip?.p != was) { run = 0; clock = null; }
+  const pool = tripPool(), d = dare && pool.find(x => dared(x.p)), T = sT();
+  const keepIt = trip && (pool.find(x => x.p == trip.p) || done && !tab && !only && base0.Z == Z && base0.D == D[s] && trip);
+  const was = trip?.p; trip = keepIt || d || choose1(0);
+  if ((run || done) && trip?.p != was) halt();
   $('trip').hidden = $('chat').hidden = !trip;
   if (!trip) return;
-  const l = late(trip.p), t = clock ?? Infinity;
-  $('tq').innerHTML = `<small>${esc(trip.who)}</small><b>${esc(trip.name)}</b><q>${esc(trip.line)}</q>${Z || TOLD.test(trip.p[7][1]) ? '' : `<i>${CFG.NOTE}</i>`}`;
-  $('tnext').hidden = tripPool().length < 2;
-  $('chat').innerHTML = talk(l).map(([m, x, mine], i, L) => `<li class="${mine ? 'mine' : ''}${t < T + m ? ' yet' : clock != null && !(t >= T + L[i + 1]?.[0]) ? ' now' : ''}"><small>${m ? m + '분 지남' : '약속 시각'}</small>${x}</li>`).join('');
-  $('tstamp').textContent = badge(l); $('tstamp').className = `stamp${l > 0 ? '' : ' fine'}${t < trek(trip.p) ? ' yet' : ''}`;
-  $('play').textContent = run ? '■ 건너뛰기' : '▶ 가 보기';
+  const p = trip.p, t = clock ?? 0, [v, w] = done ? verdict(p) : [], sent = dared(p);
+  $('tq').innerHTML = `<small>${sent ? '친구가 보낸 가게' : esc(trip.who)}</small><b>${esc(trip.name)}</b>${done ? `<strong>${esc(v)}</strong><i>${esc(w)}</i>` : `<q>${esc(trip.line)}</q>${Z || TOLD.test(p[7][1]) ? '' : `<i>${CFG.NOTE}</i>`}`}`;
+  $('tnext').hidden = pool.length < 2;
+  const said = run || done ? TALK.filter(([m]) => t >= T + m && (m >= 0 || T + m > 0)) : [];
+  const L = said.slice(done ? -2 : -3).map(([m, x]) => [m ? m < 0 ? `${-m}분 전` : `${m}분 지남` : '약속 시각', x]);
+  if (done) L.push(['나', done.l > 0 ? '미안!! 방금 왔어' : '나 벌써 와 있지', 1]);
+  else if (!run) L.push(['친구', sent ? '나는 해 봤어. 너도 해 봐' : `${short(D[s].st)}에서 봐. 늦지 마!`]);
+  const html = L.map(([m, x, mine], i) => `<li class="${mine ? 'mine' : ''}${run && i == L.length - 1 ? ' now' : ''}"><small>${m}</small>${esc(x)}</li>`).join('');
+  if ($('chat').innerHTML != html) $('chat').innerHTML = html;
+  const tell = done ? `${badge(done.l)}. ${v} ${w}` : !run ? '' : act ? '돌아가는 중' : t < go(p) ? `${trip.name}에 가는 중` : '가게 도착';
+  if ($('tsay').textContent != tell) $('tsay').textContent = tell;
+  tripTick();
+  const two = !!done; if ($('tsend').hidden = !two) $('tsend').textContent = '친구도 시키기';
+  $('play').textContent = done ? '다시 하기' : !run ? '▶ 가 보기' : act ? '■ 건너뛰기' : t < go(p) ? '돌아서기' : `그만 ${p[1] ? '먹고' : '마시고'} 일어나기`;
 }
-// 걷는 동안은 빨리, 약속 시각이 지나면 천천히 보여 준다
+// 도장 자리. 도는 동안은 약속까지 남은 분을 세고, 끝나면 도장을 찍는다
+function tripTick() {
+  const T = sT(), e = $('tstamp'), m = clock == null ? 0 : Math.ceil(T - clock - 1e-6), over = clock > T;
+  const x = done ? badge(done.l) : !run ? '몇 분 지각?' : !over ? `약속 ${m}분 전` : `${Math.ceil(clock - T)}분 지각`;
+  if (e.textContent != x) e.textContent = x;
+  e.className = `stamp${done ? done.l > 0 ? '' : ' fine' : run ? ` live${over ? ' over' : ''}` : ''}`;
+}
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 걷는 길이 지도에 꽉 차게 당긴다
+const zoomTo = p => {
+  const o = D[s], L = [...line(p[6]), ...(me && p.mine?.() ? line(p.mine()) : [])].map(([x, y]) => [x / R * o.v + o.c[0], o.c[1] - y / R * o.v]);
+  const xs = L.map(a => a[0]), ys = L.map(a => a[1]), c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2];
+  return { c, v: Math.min(o.v, Math.max(o.v / 2.6, Math.max(...L.map(a => Math.hypot(a[0] - c[0], a[1] - c[1]))) * 1.45)) };
+};
+// 1분을 몇 ms로 보여 줄까. 갈 때 7초, 먹을 때 9초, 올 때 4초 안팎이라 끝까지 있어도 20초다
+const pace = (p, t) => act ? Math.min(400, 4200 / Math.max(1, act.b)) : t < go(p) ? Math.min(600, 7000 / go(p)) : 9000 / 30;
+function turnBack() {
+  if (!run || !trip || performance.now() - run < 500) return;
+  if (act) { if (performance.now() - act.at > 500) finish(); return; }
+  act = { t: clock, b: Math.max(.01, backMin(trip.p, clock)), at: performance.now() };
+  thud(3); tripShow(); tripDraw();
+}
+function finish() {
+  const p = trip.p, G = go(p), all = act.t + act.b;
+  const l = Math.ceil(all - sT() - 1e-6), e = Math.max(0, act.t - G);
+  // 늦었으면 먹던 1분도 먹은 것으로 세야 `13분 먹고 지각, 13분만 먹어야`가 되지 않는다
+  done = { l, eat: l > 0 ? Math.ceil(e - 1e-6) : Math.floor(e + 1e-6), door: act.t >= G, at: performance.now() };
+  run = 0; clock = all; draw(); thud(6);
+  if (done.l > 0) $('tstamp').classList.add('hit');
+}
+// 건너뛰기를 두 번 눌러도 그 자리에 나온 단추가 눌리지 않게
+const justDone = () => done && performance.now() - done.at < 500;
 function play() {
   if (!trip) return;
-  if (run) { run = 0; clock = null; draw(); return; }
-  wake();
-  const id = run = performance.now(), p = trip.p, G = go(p), E = G + STAY[p[1]], all = trek(p), still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const K = still ? [[G, 0], [G, 900], [E, 0], [E, 900], [all, 0]] : [[0, 0], [G, 2000], [E, 1300], ...late(p) > 0 && T > E ? [[T, Math.max(300, 2000 * (T - E) / walk(p))], [all, Math.max(900, 3200 * (all - T) / walk(p))]] : [[all, 2400]]];
-  let said1 = 0; clock = K[0][0]; draw();
+  if (run) return turnBack();
+  if (justDone()) return;
+  wake(); if (dared(trip.p) && T != dare.T) { const k = trip; plan(dare.T); trip = k; }
+  halt(); const id = run = performance.now(), p = trip.p, o = D[s], v1 = zoomTo(p); base0 = { T, n: now(), Z, D: o }; clock = 0; view = calm() ? v1 : { c: [...o.c], v: o.v };
+  draw();
+  let last = id, n = 0, phase = '';
   const step = now1 => {
     if (run != id) return;
-    let ms = now1 - id, i = 1;
-    while (i < K.length && ms > K[i][1]) ms -= K[i++][1];
-    if (i == K.length) { run = 0; clock = null; draw(); $('tstamp').classList.add('hit'); thud(6); return; }
-    clock = K[i - 1][0] + (K[i][1] ? (K[i][0] - K[i - 1][0]) * ms / K[i][1] : 0);
-    tripDraw();
-    const n = talk(late(p)).filter(([m]) => clock >= T + m).length;
-    if (n != said1) { said1 = n; tripShow(); navigator.vibrate?.(15); }
+    const dt = Math.min(100, Math.max(0, now1 - last)), k = calm() ? 1 : Math.min(1, (now1 - id) / 600), z = 1 - (1 - k) ** 3; last = now1;
+    if (view.v != v1.v || view.c[0] != v1.c[0]) { view = k == 1 ? v1 : { c: [0, 1].map(i => o.c[i] + (v1.c[i] - o.c[i]) * z), v: o.v + (v1.v - o.v) * z }; dial(); }
+    clock += dt / pace(p, clock);
+    const E = go(p) + STAY[p[1]];
+    if (!act && clock >= E) { clock = E; act = { t: E, b: walk(p), at: now1 }; }
+    if (act && clock >= act.t + act.b) { finish(); return; }
+    if (!calm() || Math.floor(clock) != Math.floor(clock - dt / pace(p, clock))) tripDraw();
+    tripTick();
+    const m = TALK.filter(([m]) => clock >= sT() + m).length, f = act ? 'back' : clock < go(p) ? 'go' : 'eat';
+    if (m != n || f != phase) { if (m != n) navigator.vibrate?.(15); n = m; phase = f; tripShow(); }
     requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
-$('play').addEventListener('click', () => { play(); if (run) { const b = $('stage').getBoundingClientRect(); if (b.bottom > innerHeight) scrollBy({ top: Math.min(b.bottom - innerHeight + 10, $('trip').getBoundingClientRect().top - 10), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); } });
-$('trip').addEventListener('click', e => { if (!e.target.closest('#tnext')) return; run = 0; clock = null; trip = choose1(1); draw(); });
+$('play').addEventListener('click', () => { const was = run; play(); if (run && !was) { const b = $('stage').getBoundingClientRect(); if (b.bottom > innerHeight) scrollBy({ top: Math.min(b.bottom - innerHeight + 10, $('trip').getBoundingClientRect().top - 10), behavior: calm() ? 'auto' : 'smooth' }); } });
+// 친구에게 같은 가게, 같은 시간을 보낸다. 내 위치에서 나섰으면 조건이 달라 내 기록은 싣지 않는다
+$('tsend').addEventListener('click', async e => {
+  if (!done || !trip || justDone()) return;
+  const p = trip.p, T = sT(), b = e.currentTarget, far = Math.hypot(p[2], p[3]) > 1300 * .95 || walk(p) * 2 + STAY[p[1]] > 88;
+  // 친구 화면에서도 열리는 가게만 이어서 해 보게 한다. 아니면 결과만 말한다
+  if (!D[s].p.includes(p) || !p[4] || !p[7] || far || T < MIN || T > MAX) return share(b, `AI 말대로 ${trip.name} 가 봤더니 ${did(p)}. ${D[s].st} 약속 ${T}분 전에 나섰어`, page());
+  await share(b, `AI가 추천한 ${trip.name}, ${D[s].st} 약속 ${T}분 전에 나서 봤어. 너는 안 늦고 올 수 있어?`, `${location.origin}${custom ? '/' : `/${D0.at}/`}#${T}${custom ? code(P) : ''}~!${key(p)}${me ? '' : `.${done.eat}.${done.l}`}`);
+});
+$('trip').addEventListener('click', e => { if (!e.target.closest('#tnext')) return; halt(); dare = null; trip = choose1(1); draw(); });
 const pt = (m, r) => { const a = m / MAX * 2 * Math.PI; return [Math.sin(a) * r, -Math.cos(a) * r]; };
-const at = (x, y) => [(x - D[s].c[0]) / D[s].v * R, (D[s].c[1] - y) / D[s].v * R];
+const cam = () => view || D[s];
+const at = (x, y) => [(x - cam().c[0]) / cam().v * R, (cam().c[1] - y) / cam().v * R];
 const xy = p => { let [x, y] = at(p[2], p[3]), h = Math.hypot(x, y), m = R - 5; return h > m ? [x / h * m, y / h * m] : [x, y]; };
 const way = () => {
   const p = sel; if (!p) return '';
@@ -272,8 +376,8 @@ function dial() {
     if (m % 15) { const [a, b] = pt(m, 175), [c, d] = pt(m, 169); t += `<path d="M${a} ${b}L${c} ${d}" stroke="#1b1413" stroke-width="1.8"/>`; }
     else if (Math.min(Math.abs(m - t0), MAX - Math.abs(m - t0)) > 5) { const [e, f] = pt(m, 162); t += `<text x="${e}" y="${f + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1413">${m || 90}</text>`; }
   }
-  const o = D[s], V = seen();
-  const pts = o.p.map((p, i) => {
+  const o = D[s], V = seen(), on = run || done;
+  const pts = on ? '' : o.p.map((p, i) => {
     if (!V.has(i)) return '';
     const [x, y] = xy(p), l = late(p) > 0;
     if (!p[4]) return `<circle cx="${x}" cy="${y}" r="5" fill="#6d6260" stroke="#fff" stroke-width="1.5"/>`;
@@ -281,13 +385,13 @@ function dial() {
       ? `<path d="M${x - 3.8} ${y - 3.8}l7.6 7.6m0-7.6l-7.6 7.6" stroke="#d81e1e" stroke-width="2.5" stroke-linecap="round"/>`
       : `<circle cx="${x}" cy="${y}" r="6" fill="#0b5bd3" stroke="#fff" stroke-width="1.5"/>`;
   }).join('');
-  $('under').innerHTML = `<circle r="176" fill="#fff"/><path d="M0 0L0-175A175 175 0 ${big} 1 ${ex} ${ey}Z" fill="#ffd3cd"/>${t}<circle r="${R + 3}" fill="#1b1413"/><circle r="${R}" fill="#f4efee"/><clipPath id="cut"><circle r="${R}"/></clipPath>${area(0, 'fill="#fff"')}`;
+  $('under').innerHTML = `<circle r="176" fill="#fff"/><path d="M0 0L0-175A175 175 0 ${big} 1 ${ex} ${ey}Z" fill="#ffd3cd"/>${t}<circle r="${R + 3}" fill="#1b1413"/><circle r="${R}" fill="#f4efee"/><clipPath id="cut"><circle r="${R}"/></clipPath>${on ? '' : area(0, 'fill="#fff"')}`;
   if (shown != D[s]) {
     shown = D[s];
-    $('road').setAttribute('transform', `scale(${R / D[s].v}) translate(${-D[s].c[0]} ${D[s].c[1]})`);
     $('road').innerHTML = `<path d="${D[s].r}" stroke="#d3c9c6" stroke-width="9"/><path d="${D[s].m}" stroke="#b9aca8" stroke-width="22"/>`;
   }
-  $('over').innerHTML = `${area(0, 'fill="none" stroke="#0b5bd3" stroke-width="3"')}${reach(1) > 14 ? area(1, 'fill="none" stroke="#0b5bd3" stroke-width="2" stroke-dasharray="5 5"') : ''}<g opacity="${sel || Z?.length || trip ? .4 : 1}">${pts}</g>${Z?.length ? `<g opacity="${sel ? .25 : trip ? .5 : 1}">${Z.map(z => { if (!z.p) return ''; const [x, y] = xy(z.p); return late(z.p) > 0 ? `<path d="M${x - 6} ${y - 6}l12 12m0-12l-12 12" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M${x - 6} ${y - 6}l12 12m0-12l-12 12" stroke="#d81e1e" stroke-width="4" stroke-linecap="round"/>` : `<circle cx="${x}" cy="${y}" r="8.5" fill="#0b5bd3" stroke="#fff" stroke-width="2.5"/>`; }).join('')}</g>` : ''}${way()}<g id="tg"></g><g id="stl" transform="translate(${px} ${py})"><rect x="${-lw / 2}" y="-9" width="${lw}" height="18" rx="2" fill="#1b1413"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${esc(nt)}</text></g>${me ? (([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#1b1413" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">나</text>`)(xy([0, 0, ...me])) : ''}<circle cx="${hx}" cy="${hy}" r="17" fill="#1b1413" stroke="#fff" stroke-width="3.5"/><text x="${hx}" y="${hy + 6}" text-anchor="middle" font-size="${T > 99 ? 14 : 16}" font-weight="700" fill="#fff">${T > 999 ? '90+' : T}</text>`;
+  $('road').setAttribute('transform', `scale(${R / cam().v}) translate(${-cam().c[0]} ${cam().c[1]})`);
+  $('over').innerHTML = `${on ? '' : area(0, 'fill="none" stroke="#0b5bd3" stroke-width="3"')}${!on && reach(1) > 14 ? area(1, 'fill="none" stroke="#0b5bd3" stroke-width="2" stroke-dasharray="5 5"') : ''}<g opacity="${sel || Z?.length || trip ? .4 : 1}">${pts}</g>${Z?.length && !on ? `<g opacity="${sel ? .25 : trip ? .5 : 1}">${Z.map(z => { if (!z.p) return ''; const [x, y] = xy(z.p); return late(z.p) > 0 ? `<path d="M${x - 6} ${y - 6}l12 12m0-12l-12 12" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M${x - 6} ${y - 6}l12 12m0-12l-12 12" stroke="#d81e1e" stroke-width="4" stroke-linecap="round"/>` : `<circle cx="${x}" cy="${y}" r="8.5" fill="#0b5bd3" stroke="#fff" stroke-width="2.5"/>`; }).join('')}</g>` : ''}${way()}<g id="tg"></g><g id="stl" transform="translate(${px} ${py})"><rect x="${-lw / 2}" y="-9" width="${lw}" height="18" rx="2" fill="#1b1413"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${esc(nt)}</text></g>${me ? (([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#1b1413" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">나</text>`)(xy([0, 0, ...me])) : ''}<circle cx="${hx}" cy="${hy}" r="17" fill="#1b1413" stroke="#fff" stroke-width="3.5"/><text x="${hx}" y="${hy + 6}" text-anchor="middle" font-size="${T > 99 ? 14 : 16}" font-weight="700" fill="#fff">${T > 999 ? '90+' : T}</text>`;
   tripDraw();
   $('dial').setAttribute('aria-valuenow', Math.max(MIN, Math.min(MAX, T)));
   $('dial').setAttribute('aria-valuetext', `${hm(T)} 약속, ${T}분 남음`);
@@ -555,7 +659,7 @@ $('zout').addEventListener('click', async e => {
 /* ============================================================================
  * 5. 다이얼 조작 · 가게 상세 시트 · 알람 · 장소/주소 검색
  * ============================================================================ */
-const set = m => { m = Math.max(MIN, Math.min(MAX, Math.round(m))); if (m != T) { plan(m); say(''); close(); draw(); keep(); } };
+const set = m => { m = Math.max(MIN, Math.min(MAX, Math.round(m))); if (m != T) { dare = null; plan(m); say(''); close(); draw(); keep(); } };
 const hide = () => { $('go').hidden = true; sel = null; tick(); };
 const tick = () => { const m = Math.max(0, A - now()); if (m == T || run) return; T = m; if (sel) { $('plan').innerHTML = times(sel); dial(); } else draw(); };
 setInterval(tick, 5e3);
@@ -578,7 +682,7 @@ $('at').addEventListener('input', e => {
   const [h, m] = e.target.value.split(':'); if (!m) return;
   const x = until(+h, +m);
   if (x <= 0) return say(`${e.target.value}은 벌써 지났어요. 약속 시간을 다시 넣어 주세요.`);
-  wake(); say(''); if (x != T) { plan(x); close(); draw(); keep(); }
+  wake(); say(''); if (x != T) { dare = null; plan(x); close(); draw(); keep(); }
 });
 $('at').addEventListener('blur', () => { $('at').value = hm(T); });
 const show = i => { tab = i; try { history.replaceState({ ...history.state, tab }, ''); } catch {} close(); draw(); };
@@ -659,7 +763,7 @@ async function share(b, text, url) {
 $('go').addEventListener('click', async e => {
   if (!sel) return;
   if (e.target.closest('#alm,#ics,a[href*="kakao"]')) visit(sel);
-  if (e.target.closest('#gosee')) { const p = sel; run = 0; clock = null; tab = 0; only = null; const back = !$('go').hidden && history.state?.go; close(); trip = tripPool().find(x => x.p == p) || trip; draw();
+  if (e.target.closest('#gosee')) { const p = sel; halt(); dare = null; tab = 0; only = null; const back = !$('go').hidden && history.state?.go; close(); trip = tripPool().find(x => x.p == p) || trip; draw();
     // 뒤로 가며 예전 자리로 돌아간 다음에 장면으로 옮긴다
     const see = () => setTimeout(() => { $('trip').scrollIntoView({ block: 'start' }); if (trip?.p == p && !run) play(); }, 60);
     back ? addEventListener('popstate', see, { once: true }) : see(); return; }
@@ -699,7 +803,8 @@ async function load(first, typing) {
   if (n != turn) return;
   if (redo) stampAll(false);
   if (!$('paste').hidden) $('demo').hidden = !demo();
-  say(passed ? `${passed} 약속은 벌써 지났어요. 약속 시간을 다시 넣어 주세요.` : (warn ? warn + ' ' : '') + (near ? `${short(P[2])} 둘레에는 AI가 추천한 가게가 없어요(가장 가까운 곳이 ${kmt(near[0])}). ${D[0].p.length ? '그래서 가까운 밥집과 카페를 보여 드려요.' : ''}` : follow && M ? `약속 장소도 ${ro(P[2])} 맞췄어요. 다르면 아래에서 바꿔 주세요.` : warn ? '' : me ? `${M[2]}에서 가게에 들렀다 ${P[2]}까지 걷는 시간으로 셌어요.` : ''));
+  const gone = dare && !tripPool().some(x => dared(x.p)); if (gone) dare = null;
+  say(gone ? '친구가 보낸 가게가 이번 주 AI 추천에 없어요. 다른 추천으로 해 보세요.' : passed ? `${passed} 약속은 벌써 지났어요. 약속 시간을 다시 넣어 주세요.` : (warn ? warn + ' ' : '') + (near ? `${short(P[2])} 둘레에는 AI가 추천한 가게가 없어요(가장 가까운 곳이 ${kmt(near[0])}). ${D[0].p.length ? '그래서 가까운 밥집과 카페를 보여 드려요.' : ''}` : follow && M ? `약속 장소도 ${ro(P[2])} 맞췄어요. 다르면 아래에서 바꿔 주세요.` : warn ? '' : me ? `${M[2]}에서 가게에 들렀다 ${P[2]}까지 걷는 시간으로 셌어요.` : ''));
   passed = null;
   if (first) { const p = byState(); if (p) openShop(p); else if (only) $('box').scrollIntoView(); } else keep();
 }
@@ -746,7 +851,7 @@ for (const i of ['q', 'pl']) {
   el.addEventListener('input', () => { cur = i; if (i == 'q' && M) { M = null; if (follow) follow = false, P = HERE, custom = false; load(0, 1).then(look); return; } look(); });
   el.addEventListener('focus', () => { cur = i; $('hits').hidden = true; el.select(); names(); });
   el.addEventListener('blur', () => { if (i == 'pl') setTimeout(() => { if ($('hits').hidden || document.activeElement != el) $('pl').value = P[2]; }, 250); });
-  el.form.addEventListener('submit', async e => { e.preventDefault(); cur = i; if (i == 'q' && M || i == 'pl' && el.value == P[2]) return; const f = await look(); if (f[0]) choose([f[0][1], f[0][2], f[0][0], !!f[0][4]]); });
+  el.form.addEventListener('submit', async e => { e.preventDefault(); cur = i; if (i == 'q' && M || i == 'pl' && el.value == P[2]) { $('hits').hidden = true; el.blur(); return; } const f = await look(); if (f[0]) choose([f[0][1], f[0][2], f[0][0], !!f[0][4]]); });
 }
 $('hits').addEventListener('pointerdown', e => e.preventDefault());
 $('hits').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose([+b.dataset.a, +b.dataset.o, b.querySelector('b').textContent, !!b.dataset.h]); });
