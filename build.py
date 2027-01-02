@@ -338,7 +338,7 @@ def page(o,home=False):
         f' · <a href="https://www.genrank.com/ko-kr/q/places-dining--{o["slug"]}" target="_blank" rel="noopener">맛집 ↗</a>'
     )
     F={
-        '<!--HEAD-->':head,'<!--ST-->':e(o['st']),'<!--BIG-->':big,
+        '<!--HEAD-->':head,'<!--ST-->':e(o['st']),'<!--BIG-->':big,'<!--BL-->':' late' if '지각' in big else '',
         '<!--SUB-->':f"약속 {REF}분 전 · {o['q']} 왕복 (카페 15분, 밥집 30분)",
         '<!--FROM-->':'GenRank.com 원본: '+src_bar.split(' · ',2)[2],
         '<!--PH-->':'역, 건물, 주소','<!--TQ-->':tq,'<!--CHAT-->':chat,'<!--TS-->':ts,

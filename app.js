@@ -294,6 +294,7 @@ function tripShow() {
   const was = trip?.p; trip = keepIt || d || choose1(0);
   if ((run || done) && trip?.p != was) halt();
   $('trip').hidden = $('chat').hidden = !trip;
+  $('stage').classList.toggle('going', !!run); // 걷는 동안은 시계와 가 보기 단추가 한 화면에 들어오게 추천 단추를 접는다
   if (!trip) return;
   const p = trip.p, t = clock ?? 0, [v, w] = done ? verdict(p) : [], sent = dared(p);
   $('tq').innerHTML = `<small>${sent ? '친구가 보낸 가게' : esc(trip.who)}${p[4] && p[8] ? ` <a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(p[8])}" target="_blank" rel="noopener">GenRank ↗</a>` : ''}</small><b>${esc(trip.name)}</b>${done ? `<strong>${esc(v)}</strong><i>${esc(w)}</i>` : `<q>${esc(trip.line)}</q>${Z || TOLD.test(p[7][1]) ? '' : `<i>${CFG.NOTE}</i>`}`}`;
@@ -382,7 +383,7 @@ $('tsend').addEventListener('click', async e => {
   if (!D[s].p.includes(p) || !p[4] || !p[7] || far || T < MIN || T > MAX) return share(b, `AI 말대로 ${trip.name} 가 봤더니 ${did(p)}. ${D[s].st} 약속 ${T}분 전에 나섰어`, page());
   await share(b, `AI가 추천한 ${trip.name}, ${D[s].st} 약속 ${T}분 전에 나서 봤어. 너는 안 늦고 올 수 있어?`, `${location.origin}${custom ? '/' : `/${D0.at}/`}#${T}${custom ? code(P) : ''}~!${key(p)}${me ? '' : `.${done.eat}.${done.l}`}`);
 });
-$('trip').addEventListener('click', e => { if (!e.target.closest('#tnext')) return; halt(); tick(); dare = null; trip = choose1(1); draw(); });
+$('trip').addEventListener('click', e => { const b = e.target.closest('#tnext'); if (!b) return; const y = b.getBoundingClientRect().top; halt(); tick(); dare = null; trip = choose1(1); draw(); scrollBy(0, b.getBoundingClientRect().top - y); }); // 추천 단추가 다시 펴져도 누르던 자리를 지킨다
 const pt = (m, r) => { const a = m / MAX * 2 * Math.PI; return [Math.sin(a) * r, -Math.cos(a) * r]; };
 const cam = () => view || near || D[s];
 const at = (x, y) => [(x - cam().c[0]) / cam().v * R, (cam().c[1] - y) / cam().v * R];
@@ -490,12 +491,14 @@ const seen = () => {
 const isNew = p => !custom && !!D0.nw?.includes(p[8]), newOk = () => D[s].p.filter(p => isNew(p) && late(p) <= 0);
 const inTab = p => tab == 3 ? isNew(p) : p[1] == (tab == 2 ? 0 : 1);
 
+// 지각이면 빨간 글씨로 적는다
+const setBig = t => { $('big').textContent = t; $('big').classList.toggle('late', /지각/.test(t)); };
 function draw() {
   later(); if (tab == 3 && !newOk().length) tab = 1; // 새로 뜬 곳이 없는 장소로 옮기면 밥집부터
   const p = D[s].p, L = p.map(x => late(x)), V = seen(), ai = p.filter(x => x[4]);
   const n = ai.filter(x => late(x) > 0).length, ok = ai.length - n, plain = [...V].filter(i => !p[i][4]).length, rec = only?.length;
   tripShow(); dial();
-  $('big').textContent = !p.length ? '추천할 곳이 없어요' : !ai.length ? plain ? `가까운 가게 ${plain}곳 제시간` : '지금 가면 전부 지각' : !ok ? `AI 추천 ${ai.length}곳 전부 지각`.replace('AI 추천 ', D[s] == D0 ? '' : 'AI 추천 ') : n ? `${ai.length}곳 중 ${n}곳 지각` : `${ai.length}곳 모두 제시간`;
+  setBig(!p.length ? '추천할 곳이 없어요' : !ai.length ? plain ? `가까운 가게 ${plain}곳 제시간` : '지금 가면 전부 지각' : !ok ? `AI 추천 ${ai.length}곳 전부 지각`.replace('AI 추천 ', D[s] == D0 ? '' : 'AI 추천 ') : n ? `${ai.length}곳 중 ${n}곳 지각` : `${ai.length}곳 모두 제시간`);
   $('sub').textContent = T > 0 ? `${hm(T)} ${D[s].st} 약속까지 ${span(T)} (카페 15분, 밥집 30분 있을 때)${plain && ai.length ? `\n가까운 가게 ${plain}곳은 제시간` : ''}` : `${D[s].st} 약속 시간이 됐어요`;
   $('from').innerHTML = ai.length && !Z ? `GenRank.com 원본: ${links(99)}` : '';
   $('rec').hidden = !p.length; $('box').hidden = !p.length || !tab && !only; $('tabs').hidden = !!rec;
@@ -605,7 +608,7 @@ function saveReceiptPng(btn) {
 
 function stamps() {
   if (!Z) return;
-  const t = said(); if (t) $('big').textContent = t;
+  const t = said(); if (t) setBig(t);
   const lost = Z.filter(z => !z.p).length;
   if (!Z.length || !t && !lost) {
     $('zout').innerHTML = `<p><b>${esc(P[2])} 둘레에서 찾은 가게가 없어요.</b> 약속 장소가 글 속 동네와 같은지 봐 주세요. 가게 이름이 줄 앞에 있으면 더 잘 찾아요.</p>`;
@@ -801,7 +804,7 @@ $('go').addEventListener('click', async e => {
   if (e.target.closest('#alm,#ics,a[href*="kakao"]')) visit(sel);
   if (e.target.closest('#gosee')) { const p = sel; halt(); dare = null; tab = 0; only = null; const back = !$('go').hidden && history.state?.go; close(); trip = tripPool().find(x => x.p == p) || trip; draw();
     // 뒤로 가며 예전 자리로 돌아간 다음에 장면으로 옮긴다
-    const see = () => setTimeout(() => { $('trip').scrollIntoView({ block: 'start' }); if (trip?.p == p && !run) play(); }, 60);
+    const see = () => setTimeout(() => { if (trip?.p == p && !run) play(); run ? frame() : $('trip').scrollIntoView({ block: 'start' }); }, 60);
     back ? addEventListener('popstate', see, { once: true }) : see(); return; }
   const alm = e.target.closest('#alm'); if (alm) { window.jigakAlarm?.start(sel[0], D[s].st, leaveIn(sel)); alm.textContent = '알람 켜짐'; $('plan').innerHTML = times(sel); dial(); return; }
   const ics = e.target.closest('#ics'); if (ics) { saveIcs(sel[0], leaveIn(sel)); ics.textContent = '달력 저장됨'; return; }
@@ -822,12 +825,12 @@ async function load(first, typing) {
   store(); if (!typing) $('q').value = M ? M[2] : ''; $('gps').textContent = M ? '지우기' : '지금 위치'; $('pl').value = P[2];
   if (!custom && !M) D[0] = D0, me = null;
   else {
-    $('big').textContent = '길을 재는 중'; $('sub').textContent = '';
+    setBig('길을 재는 중'); $('sub').textContent = '';
     const slow = startSlowTimer(() => n == turn, () => say('지도를 불러오는 중이에요. 연결이 느립니다.'));
     let o;
     try { o = await jigakMap.make(P, M); }
     catch {
-      if (n == turn) { $('big').textContent = '지도를 못 불러왔어요'; say('인터넷을 확인하고 다시 해 주세요.', () => load(first)); }
+      if (n == turn) { setBig('지도를 못 불러왔어요'); say('인터넷을 확인하고 다시 해 주세요.', () => load(first)); }
       return;
     } finally { clearTimeout(slow); }
     if (n != turn) return;
