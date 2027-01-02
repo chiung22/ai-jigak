@@ -22,7 +22,7 @@ const showStatus = (msg, retryFn) => {
     ? esc(msg) + (retryFn ? '<button type="button" id="retry">다시 시도</button>' : '')
     : '';
 };
-const say = showStatus;
+const say = (...a) => { place(); showStatus(...a); reveal(a[0]); };
 $('where').addEventListener('click', e => { if (e.target.closest('#retry')) again?.(); });
 
 const startSlowTimer = (isStillActive, onSlow) => setTimeout(() => {
@@ -36,6 +36,11 @@ async function fetchJsonWithTimeout(url) {
   if (!res.ok) throw Object.assign(new Error('HTTP_' + res.status), { code: 'HTTP' });
   return res.json();
 }
+
+// 안내는 방금 만진 칸 바로 아래에, 화면 안에 띄운다
+let spot0 = 'when';
+const place = () => { const f = $(spot0); if (f.nextElementSibling != $('where')) f.after($('where')); };
+const reveal = msg => { if (msg && spot0 == 'me') $('where').scrollIntoView({ block: 'nearest' }); };
 
 const renderEmptyRecommendation = (kind, otherCount, minBefore) =>
   `<li style="grid-column:1/-1;padding:18px 8px;font-weight:700">다녀올 수 있는 ${kind ? '밥집이' : '카페가'} 없어요.${otherCount || minBefore < 999 ? ' ' : ''}${otherCount ? `${kind ? '카페는' : '밥집은'} ${otherCount}곳 있고${minBefore < 999 ? ', ' : '.'}` : ''}${minBefore < 999 ? `${kind ? '밥집은' : '카페는'} 약속 ${minBefore}분 전부터 있어요.` : ''}</li>`;
@@ -263,6 +268,8 @@ function tripDraw() {
   const there = back && f >= 1, [x, y] = there ? [hx - 15, hy - 23] : back ? along(back, f) : went.at(-1), over = t > T, c = over ? '#d81e1e' : '#1b1413';
   const eat = !act && t >= G ? Math.min(1, (t - G) / STAY[p[1]]) : 0, up = sy <= hy ? -1 : 1;
   const word = act ? '돌아가는 중' : t < G ? '가는 중' : `${Math.floor(t - G)}분째 ${p[1] ? '먹는 중' : '마시는 중'}`, tip = done && done.l > 0 ? lastTurn(p) : null;
+  // 바늘은 나선 뒤 지난 시간을 가리키고, 약속을 넘기면 끝이 빨개진다
+  $('hand').setAttribute('transform', `rotate(${Math.min(t, 89.9) / MAX * 360})`); $('hand').setAttribute('color', over ? '#d81e1e' : '#22304f');
   g.innerHTML = `${arc(0, Math.min(t, T), '#1b1413')}${arc(T, t, '#d81e1e')}<g clip-path="url(#cut)">${way(went, '#1b1413')}${back ? way(part(back, f), c) : ''}</g>${pin(c)}${tagAt(sx, sy + up * 21, short(trip.name), '#fff', '#1b1413')}`
     + (tip == null ? '' : tip >= G ? tagAt(sx, sy - up * 19, `${sh(Math.floor(tip))}에는 일어났어야`, '#d81e1e', '#fff') : (([a, b]) => `<circle cx="${a}" cy="${b}" r="7" fill="#fff" stroke="#d81e1e" stroke-width="4"/>${tagAt(a, b + 20, `${sh(Math.floor(tip))}에는 돌아섰어야`, '#d81e1e', '#fff')}`)(spot(p, tip)))
     + (t >= T ? manAt(hx + 15, hy - 23, '#fff') + (run ? tagAt(hx + 15, hy - 49, TALK.findLast(([m]) => t >= T + m)[1], '#fff', '#1b1413') : '') : '') + manAt(x, y) + (!act && t >= G ? `<circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#fff" stroke-width="7"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#d81e1e" stroke-width="5" pathLength="100" stroke-dasharray="${100 - eat * 100} 100" transform="rotate(-90 ${x} ${y})"/>` : '')
@@ -331,7 +338,7 @@ function finish() {
   const l = Math.ceil(all - sT() - 1e-6), e = Math.max(0, act.t - G);
   // 늦었으면 먹던 1분도 먹은 것으로 세야 `13분 먹고 지각, 13분만 먹어야`가 되지 않는다
   done = { l, eat: l > 0 ? Math.ceil(e - 1e-6) : Math.floor(e + 1e-6), door: act.t >= G, at: performance.now() };
-  run = 0; clock = all; draw(); thud(6);
+  run = 0; clock = all; draw(); thud(6); frame();
   if (done.l > 0) $('tstamp').classList.add('hit');
 }
 // 건너뛰기를 두 번 눌러도 그 자리에 나온 단추가 눌리지 않게
@@ -360,7 +367,13 @@ function play() {
   };
   requestAnimationFrame(step);
 }
-$('play').addEventListener('click', () => { const was = run; play(); if (run && !was) { const b = $('stage').getBoundingClientRect(); if (b.bottom > innerHeight) scrollBy({ top: Math.min(b.bottom - innerHeight + 10, $('trip').getBoundingClientRect().top - 10), behavior: calm() ? 'auto' : 'smooth' }); } });
+// 도는 동안 시계와 단추가 함께 보이게 맞춘다. 화면이 낮아 다 안 들어가면 단추 쪽에 맞춘다
+function frame() {
+  const a = $('map').getBoundingClientRect(), b = $('trip').getBoundingClientRect(), up = 10 + (window.jigakAlarm?.height() || 0), top = Math.min(a.top, b.top), low = Math.max(a.bottom, b.bottom);
+  const d = low - top + up + 10 > innerHeight ? b.bottom - innerHeight + 10 : top < up ? top - up : low > innerHeight - 10 ? Math.min(low - innerHeight + 56, top - up) : 0;
+  if (Math.abs(d) > 1) scrollBy({ top: d, behavior: calm() ? 'auto' : 'smooth' });
+}
+$('play').addEventListener('click', () => { const was = run; play(); if (run && !was) frame(); });
 // 친구에게 같은 가게, 같은 시간을 보낸다. 내 위치에서 나섰으면 조건이 달라 내 기록은 싣지 않는다
 $('tsend').addEventListener('click', async e => {
   if (!done || !trip || justDone()) return;
@@ -385,14 +398,17 @@ const way = () => {
   return `<g clip-path="url(#cut)">${me && p.mine ? drawPath(p.mine(), '#1b1413') : ''}${drawPath(p[6], c)}</g><circle cx="${x}" cy="${y}" r="8" fill="${c}" stroke="#fff" stroke-width="3"/>`;
 };
 
+// 분침. 지도 위의 사람과 가게보다 아래에 그린다
+const hand = m => `<g id="hand" color="#22304f" transform="rotate(${m / MAX * 360})"><path d="M-3.400 24L-2-88h4L3.400 24z" fill="#22304f"/><path d="M0-150L4.500-124 2-108h-4L-4.500-124z" fill="currentColor"/><circle cy="-98" r="9" fill="none" stroke="currentColor" stroke-width="3.4"/><circle r="8" fill="#22304f"/><circle r="3" fill="#e3b963"/></g>`;
+
 function dial() {
   near = null; if (trip && !sel && !Z && !run && !done) near = zoomTo(trip.p, D[s].c);
   const t0 = Math.min(T, 89.9), [hx, hy] = pt(t0, 162), [ex, ey] = pt(t0, 175), big = t0 > MAX / 2 ? 1 : 0;
   const nt = short(D[s].st), lw = Math.max(54, nt.length * 12 + 10), [px, py] = xy([0, 0, 0, 0]);
-  let t = '';
+  let t = '<circle r="174" fill="none" stroke="#3a2415" stroke-width="5" stroke-dasharray="1 ' + (174 * 2 * Math.PI / MAX - 1) + '" stroke-dashoffset=".5" transform="rotate(-90)"/>';
   for (let m = 0; m < MAX; m += 5) {
-    if (m % 15) { const [a, b] = pt(m, 175), [c, d] = pt(m, 169); t += `<path d="M${a} ${b}L${c} ${d}" stroke="#1b1413" stroke-width="1.8"/>`; }
-    else if (Math.min(Math.abs(m - t0), MAX - Math.abs(m - t0)) > 5) { const [e, f] = pt(m, 162); t += `<text x="${e}" y="${f + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="#1b1413">${m || 90}</text>`; }
+    if (m % 15) { const [a, b] = pt(m, 175), [c, d] = pt(m, 169); t += `<path d="M${a} ${b}L${c} ${d}" stroke="#3a2415" stroke-width="2.4"/>`; }
+    else if (Math.min(Math.abs(m - t0), MAX - Math.abs(m - t0)) > 5) { const [e, f] = pt(m, 163); t += `<text class="num" x="${e}" y="${f + 6}" text-anchor="middle" font-size="16.5" font-weight="700" fill="#2b1a0f">${m || 90}</text>`; }
   }
   // 나서기 전 첫 지도에는 갈 수 있는 원과 가게 점을 그리지 않는다. 추천을 받거나 답을 붙여 넣으면 나온다
   const o = D[s], V = seen(), on = run || done || trip && !sel && !Z;
@@ -404,13 +420,13 @@ function dial() {
       ? `<path d="M${x - 3.8} ${y - 3.8}l7.6 7.6m0-7.6l-7.6 7.6" stroke="#d81e1e" stroke-width="2.5" stroke-linecap="round"/>`
       : `<circle cx="${x}" cy="${y}" r="6" fill="#0b5bd3" stroke="#fff" stroke-width="1.5"/>`;
   }).join('');
-  $('under').innerHTML = `<circle r="176" fill="#fff"/><path d="M0 0L0-175A175 175 0 ${big} 1 ${ex} ${ey}Z" fill="#ffd3cd"/>${t}<circle r="${R + 3}" fill="#1b1413"/><circle r="${R}" fill="#f4efee"/><clipPath id="cut"><circle r="${R}"/></clipPath>${on ? '' : area(0, 'fill="#fff"')}`;
+  $('under').innerHTML = `<circle r="177" fill="#fdf7e6"/><path d="M0 0L0-175A175 175 0 ${big} 1 ${ex} ${ey}Z" fill="#f0d9a4"/>${t}<circle r="${R + 3}" fill="#8f5f1e"/><circle r="${R + 1}" fill="#3a2415"/><circle r="${R}" fill="#f5ecd9"/><clipPath id="cut"><circle r="${R}"/></clipPath>${on ? '' : area(0, 'fill="#fffdf6"')}`;
   if (shown != D[s]) {
     shown = D[s];
-    $('road').innerHTML = `<path d="${D[s].r}" stroke="#d3c9c6" stroke-width="9"/><path d="${D[s].m}" stroke="#b9aca8" stroke-width="22"/>`;
+    $('road').innerHTML = `<path d="${D[s].r}" stroke="#dccbaa" stroke-width="9"/><path d="${D[s].m}" stroke="#c4ab80" stroke-width="22"/>`;
   }
   $('road').setAttribute('transform', `scale(${R / cam().v}) translate(${-cam().c[0]} ${cam().c[1]})`);
-  $('over').innerHTML = `${on ? '' : area(0, 'fill="none" stroke="#0b5bd3" stroke-width="3"')}${!on && reach(1) > 14 ? area(1, 'fill="none" stroke="#0b5bd3" stroke-width="2" stroke-dasharray="5 5"') : ''}<g opacity="${sel || Z?.length || trip ? .4 : 1}">${pts}</g>${Z?.length && !on ? `<g opacity="${sel ? .25 : trip ? .5 : 1}">${Z.map(z => { if (!z.p) return ''; const [x, y] = xy(z.p); return late(z.p) > 0 ? `<path d="M${x - 6} ${y - 6}l12 12m0-12l-12 12" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M${x - 6} ${y - 6}l12 12m0-12l-12 12" stroke="#d81e1e" stroke-width="4" stroke-linecap="round"/>` : `<circle cx="${x}" cy="${y}" r="8.5" fill="#0b5bd3" stroke="#fff" stroke-width="2.5"/>`; }).join('')}</g>` : ''}${way()}<g id="tg"></g><g id="stl" transform="translate(${px} ${py})"><rect x="${-lw / 2}" y="-9" width="${lw}" height="18" rx="2" fill="#1b1413"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${esc(nt)}</text></g>${me ? (([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#1b1413" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">나</text>`)(xy([0, 0, ...me])) : ''}<circle cx="${hx}" cy="${hy}" r="17" fill="#1b1413" stroke="#fff" stroke-width="3.5"/><text x="${hx}" y="${hy + 6}" text-anchor="middle" font-size="${T > 99 ? 14 : 16}" font-weight="700" fill="#fff">${T > 999 ? '90+' : T}</text>`;
+  $('over').innerHTML = `${hand(t0)}${on ? '' : area(0, 'fill="none" stroke="#0b5bd3" stroke-width="3"')}${!on && reach(1) > 14 ? area(1, 'fill="none" stroke="#0b5bd3" stroke-width="2" stroke-dasharray="5 5"') : ''}<g opacity="${sel || Z?.length || trip ? .4 : 1}">${pts}</g>${Z?.length && !on ? `<g opacity="${sel ? .25 : trip ? .5 : 1}">${Z.map(z => { if (!z.p) return ''; const [x, y] = xy(z.p); return late(z.p) > 0 ? `<path d="M${x - 6} ${y - 6}l12 12m0-12l-12 12" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M${x - 6} ${y - 6}l12 12m0-12l-12 12" stroke="#d81e1e" stroke-width="4" stroke-linecap="round"/>` : `<circle cx="${x}" cy="${y}" r="8.5" fill="#0b5bd3" stroke="#fff" stroke-width="2.5"/>`; }).join('')}</g>` : ''}${way()}<g id="tg"></g><g id="stl" transform="translate(${px} ${py})"><rect x="${-lw / 2}" y="-9" width="${lw}" height="18" rx="2" fill="#1b1413"/><text y="4.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${esc(nt)}</text></g>${me ? (([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#1b1413" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">나</text>`)(xy([0, 0, ...me])) : ''}<circle cx="${hx}" cy="${hy}" r="17" fill="#1b1413" stroke="#e3b963" stroke-width="3.5"/><text x="${hx}" y="${hy + 6}" text-anchor="middle" font-size="${T > 99 ? 14 : 16}" font-weight="700" fill="#fff">${T > 999 ? '90+' : T}</text>`;
   tripDraw();
   $('dial').setAttribute('aria-valuenow', Math.max(MIN, Math.min(MAX, T)));
   $('dial').setAttribute('aria-valuetext', `${hm(T)} 약속, ${T}분 남음`);
@@ -523,15 +539,15 @@ function saveReceiptPng(btn) {
   const ctx = cv.getContext('2d');
   // 종이 영수증 배경
   ctx.fillStyle = '#fffdf6'; ctx.fillRect(0, 0, W, H);
-  // 상단 붉은 헤더
-  ctx.fillStyle = '#d81e1e'; ctx.fillRect(0, 0, W, 270);
+  // 상단 원목색 헤더
+  ctx.fillStyle = '#4f2b19'; ctx.fillRect(0, 0, W, 270);
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 32px "Noto Sans KR",sans-serif';
   ctx.fillText('AI 말대로 가면 지각 · 지각 성적표', 64, 88);
   ctx.font = '700 68px "Black Han Sans","Noto Sans KR",sans-serif';
   ctx.fillText(said() || '지각 검증 결과', 64, 178);
   ctx.font = '400 32px "Noto Sans KR",sans-serif';
-  ctx.fillStyle = '#fff4f2';
+  ctx.fillStyle = '#fbf1dc';
   ctx.fillText(`${hm(T)} ${P[2]} 약속까지 ${span(T)} · 실제 도로 도보 왕복`, 64, 234);
   // 목록
   let y = 330;
@@ -862,8 +878,10 @@ async function look() {
   f = (num && A.length ? [...A, ...f] : [...f.slice(0, A.length ? 3 : 5), ...A]).slice(0, 6);
   say(f.length ? '' : '못 찾았어요. 가까운 지하철역 이름으로 찾아 보세요.');
   $('hits').innerHTML = f.map(x => { const h = dist(P, [x[1], x[2]]); return `<li><button type="button" data-a="${x[1]}" data-o="${x[2]}"${x[4] ? ' data-h="1"' : ''}><b>${esc(x[0])}</b><span>${x[4] ? esc(x[4]) + ' · ' : ''}${h < 30 ? '지금 약속 장소' : `${esc(short(P[2]))}에서 ${kmt(h)}`}</span></button></li>`; }).join('');
-  $('hits').hidden = !f.length; return f;
+  $('hits').hidden = !f.length; if (f.length && cur == 'q') $('hits').scrollIntoView({ block: 'nearest' }); return f;
 }
+document.addEventListener('focusin', e => { const f = e.target.closest('#me,#when'); if (f) spot0 = f.id; });
+document.addEventListener('click', e => { spot0 = e.target.closest('#gps') ? 'me' : e.target.closest('#fav') ? 'when' : spot0; }, true);
 const choose = m => { $('hits').hidden = true; $(cur).blur(); cur != 'q' ? pickPlace(m) : m[3] ? pickHome(m.slice(0, 3)) : pickMe(m); };
 for (const i of ['q', 'pl']) {
   const el = $(i);

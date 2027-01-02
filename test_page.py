@@ -100,7 +100,7 @@ class T(unittest.TestCase):
         for o in D:
             v=F[f"{build.AT[o['slug']]}/index.html"]; p=build.scene(o)
             if not p: self.assertIn('<section id="trip" hidden',v); continue
-            l=build.late(p); q=build.line_of(p) or p[7][1]; h=v[v.index('<section id="trip"'):v.index('id="big"')]
+            l=build.late(p); q=build.line_of(p) or p[7][1]; h=v[v.index('<ol id="chat"'):v.index('id="big"')]
             self.assertIn(re.sub(r'\[\d+\]','',q),re.sub(r'\[\d+\]','',p[7][1]),o['st'])
             for x in (build.e(p[0]),build.e(p[7][0]),build.e(q),'몇 분 지각?','나 아직 집이야'): self.assertIn(x,h,o['st'])
             self.assertNotIn(build.badge(l),h,o['st'])

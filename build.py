@@ -134,7 +134,7 @@ def head_meta(title,desc,path,og_img,schema_type='WebPage'):
     if schema_type=='WebApplication': ld['applicationCategory']='TravelApplication'; ld['operatingSystem']='Web'; ld['offers']={'@type':'Offer','price':'0','priceCurrency':'KRW'}
     ld_json=json.dumps(ld,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     return f'''<title>{e(title)}</title>
-<meta name="description" content="{e(desc)}"><link rel="canonical" href="{URL}{path}"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="theme-color" content="#d81e1e">
+<meta name="description" content="{e(desc)}"><link rel="canonical" href="{URL}{path}"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta name="theme-color" content="#4f2b19">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{URL}{path}"><meta property="og:image" content="{URL}{og_img}"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{ld_json}</script>'''
 
@@ -222,10 +222,10 @@ SUB_CSS='''<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
 h1,h2,.stamp,.big{font-family:"Black Han Sans","Apple SD Gothic Neo",sans-serif;font-weight:400}
-.top{background:var(--red);color:#fff;padding:16px 16px 20px}.in{max-width:640px;margin:auto}
+.top{background:#4f2b19 url(/wood.webp) 50% 0/720px;color:#fff;padding:16px 16px 20px}.in{max-width:640px;margin:auto}
 .crumb{margin:0 0 8px;font-size:13.5px}.crumb a{color:#fff;text-underline-offset:2px}
 h1{font-size:clamp(26px,7.6vw,40px);line-height:1.1;margin:0 0 8px;word-break:keep-all;text-wrap:balance}
-.lead{margin:0 0 8px;font-size:15px;color:#fff4f2;word-break:keep-all}
+.lead{margin:0 0 8px;font-size:15px;color:#fbf1dc;word-break:keep-all}
 .src{margin:0;font-size:13.5px;color:#fff}.src a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 main{padding:18px 16px 48px}
 h2{font-size:23px;line-height:1.2;margin:24px 0 10px;word-break:keep-all}
@@ -556,7 +556,7 @@ def files():
     for asset in ('app.css','app.js','map.js','alarm.js','paste.js'):
         F[asset]=_read(asset)
     F['robots.txt']=f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n'
-    F['404.html']='<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>없는 역이에요 — AI 말대로 가면 지각</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#d81e1e;color:#fff;font:700 20px/1.6 sans-serif;padding:24px"><p>여기는 없는 역이에요.</p><p>'+' '.join(f'<a style="color:#fff;display:inline-block;padding:8px" href="/{AT[o["slug"]]}/">{e(o["st"])}</a>' for o in ALL)+'</p><p style="font-size:14px"><a style="color:#fff" href="/">첫 화면으로</a> · 출처: GenRank.com</p></body></html>\n'
+    F['404.html']='<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>없는 역이에요 — AI 말대로 가면 지각</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#4f2b19 url(/wood.webp) 50% 0/720px;color:#fff;font:700 20px/1.6 sans-serif;padding:24px"><p>여기는 없는 역이에요.</p><p>'+' '.join(f'<a style="color:#fff;display:inline-block;padding:8px" href="/{AT[o["slug"]]}/">{e(o["st"])}</a>' for o in ALL)+'</p><p style="font-size:14px"><a style="color:#fff" href="/">첫 화면으로</a> · 출처: GenRank.com</p></body></html>\n'
     return F
 
 if __name__=='__main__':
