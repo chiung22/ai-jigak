@@ -285,7 +285,7 @@ def example(o):
         f'<a class="gr-link" href="https://www.genrank.com/ko-kr/e/{urllib.parse.quote(p[8])}" target="_blank" rel="noopener" aria-label="{e(p[0])} GenRank 원본 보기">GenRank ↗</a></li>'
     )
     return (f'<section id="ex" aria-labelledby="ex-h"><h2 id="ex-h">AI 답을 붙여 넣으면<br>지각 도장이 찍혀요</h2>'
-        f'<p>{e(ai)}의 {e(o["q"])} 맛집·카페 답에서 {n}곳. {e(o["st"])} 약속 {REF}분 전에 나설 때예요.</p>'
+        f'<p>{WEEK_SHORT} {e(ai)}의 {e(o["q"])} 맛집·카페 답에서 {n}곳. {e(o["st"])} 약속 {REF}분 전에 나설 때예요.</p>'
         f'<ul id="exl">{"".join(row(*x) for x in L)}</ul>'
         f'<p class="asked">이 답이 나온 GenRank.com 원본 질문: '
         f'<a href="https://www.genrank.com/ko-kr/q/places-cafes--{o["slug"]}" target="_blank" rel="noopener">{e(o["q"])} 카페 ↗</a> · '
@@ -307,7 +307,7 @@ def scene_html(o):
     if not p: return '','',''
     q=line_of(p) or p[7][1]
     return (f'<small>{e(p[7][0])}의 추천</small><b>{e(p[0])}</b><q>{e(q)}</q>{"" if TOLD.search(p[7][1]) else f"<i>{TOLD_NOTE}</i>"}',
-f'<li class=""><small>친구</small>{e(o["st"])}에서 봐. 늦지 마!</li>','몇 분 지각?')
+f'<li class=""><small>친구</small>나 아직 집이야</li>','몇 분 지각?')
 def told():
     """GenRank 답에서 AI가 가게 이름을 적은 줄 수와, 그 줄에 걷는 시간이나 거리도 적은 줄 수. 한 줄에 가게가 여럿이어도 한 번만 센다."""
     L={t for o in AREAS for n in NAMES['areas'][o['slug']]['names'] for t in n[2].values() if t}

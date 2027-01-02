@@ -102,7 +102,7 @@ class T(unittest.TestCase):
             if not p: self.assertIn('<section id="trip" hidden',v); continue
             l=build.late(p); q=build.line_of(p) or p[7][1]; h=v[v.index('<section id="trip"'):v.index('id="big"')]
             self.assertIn(re.sub(r'\[\d+\]','',q),re.sub(r'\[\d+\]','',p[7][1]),o['st'])
-            for x in (build.e(p[0]),build.e(p[7][0]),build.e(q),'몇 분 지각?','늦지 마!'): self.assertIn(x,h,o['st'])
+            for x in (build.e(p[0]),build.e(p[7][0]),build.e(q),'몇 분 지각?','나 아직 집이야'): self.assertIn(x,h,o['st'])
             self.assertNotIn(build.badge(l),h,o['st'])
         # 아래 예시 목록도 「가 보기」가 묻는 가게의 답을 먼저 말하지 않는다
         for o in build.AREAS:
