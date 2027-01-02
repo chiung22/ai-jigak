@@ -296,7 +296,7 @@ function tripShow() {
   $('trip').hidden = $('chat').hidden = !trip;
   if (!trip) return;
   const p = trip.p, t = clock ?? 0, [v, w] = done ? verdict(p) : [], sent = dared(p);
-  $('tq').innerHTML = `<small>${sent ? '친구가 보낸 가게' : esc(trip.who)}</small><b>${esc(trip.name)}</b>${done ? `<strong>${esc(v)}</strong><i>${esc(w)}</i>` : `<q>${esc(trip.line)}</q>${Z || TOLD.test(p[7][1]) ? '' : `<i>${CFG.NOTE}</i>`}`}`;
+  $('tq').innerHTML = `<small>${sent ? '친구가 보낸 가게' : esc(trip.who)}${p[4] && p[8] ? ` <a href="https://www.genrank.com/ko-kr/e/${encodeURIComponent(p[8])}" target="_blank" rel="noopener">GenRank ↗</a>` : ''}</small><b>${esc(trip.name)}</b>${done ? `<strong>${esc(v)}</strong><i>${esc(w)}</i>` : `<q>${esc(trip.line)}</q>${Z || TOLD.test(p[7][1]) ? '' : `<i>${CFG.NOTE}</i>`}`}`;
   $('tnext').hidden = pool.length < 2;
   const said = run || done ? TALK.filter(([m]) => t >= T + m && (m >= 0 || T + m > 0)) : [];
   const L = said.slice(done ? -2 : -3).map(([m, x]) => [m ? m < 0 ? `${-m}분 전` : `${m}분 지남` : '약속 시각', x]);
@@ -473,7 +473,7 @@ const rip = () => {
 };
 const badge = l => l > 0 ? `${l}분 지각` : (l === 0 ? '딱 맞음' : (l >= -3 ? `${-l}분 아슬` : `${-l}분 여유`));
 const day = w => w.replace(/\d+-0?(\d+)-0?(\d+)/, '$1월 $2일');
-const links = () => (D[s].from || [STS.find(x => x[0] == D0.at)]).slice(0, 2).flatMap(([, g, q, cafe = 1, wk]) => [...cafe ? [['cafes', '카페']] : [], ['dining', '맛집']].map(([c, t]) => `<a href="https://www.genrank.com/ko-kr/q/places-${c}--${g}" target="_blank" rel="noopener">${cafe && c == 'dining' ? '' : q + ' '}${t} ↗</a>${wk && wk != WEEK ? `(${day(wk)} 주)` : ''}`)).join(' · ');
+const links = (max = 2) => (D[s].from || [STS.find(x => x[0] == D0.at)]).slice(0, max).flatMap(([, g, q, cafe = 1, wk]) => [...cafe ? [['cafes', '카페']] : [], ['dining', '맛집']].map(([c, t]) => `<a href="https://www.genrank.com/ko-kr/q/places-${c}--${g}" target="_blank" rel="noopener">${cafe && c == 'dining' ? '' : q + ' '}${t} ↗</a>${wk && wk != WEEK ? `(${day(wk)} 주)` : ''}`)).join(' · ');
 const ask1 = () => links().match(/https:[^"]*places-dining[^"]*/)?.[0] || 'https://www.genrank.com/ko-kr/c/places-dining';
 const span = m => m < 60 ? m + '분' : `${m / 60 | 0}시간${m % 60 ? ` ${m % 60}분` : ''}`;
 const seen = () => {
@@ -497,6 +497,7 @@ function draw() {
   tripShow(); dial();
   $('big').textContent = !p.length ? '추천할 곳이 없어요' : !ai.length ? plain ? `가까운 가게 ${plain}곳 제시간` : '지금 가면 전부 지각' : !ok ? `AI 추천 ${ai.length}곳 전부 지각`.replace('AI 추천 ', D[s] == D0 ? '' : 'AI 추천 ') : n ? `${ai.length}곳 중 ${n}곳 지각` : `${ai.length}곳 모두 제시간`;
   $('sub').textContent = T > 0 ? `${hm(T)} ${D[s].st} 약속까지 ${span(T)} (카페 15분, 밥집 30분 있을 때)${plain && ai.length ? `\n가까운 가게 ${plain}곳은 제시간` : ''}` : `${D[s].st} 약속 시간이 됐어요`;
+  $('from').innerHTML = ai.length && !Z ? `GenRank.com 원본: ${links(99)}` : '';
   $('rec').hidden = !p.length; $('box').hidden = !p.length || !tab && !only; $('tabs').hidden = !!rec;
   const kind = tab == 2 ? 0 : 1, mine = x => rec ? only.includes(x) : inTab(x);
   const live = k => p.filter((x, i) => V.has(i) && x[1] == k && L[i] <= 0).length, all = tab == 3 ? newOk().length : live(kind), nn = newOk().length;

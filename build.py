@@ -306,7 +306,7 @@ def scene_html(o):
     p=scene(o)
     if not p: return '','',''
     q=line_of(p) or p[7][1]
-    return (f'<small>{e(p[7][0])}의 추천</small><b>{e(p[0])}</b><q>{e(q)}</q>{"" if TOLD.search(p[7][1]) else f"<i>{TOLD_NOTE}</i>"}',
+    return (f'<small>{e(p[7][0])}의 추천 <a href="https://www.genrank.com/ko-kr/e/{urllib.parse.quote(p[8])}" target="_blank" rel="noopener">GenRank ↗</a></small><b>{e(p[0])}</b><q>{e(q)}</q>{"" if TOLD.search(p[7][1]) else f"<i>{TOLD_NOTE}</i>"}',
 f'<li class=""><small>친구</small>나 아직 집이야</li>','몇 분 지각?')
 def told():
     """GenRank 답에서 AI가 가게 이름을 적은 줄 수와, 그 줄에 걷는 시간이나 거리도 적은 줄 수. 한 줄에 가게가 여럿이어도 한 번만 센다."""
@@ -340,6 +340,7 @@ def page(o,home=False):
     F={
         '<!--HEAD-->':head,'<!--ST-->':e(o['st']),'<!--BIG-->':big,
         '<!--SUB-->':f"약속 {REF}분 전 · {o['q']} 왕복 (카페 15분, 밥집 30분)",
+        '<!--FROM-->':'GenRank.com 원본: '+src_bar.split(' · ',2)[2],
         '<!--PH-->':'역, 건물, 주소','<!--TQ-->':tq,'<!--CHAT-->':chat,'<!--TS-->':ts,
         '<!--NEW-->':f'<button type="button" id="newly"{"" if new_ok else " hidden"}>{WEEK_SHORT}, {e(o["q"])}에 새로 뜬 곳 <b>{len(nw)}곳</b> 중 {new_ok}곳은 제시간</button>','<!--SRC-->':src_bar,
         '<!--LIST-->':'','<!--FACT-->':fact_block(o['slug']),'<!--EX-->':example(o),

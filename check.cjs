@@ -13,6 +13,8 @@ const jobs=[
  const p=await open({viewport:{width:w,height:h}},er),shot=n=>O&&p.screenshot({path:`${O}/${n}-${w}.png`}),big=()=>p.textContent('#big');
  await go(p,'/');await p.waitForTimeout(500);await shot('home');const first=await big();ok(/지각/.test(first),'첫 화면 '+w);ok(await wide(p),'첫 화면 가로 넘침 '+w);
  ok(await p.inputValue('#at')=='15:45'&&await p.locator('#box').isHidden(),'첫 화면은 약속 45분 전, 추천은 접힘');
+ ok(await p.evaluate(()=>innerWidth>=1000||Math.min(...[...document.querySelectorAll('#case :is(path,circle,rect)')].map(e=>e.getBoundingClientRect().top))>=document.querySelector('#pl').getBoundingClientRect().bottom),'시계 고리가 입력칸을 가림 '+w);
+ ok(await p.evaluate(()=>/genrank\.com\/ko-kr\/e\/./.test(document.querySelector('#tq a')?.href)&&document.querySelectorAll('#from a[href*="genrank.com/ko-kr/q/"]').length==2),'추천 카드와 지각 숫자 옆 GenRank 링크 '+w);
  ok(!/마시듯|사람답게|생존/.test(await p.innerText('body')),'없앤 단추가 남음');
  await p.click('#rec');await p.waitForTimeout(600);ok(await p.locator('.paper').count()>2&&await fits(p),'추천 종이 '+w);ok(await wide(p),'추천 가로 넘침 '+w);await shot('rec');
  const [m,c]=(await p.innerText('#tabs')).match(/\d+/g);ok(await p.locator('.paper').count()==+(+m||c)&&await p.getAttribute(`#tabs button:nth-child(${+m?1:2})`,'aria-pressed')=='true','밥집 먼저, 없으면 카페');
@@ -34,7 +36,7 @@ job('약속 시간',async er=>{const p=await open({viewport:{width:390,height:84
 job('다이얼',async er=>{const p=await open({viewport:{width:1280,height:800}},er);await go(p,'/');const q=await p.locator('#dial').boundingBox(),P=m=>{const g=m/90*2*Math.PI;return[q.x+q.width/2+Math.sin(g)*q.width*.44,q.y+q.height/2-Math.cos(g)*q.width*.44]};ok(q.width>=460,'컴퓨터에서 지도 크기 '+q.width);
  await p.mouse.move(...P(45));await p.mouse.down();for(let m=48;m<=74;m+=3)await p.mouse.move(...P(m));await p.mouse.up();ok(+await left(p)>70,'다이얼 '+await left(p));const t=await p.inputValue('#at');let cur;
  cur=await p.inputValue('#pl');ok(cur=='강남역','첫 약속 장소 '+cur);
- await place(p,'코엑스');ok(await p.inputValue('#at')==t&&/@37\.51\d*,127\.0[56]\d*,/.test(p.url()),'약속 장소를 바꿔도 시간 그대로 '+p.url());ok(!/강남역/.test(await p.innerText('#sub')),'새 약속 장소로 셈');
+ await place(p,'서울역');ok(/places-dining--seoul-jongno/.test(await p.innerHTML('#from'))&&await p.evaluate(()=>new Set([...document.querySelectorAll('#from a')].map(a=>a.href.split('--')[1])).size)==3,'세 지역을 세면 원본 링크도 세 지역 '+await p.innerText('#from'));await place(p,'코엑스');ok(await p.inputValue('#at')==t&&/@37\.51\d*,127\.0[56]\d*,/.test(p.url()),'약속 장소를 바꿔도 시간 그대로 '+p.url());ok(!/강남역/.test(await p.innerText('#sub')),'새 약속 장소로 셈');
  await go(p,'/');ok(/코엑스/.test(await p.innerText('#resume')),'지난번 약속 장소 이어서 보기');await p.click('#resume a');await ready(p);ok(/^코엑스/.test(await p.inputValue('#pl')),'이어서 보기 누르기')}),
 job('AI 말대로 가 보기',async er=>{const p=await open({viewport:{width:390,height:844}},er),shot=n=>O&&p.screenshot({path:`${O}/${n}.png`}),T=s=>p.innerText(s),till=(p,re,s='#play')=>p.waitForFunction(([r,s])=>new RegExp(r).test(document.querySelector(s).textContent),[re,s],{timeout:20000}),html=await(await p.request.get(U+'/')).text(),st0=/id="tstamp">([^<]+)/.exec(html)[1];
  ok(st0=='몇 분 지각?'&&/나 아직 집이야/.test(html),'첫 HTML에 나서기 전 장면');await go(p,'/');await p.waitForTimeout(500);ok(/에 봐\. 늦지 마!/.test(await p.textContent('#tg'))&&await p.locator('#over ellipse,#over circle[fill="#0b5bd3"]').count()==0,'첫 지도에는 친구와 가게만');ok(await T('#tstamp')==st0&&!/\d+분/.test(await p.textContent('#tg')),'나서기 전에는 몇 분인지 말하지 않는다 '+await T('#tstamp'));await shot('trip');

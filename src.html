@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Libre+Bodoni:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap">
 <link rel="stylesheet" href="/app.css">
 <style>/* 휴대폰은 한 줄, 넓은 화면은 왼쪽에 카드 오른쪽에 시계 */
-@media(min-width:1000px){.top{padding:24px 32px 28px}.top>.in{max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;grid-template-rows:repeat(11,auto) 1fr}.top>.in>*{grid-column:1}.top #trip{margin-top:12px}#dial,#case{width:min(100%,560px,max(60vh,320px))}.top #stage{grid-column:2;grid-row:1/13}#chat{gap:10px;margin:0}#chat li{font-size:18px;padding:8px 15px 9px}#chat small{font-size:12.5px}#rec,#ask{max-width:none;width:100%}}</style>
+@media(min-width:1000px){.top{padding:24px 32px 28px}.top>.in{max-width:1080px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;grid-template-rows:repeat(12,auto) 1fr}.top>.in>*{grid-column:1}.top #trip{margin-top:12px}#map{--w:min(100%,560px,max(60vh,320px))}.top #stage{grid-column:2;grid-row:1/14}#chat{gap:10px;margin:0}#chat li{font-size:18px;padding:8px 15px 9px}#chat small{font-size:12.5px}#rec,#ask{max-width:none;width:100%}}</style>
 </head><body>
 <noscript><p style="margin:0;padding:12px 16px;background:#1b1413;color:#fff">시간을 돌려 보려면 자바스크립트를 켜 주세요. 아래 표와 출처는 그대로 볼 수 있어요.</p></noscript>
 <div class="top"><div class="in">
@@ -19,6 +19,7 @@
 <section id="trip" aria-label="AI 말대로 가 보기"><div class="tl"><div id="tq"><!--TQ--></div><span class="stamp" id="tstamp"><!--TS--></span></div><div class="ta"><button type="button" id="play">▶ 가 보기</button><button type="button" id="tsend" hidden>친구도 시키기</button><button type="button" id="tnext">다른 추천</button></div><p id="tsay" role="status"></p></section>
 <form id="me"><label for="q">내 위치</label><input id="q" type="text" placeholder="<!--PH-->" autocomplete="off" enterkeyhint="search" maxlength="40"><button type="button" id="gps">지금 위치</button><ul id="hits" hidden></ul></form>
 <p class="score" aria-live="polite"><span class="big" id="big"><!--BIG--></span><span id="sub" style="white-space:pre-line"><!--SUB--></span></p>
+<p class="from" id="from"><!--FROM--></p>
 <!--NEW-->
 <button type="button" id="rec">제시간에 올 곳 추천 받기</button>
 <button type="button" id="ask" aria-expanded="false" aria-controls="paste">AI가 알려 준 맛집 붙여넣기</button>
@@ -32,7 +33,7 @@
 </div>
 <!--EX-->
 <!--FACT-->
-<section id="help"><h2>이럴 땐 이렇게 해요</h2><dl><dt>다녀올 곳이 없을 때</dt><dd>약속 몇 분 전부터 갈 수 있는지 알려 드려요.</dd><dt>연결이 느리거나 끊겼을 때</dt><dd>3초 넘게 느리면 느리다고, 끊기거나 12초가 넘으면 못 불러왔다고 떠요. <b>다시 시도</b>를 누르면 이어서 불러와요(<code>app.js</code>).</dd><dt>장소나 가게를 못 찾을 때</dt><dd>못 찾았다고 그대로 적어요. 장소는 가까운 지하철역 이름으로 찾아 보세요.</dd><dt>매주 자동 갱신</dt><dd>매주 월·수 새벽 GitHub Actions(<code>weekly.yml</code>)가 GenRank.com 새 주 답으로 자동 갱신해요. 새로 못 받으면 지난주 것을 날짜와 함께 그대로 보여 드려요.</dd></dl></section>
+<section id="help"><h2>이럴 땐 이렇게 해요</h2><dl><dt>다녀올 곳이 없을 때</dt><dd>약속 몇 분 전부터 갈 수 있는지 알려 드려요.</dd><dt>연결이 느리거나 끊겼을 때</dt><dd>3초 넘게 느리면 느리다고, 끊기거나 12초가 넘으면 못 불러왔다고 떠요. <b>다시 시도</b>를 누르면 이어서 불러와요.</dd><dt>장소나 가게를 못 찾을 때</dt><dd>못 찾았다고 그대로 적어요. 장소는 가까운 지하철역 이름으로 찾아 보세요.</dd><dt>매주 자동 갱신</dt><dd>매주 월·수 새벽에 GenRank.com의 새 주 답으로 자동 갱신해요. 새로 못 받으면 지난주 것을 날짜와 함께 그대로 보여 드려요.</dd></dl></section>
 <p class="note" id="note"></p>
 </div></main>
 <section id="go" hidden aria-live="polite"><div class="in"><div id="goin"></div><button id="x" aria-label="닫기">×</button></div></section>
